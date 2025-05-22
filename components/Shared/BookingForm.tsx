@@ -35,8 +35,9 @@ const formSchema = z.object({
   }),
 })
 
-export function BookingForm() {
+const BookingForm = () => {
   const router = useRouter()
+
   const [isLoading, setIsLoading] = useState(false)
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -184,3 +185,5 @@ export function BookingForm() {
     </div>
   )
 }
+
+export default BookingForm;
