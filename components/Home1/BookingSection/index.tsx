@@ -1,7 +1,6 @@
-import BookingForm from "../../Shared/BookingForm";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import BookingFormNew from "./booking-form-new";
+import { BookingOperation } from "@/components/Operations/BookingOperation";
 
 const BookingSection = () => {
 
@@ -25,17 +24,17 @@ return (
                         Book Now
                       </Button>
                     </Link>
-                    <Link href="#download">
+{/*                     <Link href="#download">
                       <Button size="lg" variant="outline" className="px-8">
                         Download App
                       </Button>
-                    </Link>
+                    </Link> */}
                   </div>
                 </div>
 
                 <div className="flex flex-col space-y-4 justify-end"> 
                   <div className="w-[60%] mr-0">
-                  <BookingFormNew />
+                  <BookingOperation />
                   </div>
                 </div>
               </div>
