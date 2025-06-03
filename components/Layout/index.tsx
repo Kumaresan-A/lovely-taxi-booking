@@ -22,13 +22,15 @@ const CommonLayout = ({
 }) => {
   return (
     <ThemeProvider attribute="class" defaultTheme="light" enableSystem disableTransitionOnChange>
-          <Header />
-
+      <div className="min-h-screen bg-gray-50">
+        <Header />
+        <div className="w-full">
           {children}
-          <Toaster />
-
-          <Footer />
-        </ThemeProvider>
+        </div>
+        <Toaster />
+        <Footer />
+      </div>
+    </ThemeProvider>
   )
 }
 

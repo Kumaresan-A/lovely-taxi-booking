@@ -6,13 +6,15 @@ import { BookingOperation } from "../Operations/BookingOperation";
 
 const HomeOne = () => {
     return (
-      <div className="flex flex-col min-h-screen">
-        <main className="flex-1">
-          <BookingOperation />
-          <HowItWorks />
-          <Features />
-          <Testimonials />
-        </main>
+      <div className="w-full">
+        <BookingOperation />
+        <div className="w-full flex justify-center">
+          <div className="w-full max-w-7xl">
+            <HowItWorks />
+            <Features />
+            <Testimonials />
+          </div>
+        </div>
       </div>
     )
   }

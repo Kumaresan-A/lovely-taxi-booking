@@ -60,6 +60,10 @@ const config: Config = {
   				'accent-foreground': 'hsl(var(--sidebar-accent-foreground))',
   				border: 'hsl(var(--sidebar-border))',
   				ring: 'hsl(var(--sidebar-ring))'
+  			},
+  			gray: {
+  				50: '#f9fafb',
+  				// Other gray colors will be included by default from Tailwind
   			}
   		},
   		borderRadius: {
