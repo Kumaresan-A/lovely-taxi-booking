@@ -1,6 +1,8 @@
 {
   "compilerOptions": {
     "lib": ["dom", "dom.iterable", "esnext"],
+    "types": ["node"],
+    "typeRoots": ["./node_modules/@types", "./types"],
     "allowJs": true,
     "target": "ES6",
     "skipLibCheck": true,
@@ -22,7 +24,7 @@
       "@/*": ["./*"]
     }
   },
-  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
-  "exclude": ["node_modules"],
-  "typeRoots": ["./node_modules/@types", "./types"]
+  "include": [
+    "global.d.ts","next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts", "additionalTypes.d.ts", "global.d.ts"],
+  "exclude": ["node_modules", "global.d.ts"]
 }

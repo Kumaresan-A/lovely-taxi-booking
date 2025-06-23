@@ -1,4 +1,3 @@
-import type { NextConfig } from "next";
 import { BundleAnalyzerPlugin } from "webpack-bundle-analyzer";
 
 /** @type {import('next').NextConfig} */
@@ -18,5 +17,3 @@ const nextConfig = {
 };
 
 module.exports = nextConfig;
-
-
