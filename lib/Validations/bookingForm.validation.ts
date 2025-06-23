@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 export const FORM_SCHEMA = z.object({
+    id: z.number().optional(),
     pickup: z.string().min(2, {
       message: "Pickup location must be at least 2 characters.",
     }),
@@ -13,10 +14,11 @@ export const FORM_SCHEMA = z.object({
     time: z.string({
       required_error: "A time is required.",
     }),
-    vehicleType: z.string(),  
+    vehicleType: z.string(),
 });
 
 export const FROM_INTIAL_VALUE = {
+    id: 0,
     pickup: "",
     destination: "",
     date: new Date(),

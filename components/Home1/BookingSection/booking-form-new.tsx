@@ -1,21 +1,17 @@
 "use client"
 
-import { useState } from "react"
-import { useRouter } from "next/navigation"
 import { zodResolver } from "@hookform/resolvers/zod"
+import { format } from "date-fns"
+import { CalendarIcon, Clock, MapPin } from "lucide-react"
 import { useForm } from "react-hook-form"
 import { z } from "zod"
-import { CalendarIcon, Clock, MapPin } from "lucide-react"
-import { format } from "date-fns"
 
-import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { Calendar } from "@/components/ui/calendar"
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { toast } from "@/components/ui/use-toast";
+import { cn } from "@/lib/uiClassMerge"
 import { FORM_SCHEMA, FROM_INTIAL_VALUE } from "@/lib/Validations/bookingForm.validation"
 
 
@@ -32,7 +28,7 @@ const BookingFormNew = (props: any) => {
       <section className="w-full bg-gradient-to-r from-pink-100 to-teal-100 py-20">
       <div className="w-full px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-10">
-        
+
         {/* Left Banner Text */}
         <div className="flex-1">
           <h1 className="text-5xl font-bold text-gray-900 mb-6">Book Your Ride in Seconds</h1>
@@ -52,7 +48,7 @@ const BookingFormNew = (props: any) => {
             <div className="p-6">
               <Form {...form}>
                 <form onSubmit={form.handleSubmit(handleFormSubmit)} className="space-y-6">
-                  
+
                   {/* Pickup Location */}
                   <FormField
                     control={form.control}

@@ -1,52 +1,90 @@
-import { NextResponse } from "next/server"
+import { NextResponse } from 'next/server'
+import { createBooking, getBookings, updateBooking, deleteBooking } from '@/lib/models/booking.model'
 
 export async function POST(request: Request) {
   try {
-    const body = await request.json()
-
-    // In a real application, you would validate the data and save it to a database
-    // For now, we'll just simulate a successful booking
-
-    // Simulate processing delay
-    await new Promise((resolve) => setTimeout(resolve, 1000))
-
+    const bookingData = await request.json()
+    const booking = await createBooking(bookingData)
+    
     return NextResponse.json({
       success: true,
-      bookingId: `BK${Math.floor(Math.random() * 10000)}`,
-      message: "Booking created successfully",
-      data: body,
-    })
-  } catch (error) {
-    return NextResponse.json({ success: false, message: "Failed to create booking" }, { status: 500 })
+      data: booking,
+      message: 'Booking created successfully',
+    }, { status: 201 })
+  } catch (error: any) {
+    return NextResponse.json(
+      { success: false, message: error.message || 'Failed to create booking' },
+      { status: error.status || 500 }
+    )
   }
 }
 
-export async function GET() {
-  // In a real application, you would fetch bookings from a database
-  // For now, we'll return mock data
+export async function GET(request: Request) {
+  try {
+    const { searchParams } = new URL(request.url)
+    const params = Object.fromEntries(searchParams.entries())
+    
+    const bookings = await getBookings(params)
+    
+    return NextResponse.json({
+      success: true,
+      data: bookings,
+    })
+  } catch (error: any) {
+    return NextResponse.json(
+      { success: false, message: error.message || 'Failed to fetch bookings' },
+      { status: error.status || 500 }
+    )
+  }
+}
 
-  const bookings = [
-    {
-      id: "BK1234",
-      pickup: "123 Main St",
-      destination: "JFK Airport",
-      date: "2025-05-15",
-      time: "08:30",
-      vehicleType: "premium",
-      price: 65.0,
-      status: "confirmed",
-    },
-    {
-      id: "BK1235",
-      pickup: "123 Main St",
-      destination: "456 Office Blvd",
-      date: "2025-05-17",
-      time: "09:00",
-      vehicleType: "standard",
-      price: 25.0,
-      status: "confirmed",
-    },
-  ]
+export async function PUT(request: Request) {
+  try {
+    const { id, ...bookingData } = await request.json()
+    
+    if (!id) {
+      return NextResponse.json(
+        { success: false, message: 'Booking ID is required' },
+        { status: 400 }
+      )
+    }
+    
+    const updatedBooking = await updateBooking(id, bookingData)
+    
+    return NextResponse.json({
+      success: true,
+      data: updatedBooking,
+      message: 'Booking updated successfully',
+    })
+  } catch (error: any) {
+    return NextResponse.json(
+      { success: false, message: error.message || 'Failed to update booking' },
+      { status: error.status || 500 }
+    )
+  }
+}
 
-  return NextResponse.json({ success: true, data: bookings })
+export async function DELETE(request: Request) {
+  try {
+    const { id } = await request.json()
+    
+    if (!id) {
+      return NextResponse.json(
+        { success: false, message: 'Booking ID is required' },
+        { status: 400 }
+      )
+    }
+    
+    await deleteBooking(id)
+    
+    return NextResponse.json({
+      success: true,
+      message: 'Booking deleted successfully',
+    })
+  } catch (error: any) {
+    return NextResponse.json(
+      { success: false, message: error.message || 'Failed to delete booking' },
+      { status: error.status || 500 }
+    )
+  }
 }

@@ -1,9 +1,8 @@
 "use client"
 
+import { cn } from '@/lib/uiClassMerge'
 import React, { useState } from 'react'
 import { Button } from '../ui/button'
-import { cn } from '@/lib/utils'
-import { useRouter } from 'next/navigation'
 
 interface VehicleType {
   id: string
@@ -39,7 +38,7 @@ const vehicleTypes: VehicleType[] = [
   },
 ]
 
-import { X } from 'lucide-react';
+import { X } from 'lucide-react'
 
 interface VehicleTypeProps {
   onVehicleSelect: (type: string) => void;
@@ -69,9 +68,9 @@ export const VehicleType: React.FC<VehicleTypeProps> = ({ onVehicleSelect, onClo
           )}
         >
           <div className="relative w-24 h-20 flex-shrink-0 overflow-hidden rounded-md">
-            <div 
+            <div
               className="w-full h-full bg-cover bg-center"
-              style={{ 
+              style={{
                 backgroundImage: `url(${vehicle.image})`,
                 backgroundSize: 'cover',
                 backgroundPosition: 'center',
@@ -104,9 +103,9 @@ export const VehicleType: React.FC<VehicleTypeProps> = ({ onVehicleSelect, onClo
           )}
         >
           <div className="relative w-full h-32 mb-3 overflow-hidden rounded-md">
-            <div 
+            <div
               className="w-full h-full bg-cover bg-center"
-              style={{ 
+              style={{
                 backgroundImage: `url(${vehicle.image})`,
                 backgroundSize: 'cover',
                 backgroundPosition: 'center',
@@ -122,7 +121,7 @@ export const VehicleType: React.FC<VehicleTypeProps> = ({ onVehicleSelect, onClo
   );
 
   return (
-    <div 
+    <div
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/20 backdrop-blur-sm"
     >
       <div className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto bg-gradient-to-br from-pink-50 to-teal-50 text-gray-800 rounded-2xl shadow-2xl p-4 sm:p-6 border border-white/30">
@@ -138,8 +137,8 @@ export const VehicleType: React.FC<VehicleTypeProps> = ({ onVehicleSelect, onClo
         </div>
         {renderMobileView()}
         {renderDesktopView()}
-        <Button 
-          className="w-full mt-4" 
+        <Button
+          className="w-full mt-4"
           disabled={!selectedVehicle}
           onClick={() => {
             if (selectedVehicle) {

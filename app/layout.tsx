@@ -1,13 +1,10 @@
-import type React from "react"
-import type { Metadata } from "next"
-import { Inter } from "next/font/google"
-import "./globals.css"
+import CommonLayout from "@/components/Layout"
 import { ThemeProvider } from "@/components/ThemeProvider"
 import { Toaster } from "@/components/ui/toaster"
-import Image from "next/image";
-import Link from "next/link";
-import { Button } from "@/components/ui/button";
-import CommonLayout from "@/components/Layout";
+import type { Metadata } from "next"
+import { Inter } from "next/font/google"
+import type React from "react"
+import "./globals.css"
 
 const inter = Inter({ subsets: ["latin"] })
 
@@ -23,9 +20,12 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <body className={inter.className}>
-        <CommonLayout> {children} </CommonLayout>
+        <ThemeProvider attribute="class" defaultTheme="light" enableSystem disableTransitionOnChange>
+          <CommonLayout>{children}</CommonLayout>
+          <Toaster />
+        </ThemeProvider>
       </body>
     </html>
   )
