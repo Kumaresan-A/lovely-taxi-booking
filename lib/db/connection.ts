@@ -1,3 +1,4 @@
+/* eslint-disable no-undef */
 import mysql from 'mysql2/promise';
 
 // Create a connection pool

@@ -2,72 +2,17 @@
 
 import { Button } from "@/components/ui/button"
 
-import { useState } from "react"
-import { useRouter } from "next/navigation"
-import { zodResolver } from "@hookform/resolvers/zod"
-import { useForm } from "react-hook-form"
-import { z } from "zod"
-import Link from "next/link";
-import Image from "next/image";
+import Image from "next/image"
+import Link from "next/link"
 
-import { toast } from "@/components/ui/use-toast"
-import BookingForm from "../Shared/BookingForm"
 import { HowItWorks } from "../Home1/HowItWorks"
+import BookingForm from "../Shared/BookingForm"
 
 import InnovaCar from "@/public/car/innova1.png"
 import { Features } from "../Home1/Features"
 import { Testimonials } from "../Home1/Testimonials"
 
-
-
-const formSchema = z.object({
-  pickup: z.string().min(2, {
-    message: "Pickup location must be at least 2 characters.",
-  }),
-  destination: z.string().min(2, {
-    message: "Destination must be at least 2 characters.",
-  }),
-  date: z.date({
-    required_error: "A date is required.",
-  }),
-  time: z.string({
-    required_error: "A time is required.",
-  }),
-  vehicleType: z.string({
-    required_error: "Please select a vehicle type.",
-  }),
-})
-
 const HomeComponent = () => {
-    const router = useRouter()
-
-    const [isLoading, setIsLoading] = useState(false)
-  
-    const form = useForm<z.infer<typeof formSchema>>({
-      resolver: zodResolver(formSchema),
-      defaultValues: {
-        pickup: "",
-        destination: "",
-        time: "",
-        vehicleType: "",
-      },
-    })
-  
-    const onSubmit = (values: z.infer<typeof formSchema>) => {
-      setIsLoading(true)
-  
-      // Simulate API call
-      setTimeout(() => {
-        setIsLoading(false)
-        toast({
-          title: "Booking Successful",
-          description: "Your taxi has been booked successfully!",
-        })
-        console.log(values)
-        // In a real app, you would redirect to a confirmation page
-        // router.push('/booking-confirmation')
-      }, 1500)
-    }
 
     return (
         <main className="flex-1">

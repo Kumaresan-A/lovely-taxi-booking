@@ -1,34 +1,46 @@
 import pool from '@/lib/db/connection';
-
-export interface Booking {
-  id?: number;
-  customer_name: string;
-  customer_phone: string;
-  pickup_location: string;
-  dropoff_location: string;
-  booking_time: Date | string;
-  status: 'pending' | 'confirmed' | 'completed' | 'cancelled';
-  created_at?: Date;
-  updated_at?: Date;
-}
+import type { Booking } from '../../src/types/api/booking.types';
 
 export const createBooking = async (bookingData: Omit<Booking, 'id' | 'created_at' | 'updated_at'>) => {
-  const [result] = await pool.execute(
-    `INSERT INTO bookings
-     (customer_name, customer_phone, pickup_location, dropoff_location, booking_time, status)
-     VALUES (?, ?, ?, ?, ?, ?)`,
-    [
-      bookingData.customer_name,
-      bookingData.customer_phone,
-      bookingData.pickup_location,
-      bookingData.dropoff_location,
-      bookingData.booking_time,
-      bookingData.status || 'pending'
-    ]
-  );
+  if (!bookingData.pickup_location || !bookingData.dropoff_location) {
+    throw new Error('pickup_location and dropoff_location are required and must be objects with lat/lng');
+  }
 
-  const [rows] = await pool.query('SELECT * FROM bookings WHERE id = ?', [(result as any).insertId]);
-  return (rows as Booking[])[0];
+  // Prepare the data with defaults
+  const now = new Date().toISOString();
+  const preparedData = {
+    pickup_address: bookingData.pickup_address || 'Not provided',
+    dropoff_address: bookingData.dropoff_address || 'Not provided',
+    booking_time: bookingData.booking_time || now,
+    status: bookingData.status || 'pending',
+    fare_amount: bookingData.fare_amount || bookingData.price || 0,
+    distance: bookingData.distance || 0,
+    notes: bookingData.notes || null,
+    customer_name: bookingData.customer_name || 'Guest',
+    customer_phone: bookingData.customer_phone || '0000000000',
+    vehicle_type: bookingData.vehicle_type || 'standard'
+  };
+
+  const [result] = await pool.execute(
+    `INSERT INTO bookings (
+      pickup_location, pickup_address, dropoff_location, dropoff_address,
+      booking_time, status, fare_amount, distance, notes
+    ) VALUES (ST_GeomFromText(?), ?, ST_GeomFromText(?), ?, ?, ?, ?, ?, ?)`,
+    [
+        `POINT(${bookingData.pickup_location.lat} ${bookingData.pickup_location.lng})`,
+        preparedData.pickup_address,
+        `POINT(${bookingData.dropoff_location.lat} ${bookingData.dropoff_location.lng})`,
+        preparedData.dropoff_address,
+        preparedData.booking_time,
+        preparedData.status,
+        preparedData.fare_amount,
+        preparedData.distance,
+        preparedData.notes
+      ]
+    );
+
+    const [rows] = await pool.query('SELECT * FROM bookings WHERE id = ?', [(result as any).insertId]);
+    return (rows as Booking[])[0];
 };
 
 export const getBookings = async (params: Record<string, any> = {}) => {

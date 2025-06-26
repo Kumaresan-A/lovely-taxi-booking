@@ -1,28 +1,32 @@
 "use client"
 
 import { zodResolver } from "@hookform/resolvers/zod"
-import { format } from "date-fns"
-import { CalendarIcon, Clock, MapPin } from "lucide-react"
+import { Clock, MapPin } from "lucide-react"
 import { useForm } from "react-hook-form"
-import { z } from "zod"
 
 import { Button } from "@/components/ui/button"
-import { Calendar } from "@/components/ui/calendar"
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
-import { cn } from "@/lib/uiClassMerge"
 import { FORM_SCHEMA, FROM_INTIAL_VALUE } from "@/lib/Validations/bookingForm.validation"
 
 
 const BookingFormNew = (props: any) => {
   const {isLoading, handleFormSubmit} = props;
 
-    const form = useForm<z.infer<typeof FORM_SCHEMA>>({
+  const form = useForm({
     resolver: zodResolver(FORM_SCHEMA),
-    defaultValues: FROM_INTIAL_VALUE
-  })
+    defaultValues: FROM_INTIAL_VALUE,
+  }) as any // Type assertion to handle complex types
 
+  const onSubmit = (data: any) => {
+    const formattedValues = {
+      ...data,
+      pickup_location: data.pickup_location || { lat: 0, lng: 0 },
+      dropoff_location: data.dropoff_location || { lat: 0, lng: 0 },
+      status: data.status || 'pending'
+    };
+    handleFormSubmit(formattedValues);
+  };
 
     return (
       <section className="w-full bg-gradient-to-r from-pink-100 to-teal-100 py-20">
@@ -47,19 +51,24 @@ const BookingFormNew = (props: any) => {
           <div className="rounded-lg border bg-card text-card-foreground shadow-sm">
             <div className="p-6">
               <Form {...form}>
-                <form onSubmit={form.handleSubmit(handleFormSubmit)} className="space-y-6">
+                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
 
                   {/* Pickup Location */}
                   <FormField
                     control={form.control}
-                    name="pickup"
+                    name="pickup_address"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Pickup Location</FormLabel>
+                        <FormLabel>Pickup Address</FormLabel>
                         <FormControl>
                           <div className="relative">
                             <MapPin className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
-                            <Input placeholder="Enter pickup address" className="pl-8" {...field} />
+                            <Input
+                              placeholder="Enter pickup address"
+                              className="pl-8"
+                              {...field}
+                              value={field.value || ''}
+                            />
                           </div>
                         </FormControl>
                         <FormMessage />
@@ -67,17 +76,22 @@ const BookingFormNew = (props: any) => {
                     )}
                   />
 
-                  {/* Destination */}
+                  {/* Dropoff Location */}
                   <FormField
                     control={form.control}
-                    name="destination"
+                    name="dropoff_address"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Destination</FormLabel>
+                        <FormLabel>Drop Address</FormLabel>
                         <FormControl>
                           <div className="relative">
                             <MapPin className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
-                            <Input placeholder="Enter destination address" className="pl-8" {...field} />
+                            <Input
+                              placeholder="Enter drop address"
+                              className="pl-8"
+                              {...field}
+                              value={field.value || ''}
+                            />
                           </div>
                         </FormControl>
                         <FormMessage />
@@ -86,57 +100,27 @@ const BookingFormNew = (props: any) => {
                   />
 
                   {/* Date & Time */}
-                  <div className="grid grid-cols-2 gap-4">
-                    <FormField
-                      control={form.control}
-                      name="date"
-                      render={({ field }) => (
-                        <FormItem className="flex flex-col">
-                          <FormLabel>Date</FormLabel>
-                          <Popover>
-                            <PopoverTrigger asChild>
-                              <FormControl>
-                                <Button
-                                  variant={"outline"}
-                                  className={cn("pl-3 text-left font-normal", !field.value && "text-muted-foreground")}
-                                >
-                                  <CalendarIcon className="mr-2 h-4 w-4" />
-                                  {field.value ? format(field.value, "PPP") : <span>Pick a date</span>}
-                                </Button>
-                              </FormControl>
-                            </PopoverTrigger>
-                            <PopoverContent className="w-auto p-0" align="start">
-                              <Calendar
-                                mode="single"
-                                selected={field.value}
-                                onSelect={field.onChange}
-                                disabled={(date) => date < new Date(new Date().setHours(0, 0, 0, 0))}
-                                initialFocus
-                              />
-                            </PopoverContent>
-                          </Popover>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-
-                    <FormField
-                      control={form.control}
-                      name="time"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Time</FormLabel>
-                          <FormControl>
-                            <div className="relative">
-                              <Clock className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
-                              <Input type="time" className="pl-8" {...field} />
-                            </div>
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                  </div>
+                  <FormField
+                    control={form.control}
+                    name="booking_time"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Booking Time</FormLabel>
+                        <FormControl>
+                          <div className="relative">
+                            <Clock className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
+                            <Input
+                              type="datetime-local"
+                              className="pl-8"
+                              {...field}
+                              min={new Date().toISOString().slice(0, 16)}
+                            />
+                          </div>
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
 
                   {/* Vehicle Type */}
                   {/* <FormField

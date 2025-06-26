@@ -1,27 +1,46 @@
 import { z } from "zod";
 
+const locationSchema = z.object({
+  lat: z.number({
+    required_error: "Latitude is required",
+    invalid_type_error: "Latitude must be a number"
+  }),
+  lng: z.number({
+    required_error: "Longitude is required",
+    invalid_type_error: "Longitude must be a number"
+  })
+});
+
 export const FORM_SCHEMA = z.object({
     id: z.number().optional(),
-    pickup: z.string().min(2, {
-      message: "Pickup location must be at least 2 characters.",
+    pickup_location: locationSchema.refine(
+      (loc) => !isNaN(loc.lat) && !isNaN(loc.lng),
+      { message: "Valid pickup location coordinates are required" }
+    ),
+    pickup_address: z.string().min(2, {
+      message: "Pickup address must be at least 2 characters.",
     }),
-    destination: z.string().min(2, {
-      message: "Destination must be at least 2 characters.",
+    dropoff_location: locationSchema.refine(
+      (loc) => !isNaN(loc.lat) && !isNaN(loc.lng),
+      { message: "Valid dropoff location coordinates are required" }
+    ),
+    dropoff_address: z.string().min(2, {
+      message: "Dropoff address must be at least 2 characters.",
     }),
-    date: z.date({
-      required_error: "A date is required.",
+    booking_time: z.string({
+      required_error: "Booking time is required.",
     }),
-    time: z.string({
-      required_error: "A time is required.",
-    }),
-    vehicleType: z.string(),
+    status: z.string().default('pending'),
+    vehicle_type: z.string().optional()
 });
 
 export const FROM_INTIAL_VALUE = {
     id: 0,
-    pickup: "",
-    destination: "",
-    date: new Date(),
-    time: "",
-    vehicleType: "",
-  };
+    pickup_location: { lat: 0, lng: 0 },
+    pickup_address: "",
+    dropoff_location: { lat: 0, lng: 0 },
+    dropoff_address: "",
+    booking_time: "",
+    status: "pending",
+    vehicle_type: ""
+};

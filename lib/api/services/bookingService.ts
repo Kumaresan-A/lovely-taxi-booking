@@ -2,24 +2,7 @@ import { API_ROUTES } from '../../constants/apiRoutes.constants';
 import { CustomCLogs } from '../../helpers/logs.helpers';
 import { apiClient } from '../apiClient';
 
-export interface BookingRequest {
-  pickup: string;
-  destination: string;
-  date: string;
-  time: string;
-  vehicleType: string;
-  price: number;
-  id?: number;
-  status?: string;
-  [key: string]: any;
-}
-
-export interface BookingResponse {
-  success: boolean;
-  data: any;
-  message?: string;
-  [key: string]: any;
-}
+import type { BookingRequest, BookingResponse } from '../../../src/types/web/booking.types';
 
 export const createBooking = async (bookingData: BookingRequest): Promise<BookingResponse> => {
   try {

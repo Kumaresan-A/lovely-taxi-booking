@@ -1,121 +1,177 @@
-import axios, { AxiosError, AxiosInstance, AxiosRequestConfig, AxiosResponse } from 'axios';
+import axios, {
+  AxiosInstance,
+  AxiosRequestConfig,
+  AxiosResponse,
+  Method,
+  AxiosResponseHeaders,
+  InternalAxiosRequestConfig,
+} from 'axios';
 
-const API_BASE_URL = '/api';
-
-// Create axios instance with default config
-const createAxiosInstance = (): AxiosInstance => {
-  const instance = axios.create({
-    baseURL: API_BASE_URL,
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    timeout: 10000, // 10 seconds
-  });
-
-  return instance;
+export type ApiClientConfig = {
+  baseURL?: string;
+  timeout?: number;
+  headers?: Record<string, string>;
+  withCredentials?: boolean;
 };
 
-// Handle request interceptor
-const setupRequestInterceptor = (instance: AxiosInstance) => {
-  instance.interceptors.request.use(
-    (config) => {
-      // You can add auth token here if needed
-      // const token = localStorage.getItem('token');
-      // if (token) {
-      //   config.headers.Authorization = `Bearer ${token}`;
-      // }
-      return config;
-    },
-    (error) => {
-      return Promise.reject(error);
-    }
-  );
+export type RequestConfig<T = any> = Omit<AxiosRequestConfig<T>, 'url' | 'method' | 'data'>;
+
+export type ApiResponse<T = any> = {
+  data: T;
+  status: number;
+  statusText: string;
+  headers: AxiosResponseHeaders;
+  config: InternalAxiosRequestConfig;
 };
 
-// Handle error responses
-const handleError = (error: AxiosError): string => {
-  if (error.response) {
-    // The request was made and the server responded with a status code
-    // that falls out of the range of 2xx
-    const { status, data } = error.response as { status: number; data: any };
+class ApiClient {
+  private instance: AxiosInstance;
 
-    if (status === 401) {
-      // Handle unauthorized
-      // router.push('/login');
-      return 'Unauthorized access';
-    }
+  constructor(config: ApiClientConfig = {}) {
+    this.instance = axios.create({
+      baseURL: config.baseURL || '/api',
+      timeout: config.timeout || 10000,
+      headers: {
+        'Content-Type': 'application/json',
+        ...config.headers,
+      },
+      withCredentials: config.withCredentials || false,
+    });
 
-
-    if (status === 404) {
-      return 'The requested resource was not found';
-    }
-
-    if (status >= 500) {
-      return 'A server error occurred. Please try again later.';
-    }
-
-    return data?.message || 'An error occurred';
-  } else if (error.request) {
-    // The request was made but no response was received
-    return 'No response from server. Please check your connection.';
-  } else {
-    // Something happened in setting up the request that triggered an Error
-    return error.message || 'An error occurred';
+    this.setupInterceptors();
   }
-};
 
-// Setup response interceptor
-const setupResponseInterceptor = (instance: AxiosInstance) => {
-  instance.interceptors.response.use(
-    (response: AxiosResponse) => {
-      return response.data;
-    },
-    (error: AxiosError) => {
-      const errorMessage = handleError(error);
-      return Promise.reject(errorMessage);
+  private setupInterceptors(): void {
+    // Request interceptor
+    this.instance.interceptors.request.use(
+      (config) => {
+        // You can add auth token here if needed
+        // const token = localStorage.getItem('token');
+        // if (token) {
+        //   config.headers.Authorization = `Bearer ${token}`;
+        // }
+        return config;
+      },
+      (error) => {
+        return Promise.reject(this.handleError(error));
+      }
+    );
+
+    // Response interceptor
+    this.instance.interceptors.response.use(
+      (response: AxiosResponse) => ({
+        data: response.data,
+        status: response.status,
+        statusText: response.statusText,
+        headers: response.headers,
+        config: response.config,
+      }),
+      (error: unknown) => {
+        return Promise.reject(this.handleError(error));
+      }
+    );
+  }
+
+  private handleError(error: unknown): Error {
+    if (axios.isAxiosError(error)) {
+      if (error.response) {
+        // Server responded with a non-2xx status
+        const { status, data } = error.response;
+        let message = 'An error occurred';
+
+        switch (status) {
+          case 400:
+            message = typeof data === 'object' && data !== null && 'message' in data
+              ? String(data.message)
+              : 'Bad request';
+            break;
+          case 401:
+            message = 'Unauthorized access';
+            // Handle unauthorized (e.g., redirect to login)
+            // router.push('/login');
+            break;
+          case 403:
+            message = 'You do not have permission to access this resource';
+            break;
+          case 404:
+            message = 'The requested resource was not found';
+            break;
+          case 500:
+            message = 'Internal server error';
+            break;
+          default:
+            message = typeof data === 'object' && data !== null && 'message' in data
+              ? String(data.message)
+              : `Request failed with status code ${status}`;
+        }
+
+        return new Error(message);
+      } else if (error.request) {
+        // Request was made but no response received
+        return new Error('No response from server. Please check your connection.');
+      }
     }
-  );
-};
+    
+    // Handle non-Axios errors
+    return error instanceof Error 
+      ? error 
+      : new Error('An unknown error occurred');
+  }
 
-// Create and configure axios instance
-const createApiClient = () => {
-  const instance = createAxiosInstance();
-  setupRequestInterceptor(instance);
-  setupResponseInterceptor(instance);
+  private async request<T = any>(config: {
+    method: Method;
+    url: string;
+    data?: any;
+    config?: RequestConfig;
+  }): Promise<ApiResponse<T>> {
+    try {
+      const response = await this.instance.request<T>({
+        ...config.config,
+        method: config.method,
+        url: config.url,
+        data: config.data,
+      });
+      return response as ApiResponse<T>;
+    } catch (error) {
+      throw this.handleError(error);
+    }
+  }
 
-  return {
-    get: <T>(url: string, config?: AxiosRequestConfig): Promise<T> => {
-      return instance.get(url, config);
-    },
+  public get<T = any>(url: string, config?: RequestConfig): Promise<ApiResponse<T>> {
+    return this.request<T>({ method: 'GET', url, config });
+  }
 
-    post: <T>(
-      url: string,
-      data?: any,
-      config?: AxiosRequestConfig
-    ): Promise<T> => {
-      return instance.post(url, data, config);
-    },
+  public post<T = any, D = any>(
+    url: string,
+    data?: D,
+    config?: RequestConfig<D>
+  ): Promise<ApiResponse<T>> {
+    return this.request<T>({ method: 'POST', url, data, config });
+  }
 
-    put: <T>(
-      url: string,
-      data?: any,
-      config?: AxiosRequestConfig
-    ): Promise<T> => {
-      return instance.put(url, data, config);
-    },
+  public put<T = any, D = any>(
+    url: string,
+    data?: D,
+    config?: RequestConfig<D>
+  ): Promise<ApiResponse<T>> {
+    return this.request<T>({ method: 'PUT', url, data, config });
+  }
 
-    delete: <T>(url: string, config?: AxiosRequestConfig): Promise<T> => {
-      return instance.delete(url, config);
-    },
+  public delete<T = any>(url: string, config?: RequestConfig): Promise<ApiResponse<T>> {
+    return this.request<T>({ method: 'DELETE', url, config });
+  }
 
-    patch: <T>(
-      url: string,
-      data?: any,
-      config?: AxiosRequestConfig
-    ): Promise<T> => {
-      return instance.patch(url, data, config);
-    },
-  };
-};
+  public patch<T = any, D = any>(
+    url: string,
+    data?: D,
+    config?: RequestConfig<D>
+  ): Promise<ApiResponse<T>> {
+    return this.request<T>({ method: 'PATCH', url, data, config });
+  }
+}
 
-export const apiClient = createApiClient();
+// Create a default instance
+export const apiClient = new ApiClient();
+
+// Export the class for custom instances if needed
+export { ApiClient };

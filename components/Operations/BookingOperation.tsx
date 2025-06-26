@@ -1,7 +1,6 @@
 /* eslint-disable no-undef */
 "use client"
 
-import { toast } from "@/hooks/use-toast"
 import { bookingService } from "@/lib/api/services/bookingService"
 import { FORM_SCHEMA, FROM_INTIAL_VALUE } from "@/lib/Validations/bookingForm.validation"
 import { useEffect, useState } from "react"
@@ -36,33 +35,33 @@ export const BookingOperation = () => {
   }
 
   const onSubmitBooking = async (values: z.infer<typeof FORM_SCHEMA> & { price?: number }) => {
-    // setIsLoading(true);
     CustomCLogs('values', values);
 
     try {
       // Calculate price if not already calculated
-      const price = values.price || calculatePrice(values.vehicleType);
+      const price = values.price || calculatePrice(values.vehicle_type || '');
 
       // Prepare booking data with required fields
       const bookingData = {
         ...values,
         price,
-        date: values.date.toISOString(),
+        pickupAddress: values.pickup_address,
+        dropoffAddress: values.dropoff_address,
+        bookingDate: new Date(values.booking_time).toISOString().split('T')[0],
+        bookingTime: new Date(values.booking_time).toTimeString().split(' ')[0],
+        vehicleType: values.vehicle_type || 'standard',
+        status: values.status || 'pending'
       };
 
       const data = await bookingService.createBooking(bookingData);
       CustomCLogs('Booking response:', data);
 
-      toast({
-        title: "Booking Successful",
-        description: "Your booking has been created successfully!",
-        variant: "default",
-      });
+      // toast({
+      //   title: "Booking Successful",
+      //   description: "Your booking has been created successfully!",
+      //   variant: "default",
+      // });
 
-
-      // Reset form
-      setFormData(FROM_INTIAL_VALUE);
-      setIsVehicleModalOpen(false);
     } catch (error) {
       // Error is already handled by the API client
       CustomCLogs('Booking error:', error);
@@ -73,21 +72,21 @@ export const BookingOperation = () => {
 
   const onVehicleSelect = (vehicleType: string) => {
     setIsVehicleModalOpen(false);
-    setFormData({ ...formData, vehicleType });
+    setFormData({ ...formData, vehicle_type: vehicleType });
 
     // Calculate price based on selected vehicle type
-    const price = calculatePrice(vehicleType);
+    // const price = calculatePrice(vehicle_type);
 
-    const payload = {
+    /* const payload = {
       ...formData,
       vehicleType,
       price
     };
 
-    bookingUpdate(payload);
+    bookingUpdate(payload); */
   }
 
-  const bookingUpdate = async (values: z.infer<typeof FORM_SCHEMA> & { price?: number }) => {
+  /* const bookingUpdate = async (values: z.infer<typeof FORM_SCHEMA> & { price?: number }) => {
     try {
       // Calculate price if not already calculated
       const price = values.price || calculatePrice(values.vehicleType);
@@ -117,7 +116,7 @@ export const BookingOperation = () => {
     } finally {
       setIsLoading(false);
     }
-  }
+  } */
 
   // Disable body scroll when modal is open
   useEffect(() => {
