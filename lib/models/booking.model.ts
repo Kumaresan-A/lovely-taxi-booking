@@ -1,7 +1,7 @@
 import pool from '@/lib/db/connection';
-import type { Booking } from '../../src/types/api/booking.types';
+import type { IBooking } from '../../src/types/api/booking.types';
 
-export const createBooking = async (bookingData: Omit<Booking, 'id' | 'created_at' | 'updated_at'>) => {
+export const createBooking = async (bookingData: Omit<IBooking, 'id' | 'created_at' | 'updated_at'>) => {
   if (!bookingData.pickup_location || !bookingData.dropoff_location) {
     throw new Error('pickup_location and dropoff_location are required and must be objects with lat/lng');
   }
@@ -40,7 +40,7 @@ export const createBooking = async (bookingData: Omit<Booking, 'id' | 'created_a
     );
 
     const [rows] = await pool.query('SELECT * FROM bookings WHERE id = ?', [(result as any).insertId]);
-    return (rows as Booking[])[0];
+    return (rows as IBooking[])[0];
 };
 
 export const getBookings = async (params: Record<string, any> = {}) => {
@@ -63,7 +63,7 @@ export const getBookings = async (params: Record<string, any> = {}) => {
   return rows;
 };
 
-export const updateBooking = async (id: number, bookingData: Partial<Booking>) => {
+export const updateBooking = async (id: number, bookingData: Partial<IBooking>) => {
   const fieldsToUpdate = [];
   const values = [];
 
@@ -86,7 +86,7 @@ export const updateBooking = async (id: number, bookingData: Partial<Booking>) =
   );
 
   const [rows] = await pool.query('SELECT * FROM bookings WHERE id = ?', [id]);
-  return (rows as Booking[])[0];
+  return (rows as IBooking[])[0];
 };
 
 export const deleteBooking = async (id: number) => {

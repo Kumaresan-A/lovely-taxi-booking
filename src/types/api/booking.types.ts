@@ -1,6 +1,6 @@
 // Types for backend (api)
 
-export interface Booking {
+export interface IBooking {
   id?: number;
   customer_id?: number;
   customer_name?: string;

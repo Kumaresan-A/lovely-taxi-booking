@@ -1,10 +1,10 @@
-/* eslint-disable no-undef */
 "use client"
 
-import { bookingService } from "@/lib/api/services/bookingService"
 import { FORM_SCHEMA, FROM_INTIAL_VALUE } from "@/lib/Validations/bookingForm.validation"
-import { useEffect, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 import { z } from "zod"
+import { bookingService } from "../../lib/api/services/bookingService"
+import { whatsappService } from "../../lib/ApiHelpers/WhatsAppServices"
 import { CustomCLogs } from "../../lib/helpers/logs.helpers"
 import BookingFormNew from '../Home1/BookingSection/booking-form-new'
 import { VehicleType } from '../Shared/VehicleTypeModal'
@@ -12,7 +12,7 @@ import { VehicleType } from '../Shared/VehicleTypeModal'
 export const BookingOperation = () => {
   const [isVehicleModalOpen, setIsVehicleModalOpen] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
-  const [formData, setFormData] = useState<z.infer<typeof FORM_SCHEMA>>(FROM_INTIAL_VALUE)
+  const [formData, setFormData] = useState<z.infer<typeof FORM_SCHEMA>>(FROM_INTIAL_VALUE);
 
   const calculatePrice = (vehicleType: string): number => {
     // Base prices for different vehicle types
@@ -36,87 +36,39 @@ export const BookingOperation = () => {
 
   const onSubmitBooking = async (values: z.infer<typeof FORM_SCHEMA> & { price?: number }) => {
     CustomCLogs('values', values);
+    setIsLoading(true);
 
     try {
-      // Calculate price if not already calculated
-      const price = values.price || calculatePrice(values.vehicle_type || '');
-
-      // Prepare booking data with required fields
-      const bookingData = {
-        ...values,
-        price,
-        pickupAddress: values.pickup_address,
-        dropoffAddress: values.dropoff_address,
-        bookingDate: new Date(values.booking_time).toISOString().split('T')[0],
-        bookingTime: new Date(values.booking_time).toTimeString().split(' ')[0],
-        vehicleType: values.vehicle_type || 'standard',
-        status: values.status || 'pending'
+      const bookingDataPayload = {
+        ...values
       };
 
-      const data = await bookingService.createBooking(bookingData);
-      CustomCLogs('Booking response:', data);
-
-      // toast({
-      //   title: "Booking Successful",
-      //   description: "Your booking has been created successfully!",
-      //   variant: "default",
-      // });
+      await bookingService.createBooking(bookingDataPayload);
 
     } catch (error) {
-      // Error is already handled by the API client
-      CustomCLogs('Booking error:', error);
+      console.error('Error processing booking:', error);
+      // You can add error handling or user feedback here
     } finally {
       setIsLoading(false);
     }
   }
 
-  const onVehicleSelect = (vehicleType: string) => {
+  console.log('form data data', formData);
+
+  // Using useCallback to memoize the function and prevent unnecessary re-renders
+  const handleVehicleSelect = useCallback((vehicleType: string) => {
     setIsVehicleModalOpen(false);
     setFormData({ ...formData, vehicle_type: vehicleType });
 
-    // Calculate price based on selected vehicle type
-    // const price = calculatePrice(vehicle_type);
+    const price = calculatePrice(vehicleType);
+    console.log('whatsapp payload data', { ...formData, vehicle_type: vehicleType, price });
+    whatsappService.sendBookingRequest({ ...formData, vehicle_type: vehicleType, price });
+  }, [formData]);
 
-    /* const payload = {
-      ...formData,
-      vehicleType,
-      price
-    };
-
-    bookingUpdate(payload); */
-  }
-
-  /* const bookingUpdate = async (values: z.infer<typeof FORM_SCHEMA> & { price?: number }) => {
-    try {
-      // Calculate price if not already calculated
-      const price = values.price || calculatePrice(values.vehicleType);
-
-      // Prepare booking data with required fields
-      const bookingData = {
-        ...values,
-        price,
-        date: values.date.toISOString(),
-      };
-
-      const data = await bookingService.updateBooking(bookingData, values.id);
-      CustomCLogs('Booking response:', data);
-
-      toast({
-        title: "Booking Updated",
-        description: "Your booking has been updated successfully!",
-        variant: "default",
-      });
-
-      // Reset form
-      setFormData(FROM_INTIAL_VALUE);
-      setIsVehicleModalOpen(false);
-    } catch (error) {
-      // Error is already handled by the API client
-      CustomCLogs('Booking error:', error);
-    } finally {
-      setIsLoading(false);
-    }
-  } */
+  // Memoize the close popup handler as well
+  const handleCloseModal = useCallback(() => {
+    setIsVehicleModalOpen(false);
+  }, []);
 
   // Disable body scroll when modal is open
   useEffect(() => {
@@ -139,8 +91,8 @@ export const BookingOperation = () => {
       <BookingFormNew isLoading={isLoading} handleFormSubmit={handleFormSubmit}/>
       {isVehicleModalOpen && (
         <VehicleType
-          onVehicleSelect={onVehicleSelect}
-          onClose={() => setIsVehicleModalOpen(false)}
+          handleVehicleSelectAction={handleVehicleSelect}
+          handleClosePopupAction={handleCloseModal}
         />
       )}
     </>

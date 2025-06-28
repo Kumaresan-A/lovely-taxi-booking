@@ -34,7 +34,7 @@ export const FORM_SCHEMA = z.object({
     vehicle_type: z.string().optional()
 });
 
-export const FROM_INTIAL_VALUE = {
+export const FROM_INTIAL_VALUE: z.infer<typeof FORM_SCHEMA> = {
     id: 0,
     pickup_location: { lat: 0, lng: 0 },
     pickup_address: "",
