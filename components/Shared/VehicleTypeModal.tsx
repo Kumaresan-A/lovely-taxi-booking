@@ -69,7 +69,6 @@ export const VehicleType = ({ handleVehicleSelectAction, handleClosePopupAction 
         return (
         <div
           key={vehicle.id}
-          onClick={() => handleSelectVehicle(vehicle)}
           className={cn(
             'border rounded-2xl overflow-hidden bg-white shadow-sm',
             selectedVehicle?.id === vehicle.id ? 'ring-2 ring-blue-500' : 'border-gray-200'
@@ -158,7 +157,6 @@ export const VehicleType = ({ handleVehicleSelectAction, handleClosePopupAction 
           return (
           <div
             key={vehicle.id}
-            onClick={() => handleSelectVehicle(vehicle)}
             className={cn(
               'border rounded-2xl overflow-hidden bg-white shadow-sm hover:shadow-md transition-shadow',
               selectedVehicle?.id === vehicle.id ? 'ring-2 ring-blue-500' : 'border-gray-200'
@@ -289,18 +287,6 @@ export const VehicleType = ({ handleVehicleSelectAction, handleClosePopupAction 
         <div className="p-6">
           {renderMobileView()}
           {renderDesktopView()}
-
-          <button
-            className={`w-full mt-4 py-2 px-4 rounded-md bg-blue-600 text-white font-medium hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed ${!selectedVehicle ? 'opacity-50 cursor-not-allowed' : ''}`}
-            disabled={!selectedVehicle}
-            onClick={() => {
-              if (selectedVehicle) {
-                handleVehicleSelectAction(selectedVehicle.id)
-              }
-            }}
-          >
-            Confirm Vehicle
-          </button>
         </div>
       </div>
     </div>

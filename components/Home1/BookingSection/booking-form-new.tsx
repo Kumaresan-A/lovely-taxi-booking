@@ -52,6 +52,48 @@ const BookingFormNew = (props: any) => {
             <div className="p-6">
               <Form {...form}>
                 <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+                  {/* Full Name */}
+                  <FormField
+                    control={form.control}
+                    name="full_name"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Full Name</FormLabel>
+                        <FormControl>
+                          <Input
+                            placeholder="Enter your full name"
+                            {...field}
+                            value={field.value || ''}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  {/* Mobile Number */}
+                  <FormField
+                    control={form.control}
+                    name="mobile_number"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Mobile Number</FormLabel>
+                        <FormControl>
+                          <div className="relative">
+                            <span className="absolute left-3 top-2.5 text-muted-foreground">+91</span>
+                            <Input
+                              type="tel"
+                              placeholder="Enter mobile number"
+                              className="pl-12"
+                              {...field}
+                              value={field.value || ''}
+                            />
+                          </div>
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
 
                   {/* Pickup Location */}
                   <FormField
@@ -148,9 +190,21 @@ const BookingFormNew = (props: any) => {
                   /> */}
 
                   {/* Submit Button */}
-                  <Button type="submit" className="w-full" disabled={isLoading}>
-                    {isLoading ? "Processing..." : "Book Now"}
-                  </Button>
+                  <div className="flex flex-col gap-4">
+                    <Button type="submit" className="w-full" disabled={isLoading}>
+                      {isLoading ? "Processing..." : "Book Now"}
+                    </Button>
+
+                    <button
+                      type="button"
+                      onClick={() => form.reset(FROM_INTIAL_VALUE)}
+                      disabled={isLoading}
+                      className="text-sm text-gray-600 hover:text-red-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed underline underline-offset-4 decoration-1"
+                    >
+                      Clear Form
+                    </button>
+                  </div>
+
 
                 </form>
               </Form>
