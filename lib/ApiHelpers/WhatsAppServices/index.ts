@@ -5,8 +5,6 @@ import { IBookingRequest } from "../../../src/types/web/booking.types";
  * Formats booking data into a WhatsApp message
  */
 const formatBookingMessage = (data: IBookingRequest): string => {
-  console.log('before formatBookingMessage', data);
-
   return [
     'New Taxi Booking Request',
     '',
@@ -44,11 +42,8 @@ export const whatsappService = {
       // Format the booking data into a message
       const message = formatBookingMessage(bookingData);
 
-      console.log('whatsapp message', message);
-
       // Generate the WhatsApp deep link
       const whatsappLink = generateWhatsAppLink(message);
-      console.log('whatsappLink', whatsappLink);
 
       // Open WhatsApp in a new tab
       window.open(whatsappLink, '_blank');

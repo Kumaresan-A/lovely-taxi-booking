@@ -57,7 +57,6 @@ const BookingForm = () => {
         title: "Booking Successful",
         description: "Your taxi has been booked successfully!",
       })
-      console.log(values)
       // In a real app, you would redirect to a confirmation page
       // router.push('/booking-confirmation')
     }, 1500)

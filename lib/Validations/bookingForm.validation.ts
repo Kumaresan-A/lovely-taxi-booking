@@ -55,7 +55,29 @@ export const FORM_SCHEMA = z.object({
     vehicle_type: z.string().optional()
 });
 
-export const FROM_INTIAL_VALUE: z.infer<typeof FORM_SCHEMA> = {
+export const getFormInitialValue = () => {
+  // Get current date in YYYY-MM-DD format
+  const getCurrentDate = () => {
+    if (typeof window === 'undefined') return '';
+    const now = new Date();
+    return now.toISOString().split('T')[0];
+  };
+
+  // Get current time + 5 minutes in HH:MM format (24h)
+  const getFutureTime = () => {
+    if (typeof window === 'undefined') return '';
+    const now = new Date();
+    // Add 5 minutes to current time
+    const futureTime = new Date(now.getTime() + 5 * 60000);
+    const hours = String(futureTime.getHours()).padStart(2, '0');
+    const minutes = String(futureTime.getMinutes()).padStart(2, '0');
+    return `${hours}:${minutes}`;
+  };
+
+  const currentDate = getCurrentDate();
+  const currentTime = getFutureTime(); // This will be 5 minutes in the future
+
+  return {
     id: 0,
     full_name: "",
     mobile_number: "",
@@ -63,7 +85,10 @@ export const FROM_INTIAL_VALUE: z.infer<typeof FORM_SCHEMA> = {
     pickup_address: "",
     dropoff_location: { lat: 0, lng: 0 },
     dropoff_address: "",
-    booking_time: "",
+    booking_date: currentDate,
+    booking_time_only: currentTime,
+    booking_time: currentDate && currentTime ? `${currentDate}T${currentTime}` : '',
     status: "pending",
     vehicle_type: ""
-};
+  };
+}

@@ -1,18 +1,17 @@
 "use client"
 
-import { FORM_SCHEMA, FROM_INTIAL_VALUE } from "@/lib/Validations/bookingForm.validation"
+import { FORM_SCHEMA, getFormInitialValue } from "@/lib/Validations/bookingForm.validation"
 import { useCallback, useEffect, useState } from "react"
 import { z } from "zod"
 import { bookingService } from "../../lib/api/services/bookingService"
 import { whatsappService } from "../../lib/ApiHelpers/WhatsAppServices"
-import { CustomCLogs } from "../../lib/helpers/logs.helpers"
 import BookingFormNew from '../Home1/BookingSection/booking-form-new'
 import { VehicleType } from '../Shared/VehicleTypeModal'
 
 export const BookingOperation = () => {
   const [isVehicleModalOpen, setIsVehicleModalOpen] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
-  const [formData, setFormData] = useState<z.infer<typeof FORM_SCHEMA>>(FROM_INTIAL_VALUE);
+  const [formData, setFormData] = useState<z.infer<typeof FORM_SCHEMA>>(getFormInitialValue());
 
   const calculatePrice = (vehicleType: string): number => {
     // Base prices for different vehicle types
@@ -35,7 +34,6 @@ export const BookingOperation = () => {
   }
 
   const onSubmitBooking = async (values: z.infer<typeof FORM_SCHEMA> & { price?: number }) => {
-    CustomCLogs('values', values);
     setIsLoading(true);
 
     try {
@@ -53,15 +51,12 @@ export const BookingOperation = () => {
     }
   }
 
-  console.log('form data data', formData);
-
   // Using useCallback to memoize the function and prevent unnecessary re-renders
   const handleVehicleSelect = useCallback((vehicleType: string) => {
     setIsVehicleModalOpen(false);
     setFormData({ ...formData, vehicle_type: vehicleType });
 
     const price = calculatePrice(vehicleType);
-    console.log('whatsapp payload data', { ...formData, vehicle_type: vehicleType, price });
     whatsappService.sendBookingRequest({ ...formData, vehicle_type: vehicleType, price });
   }, [formData]);
 

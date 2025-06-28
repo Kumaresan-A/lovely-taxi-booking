@@ -24,9 +24,6 @@ export async function POST(request: Request) {
   try {
     // Parse request body
     const requestData = await request.json();
-    if (process.env.NODE_ENV === 'development') {
-      console.log('Received booking request:', requestData);
-    }
 
     // Validate required fields based on Booking type
     const requiredFields = [
@@ -57,8 +54,6 @@ export async function POST(request: Request) {
       );
     }
 
-    console.log('requestData', requestData)
-
     // Parse and validate the date and time
     let bookingTime: Date;
     try {
@@ -66,7 +61,6 @@ export async function POST(request: Request) {
       const [hours, minutes] = requestData.booking_time.split(':');
       bookingTime.setHours(parseInt(hours, 10), parseInt(minutes, 10), 0, 0);
 
-      console.log('bookingTime condition', bookingTime < new Date(), 'bookingTime', bookingTime)
       // Validate the date is in the future
       if (bookingTime < new Date()) {
         return NextResponse.json(
@@ -76,7 +70,6 @@ export async function POST(request: Request) {
       }
     } catch (error: unknown) {
       const errorMessage = error instanceof Error ? error.message : 'Invalid date or time format';
-      console.log('errorMessage', errorMessage)
       return NextResponse.json(
         { success: false, message: errorMessage },
         { status: 400 }
@@ -102,9 +95,6 @@ export async function POST(request: Request) {
 
     // Create the booking in the database
     const newBooking = await createBooking(bookingData);
-    if (process.env.NODE_ENV === 'development') {
-      console.log('Booking created successfully:', newBooking);
-    }
 
     return NextResponse.json({
       success: true,
@@ -134,7 +124,6 @@ export async function GET(request: Request) {
     const { searchParams } = new URL(request.url);
     const params = Object.fromEntries(searchParams.entries());
 
-    console.log('params', params);
     const bookings = await getBookings(params);
 
     return NextResponse.json({

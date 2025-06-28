@@ -1,21 +1,22 @@
 "use client"
 
-import { zodResolver } from "@hookform/resolvers/zod"
-import { Clock, MapPin } from "lucide-react"
-import { useForm } from "react-hook-form"
+import { TimePicker } from "@/components/ui/time-picker";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Clock, MapPin } from "lucide-react";
+import { useForm } from "react-hook-form";
 
-import { Button } from "@/components/ui/button"
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
-import { Input } from "@/components/ui/input"
-import { FORM_SCHEMA, FROM_INTIAL_VALUE } from "@/lib/Validations/bookingForm.validation"
+import { Button } from "@/components/ui/button";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { FORM_SCHEMA, getFormInitialValue } from "@/lib/Validations/bookingForm.validation";
 
 
 const BookingFormNew = (props: any) => {
-  const {isLoading, handleFormSubmit} = props;
+  const { isLoading, handleFormSubmit } = props;
 
   const form = useForm({
     resolver: zodResolver(FORM_SCHEMA),
-    defaultValues: FROM_INTIAL_VALUE,
+    defaultValues: getFormInitialValue(),
   }) as any // Type assertion to handle complex types
 
   const onSubmit = (data: any) => {
@@ -142,27 +143,85 @@ const BookingFormNew = (props: any) => {
                   />
 
                   {/* Date & Time */}
-                  <FormField
-                    control={form.control}
-                    name="booking_time"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Booking Time</FormLabel>
-                        <FormControl>
-                          <div className="relative">
-                            <Clock className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
-                            <Input
-                              type="datetime-local"
-                              className="pl-8"
-                              {...field}
-                              min={new Date().toISOString().slice(0, 16)}
-                            />
-                          </div>
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
+                  <div className="space-y-2">
+                    <FormLabel>Booking Time</FormLabel>
+                    <div className="grid grid-cols-2 gap-4">
+                      <FormField
+                        control={form.control}
+                        name="booking_date"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel className="sr-only">Date</FormLabel>
+                            <FormControl>
+                              <div className="relative">
+                                <Clock className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
+                                <Input
+                                  type="date"
+                                  className="pl-8"
+                                  min={new Date().toISOString().split('T')[0]}
+                                  defaultValue={new Date().toISOString().split('T')[0]}
+                                  {...field}
+                                  onChange={(e) => {
+                                    const timeValue = form.getValues('booking_time') || '';
+                                    const timePart = timeValue ? timeValue.split('T')[1] : '00:00';
+                                    const newDateTime = `${e.target.value}T${timePart}`;
+                                    form.setValue('booking_time', newDateTime, { shouldValidate: true });
+                                    field.onChange(e);
+                                  }}
+                                />
+                              </div>
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={form.control}
+                        name="booking_time_only"
+                        render={({ field }) => {
+                          // Calculate default time on client side
+                          let defaultTime = '12:00';
+                          if (typeof window !== 'undefined') {
+                            const now = new Date();
+                            const futureTime = new Date(now.getTime() + 5 * 60000); // Add 5 minutes
+                            const hours = String(futureTime.getHours()).padStart(2, '0');
+                            const minutes = String(futureTime.getMinutes()).padStart(2, '0');
+                            defaultTime = `${hours}:${minutes}`;
+                          }
+
+                          return (
+                            <FormItem>
+                              <FormLabel className="sr-only">Time</FormLabel>
+                              <FormControl>
+                                <TimePicker
+                                  value={field.value || defaultTime}
+                                  onTimeChangeAction={(time24: string) => {
+                                    const dateValue = form.getValues('booking_date') || new Date().toISOString().split('T')[0];
+                                    const newDateTime = `${dateValue}T${time24}`;
+                                    form.setValue('booking_time', newDateTime, { shouldValidate: true });
+                                    field.onChange(time24);
+                                  }}
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          );
+                        }}
+                      />
+                    </div>
+                    <FormField
+                      control={form.control}
+                      name="booking_time"
+                      render={({ field }) => (
+                        <FormItem className="hidden">
+                          <FormControl>
+                            <Input type="hidden" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
 
                   {/* Vehicle Type */}
                   {/* <FormField
@@ -197,7 +256,7 @@ const BookingFormNew = (props: any) => {
 
                     <button
                       type="button"
-                      onClick={() => form.reset(FROM_INTIAL_VALUE)}
+                      onClick={() => form.reset(getFormInitialValue())}
                       disabled={isLoading}
                       className="text-sm text-gray-600 hover:text-red-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed underline underline-offset-4 decoration-1"
                     >
