@@ -1,0 +1,6 @@
+export const config = {
+  // WHATSAPP_BUSINESS_NUMBER: '+91 90959 07553'
+  WHATSAPP_BUSINESS_NUMBER: '+91 7667455730',
+
+  googleMapsApiKey: process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY || '',
+}

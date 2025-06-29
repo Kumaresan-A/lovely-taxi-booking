@@ -1,4 +1,4 @@
-import { config } from "../../../components/config";
+import { config } from "../../../config";
 import { IBookingRequest } from "../../../src/types/web/booking.types";
 
 /**

@@ -1,3 +1,4 @@
+import { FEATURE_FLAGS } from "@/config/featureFlag.constant";
 import { z } from "zod";
 
 const locationSchema = z.object({
@@ -21,17 +22,21 @@ export const FORM_SCHEMA = z.object({
     }).max(15, {
       message: "Mobile number is too long.",
     }),
-    pickup_location: locationSchema.refine(
-      (loc) => !isNaN(loc.lat) && !isNaN(loc.lng),
-      { message: "Valid pickup location coordinates are required" }
-    ),
+    pickup_location: FEATURE_FLAGS.VALIDATE_SELECTED_PLACE
+      ? locationSchema.refine(
+          (loc) => !isNaN(loc.lat) && !isNaN(loc.lng) && loc.lat !== 0 && loc.lng !== 0,
+          { message: "Please select a valid pickup address from the suggestions." }
+        )
+      : locationSchema,
     pickup_address: z.string().min(2, {
       message: "Pickup address must be at least 2 characters.",
     }),
-    dropoff_location: locationSchema.refine(
-      (loc) => !isNaN(loc.lat) && !isNaN(loc.lng),
-      { message: "Valid dropoff location coordinates are required" }
-    ),
+    dropoff_location: FEATURE_FLAGS.VALIDATE_SELECTED_PLACE
+      ? locationSchema.refine(
+          (loc) => !isNaN(loc.lat) && !isNaN(loc.lng) && loc.lat !== 0 && loc.lng !== 0,
+          { message: "Please select a valid dropoff address from the suggestions." }
+        )
+      : locationSchema,
     dropoff_address: z.string().min(2, {
       message: "Dropoff address must be at least 2 characters.",
     }),

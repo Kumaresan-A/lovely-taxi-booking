@@ -1,14 +1,17 @@
 "use client"
 
+import { Input } from "@/components/ui/input";
+import { PlacesAutocomplete } from '@/components/ui/places-autocomplete';
 import { TimePicker } from "@/components/ui/time-picker";
+import { FEATURE_FLAGS } from '@/config/featureFlag.constant';
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Clock, MapPin } from "lucide-react";
+import { Clock } from "lucide-react";
 import { useForm } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
 import { FORM_SCHEMA, getFormInitialValue } from "@/lib/Validations/bookingForm.validation";
+import { useState } from "react";
 
 
 const BookingFormNew = (props: any) => {
@@ -18,6 +21,9 @@ const BookingFormNew = (props: any) => {
     resolver: zodResolver(FORM_SCHEMA),
     defaultValues: getFormInitialValue(),
   }) as any // Type assertion to handle complex types
+
+  // Local state to toggle between autocomplete and normal input
+  const [usePlaceAutocomplete, setUsePlaceAutocomplete] = useState(FEATURE_FLAGS.ENABLE_PLACE_AUTOCOMPLETE);
 
   const onSubmit = (data: any) => {
     const formattedValues = {
@@ -104,15 +110,28 @@ const BookingFormNew = (props: any) => {
                       <FormItem>
                         <FormLabel>Pickup Address</FormLabel>
                         <FormControl>
-                          <div className="relative">
-                            <MapPin className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
+                          {usePlaceAutocomplete ? (
+                            <PlacesAutocomplete
+                              placeholder="Enter pickup address"
+                              value={field.value || ''}
+                              onChangeAction={(address, place) => {
+                                field.onChange(address);
+                                if (place?.geometry?.location) {
+                                  form.setValue('pickup_location', {
+                                    lat: place.geometry.location.lat(),
+                                    lng: place.geometry.location.lng()
+                                  });
+                                }
+                              }}
+                              onApiError={() => setUsePlaceAutocomplete(false)}
+                            />
+                          ) : (
                             <Input
                               placeholder="Enter pickup address"
-                              className="pl-8"
-                              {...field}
                               value={field.value || ''}
+                              onChange={e => field.onChange(e.target.value)}
                             />
-                          </div>
+                          )}
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -127,15 +146,28 @@ const BookingFormNew = (props: any) => {
                       <FormItem>
                         <FormLabel>Drop Address</FormLabel>
                         <FormControl>
-                          <div className="relative">
-                            <MapPin className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
+                          {usePlaceAutocomplete ? (
+                            <PlacesAutocomplete
+                              placeholder="Enter drop address"
+                              value={field.value || ''}
+                              onChangeAction={(address, place) => {
+                                field.onChange(address);
+                                if (place?.geometry?.location) {
+                                  form.setValue('dropoff_location', {
+                                    lat: place.geometry.location.lat(),
+                                    lng: place.geometry.location.lng()
+                                  });
+                                }
+                              }}
+                              onApiError={() => setUsePlaceAutocomplete(false)}
+                            />
+                          ) : (
                             <Input
                               placeholder="Enter drop address"
-                              className="pl-8"
-                              {...field}
                               value={field.value || ''}
+                              onChange={e => field.onChange(e.target.value)}
                             />
-                          </div>
+                          )}
                         </FormControl>
                         <FormMessage />
                       </FormItem>
