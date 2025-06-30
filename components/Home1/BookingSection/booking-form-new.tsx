@@ -249,6 +249,13 @@ const BookingFormNew = (props: IBookingFormNewProps) => {
                           );
                         }}
                       />
+                      {form.formState.errors.booking_time && (
+                        <div className="col-span-2 -mt-2">
+                          <p className="text-sm font-medium text-destructive">
+                            {form.formState.errors.booking_time.message}
+                          </p>
+                        </div>
+                      )}
                     </div>
                     <FormField
                       control={form.control}
