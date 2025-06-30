@@ -1,6 +1,8 @@
+import { Button } from "@/components/ui/button";
+import { config } from "@/config";
+import { Phone } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
 import Menu from "./Menu";
 
 const Header = () => {
@@ -15,11 +17,16 @@ const Header = () => {
               <Menu />
 
               <div className="flex items-center gap-4">
+                <a
+                  href={`tel:${config.WHATSAPP_BUSINESS_NUMBER.replace(/\s+/g, '')}`}
+                  title={`Call ${config.WHATSAPP_BUSINESS_NUMBER}`}
+                  className="flex items-center gap-1.5 text-sm font-medium hover:text-primary transition-colors"
+                >
+                  <Phone className="h-4 w-4" />
+                  <span>{config.WHATSAPP_BUSINESS_NUMBER}</span>
+                </a>
                 <Link href="/login">
                   <Button variant="outline">Login</Button>
-                </Link>
-                <Link href="/register">
-                  <Button>Register</Button>
                 </Link>
               </div>
             </div>
