@@ -48,3 +48,9 @@ export interface IBookingResponse {
   data: any;
   message?: string;
 }
+
+export interface IBookingFormNewProps {
+  isLoading: boolean;
+  handleFormSubmit: (data: any) => void;
+  resetTrigger?: boolean;
+}

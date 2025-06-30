@@ -6,21 +6,30 @@ import { TimePicker } from "@/components/ui/time-picker";
 import { FEATURE_FLAGS } from '@/config/featureFlag.constant';
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Clock } from "lucide-react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { FORM_SCHEMA, getFormInitialValue } from "@/lib/Validations/bookingForm.validation";
-import { useState } from "react";
+import { IBookingFormNewProps } from "@/src/types/web/booking.types";
 
-
-const BookingFormNew = (props: any) => {
-  const { isLoading, handleFormSubmit } = props;
+const BookingFormNew = (props: IBookingFormNewProps) => {
+  const { isLoading, handleFormSubmit, resetTrigger = false } = props;
 
   const form = useForm({
     resolver: zodResolver(FORM_SCHEMA),
     defaultValues: getFormInitialValue(),
-  }) as any // Type assertion to handle complex types
+  }) as any; // Type assertion to handle complex types
+
+  console.log('form errors', form.formState.errors);
+
+  // Reset form when resetTrigger changes
+  useEffect(() => {
+    if (resetTrigger) {
+      form.reset(getFormInitialValue());
+    }
+  }, [resetTrigger, form]);
 
   // Local state to toggle between autocomplete and normal input
   const [usePlaceAutocomplete, setUsePlaceAutocomplete] = useState(FEATURE_FLAGS.ENABLE_PLACE_AUTOCOMPLETE);

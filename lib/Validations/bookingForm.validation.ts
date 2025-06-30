@@ -22,7 +22,7 @@ export const FORM_SCHEMA = z.object({
     }).max(15, {
       message: "Mobile number is too long.",
     }),
-    pickup_location: FEATURE_FLAGS.VALIDATE_SELECTED_PLACE
+    pickup_location: FEATURE_FLAGS.ENABLE_PLACE_AUTOCOMPLETE
       ? locationSchema.refine(
           (loc) => !isNaN(loc.lat) && !isNaN(loc.lng) && loc.lat !== 0 && loc.lng !== 0,
           { message: "Please select a valid pickup address from the suggestions." }
@@ -31,7 +31,7 @@ export const FORM_SCHEMA = z.object({
     pickup_address: z.string().min(2, {
       message: "Pickup address must be at least 2 characters.",
     }),
-    dropoff_location: FEATURE_FLAGS.VALIDATE_SELECTED_PLACE
+    dropoff_location: FEATURE_FLAGS.ENABLE_PLACE_AUTOCOMPLETE
       ? locationSchema.refine(
           (loc) => !isNaN(loc.lat) && !isNaN(loc.lng) && loc.lat !== 0 && loc.lng !== 0,
           { message: "Please select a valid dropoff address from the suggestions." }
