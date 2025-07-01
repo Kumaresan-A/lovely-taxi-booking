@@ -9,7 +9,7 @@ import {
 } from '@/components/ui/select';
 import { cn } from '@/lib/uiClassMerge';
 import { useEffect, useState } from 'react';
-import { IS_BROWSER } from '../../lib/constants/common.constants';
+import { IS_BROWSER } from '../../lib/web/constants/common.constants';
 
 interface ITimePickerProps {
   value: string;

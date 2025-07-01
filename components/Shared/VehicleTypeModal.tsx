@@ -2,9 +2,9 @@
 
 import { Zap as LightningBoltIcon, X } from 'lucide-react';
 import { useState } from 'react';
-import { VEHICLE_TYPES } from '../../lib/constants/booking.constants';
 import { excludeUndefined } from '../../lib/helpers/common.helpers';
 import { cn } from '../../lib/uiClassMerge';
+import { VEHICLE_TYPES } from '../../lib/web/constants/booking.constants';
 import { IVehicleType } from '../../src/types/web/booking.types';
 
 interface VehicleTypeProps {

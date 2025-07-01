@@ -11,8 +11,8 @@ import { useForm } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
-import { FORM_SCHEMA, getFormInitialValue } from "@/lib/Validations/bookingForm.validation";
 import { IBookingFormNewProps } from "@/src/types/web/booking.types";
+import { FORM_SCHEMA, getFormInitialValue } from "../../../lib/web/Validations/bookingForm.validation";
 
 const BookingFormNew = (props: IBookingFormNewProps) => {
   const { isLoading, handleFormSubmit, resetTrigger = false } = props;

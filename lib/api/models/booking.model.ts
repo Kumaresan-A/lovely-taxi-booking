@@ -1,5 +1,6 @@
-import pool from '@/lib/db/connection';
-import type { IBooking } from '../../src/types/api/booking.types';
+
+import type { IBooking } from '../../../src/types/api/booking.types';
+import pool from '../db/connection';
 
 export const createBooking = async (bookingData: Omit<IBooking, 'id' | 'created_at' | 'updated_at'>) => {
   if (!bookingData.pickup_location || !bookingData.dropoff_location) {

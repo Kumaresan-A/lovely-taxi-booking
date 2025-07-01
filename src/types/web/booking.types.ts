@@ -1,7 +1,7 @@
 // Types for frontend (web)
 
 import z from "zod";
-import { FORM_SCHEMA } from "../../../lib/Validations/bookingForm.validation";
+import { FORM_SCHEMA } from "../../../lib/web/Validations/bookingForm.validation";
 
 export interface IVehicleType {
   id: string;
@@ -32,15 +32,7 @@ export interface IVehicleTypeProps {
 }
 
 export interface IBookingRequest extends z.infer<typeof FORM_SCHEMA> {
-    id?: number,
-    pickup_location: { lat: number, lng: number },
-    pickup_address: string,
-    dropoff_location: { lat: number, lng: number },
-    dropoff_address: string,
-    booking_time: string,
-    status: string,
-    vehicle_type: string,
-    price: number
+    price?: number
 }
 
 export interface IBookingResponse {

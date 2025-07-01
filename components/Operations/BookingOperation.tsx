@@ -1,10 +1,11 @@
 "use client"
 
-import { FORM_SCHEMA, getFormInitialValue } from "@/lib/Validations/bookingForm.validation"
 import { useCallback, useEffect, useRef, useState } from "react"
-import { z } from "zod"
-import { bookingService } from "../../lib/api/services/bookingService"
-import { whatsappService } from "../../lib/ApiHelpers/WhatsAppServices"
+
+import { bookingService } from "../../lib/web/services/bookingService"
+import { getFormInitialValue } from "../../lib/web/Validations/bookingForm.validation"
+import { whatsappService } from "../../lib/web/WhatsAppServices"
+import { IBookingRequest } from "../../src/types/web/booking.types"
 import BookingFormNew from '../Home1/BookingSection/booking-form-new'
 import { BookingSuccessModal } from "../Shared/BookingSuccessModal"
 import { VehicleType } from '../Shared/VehicleTypeModal'
@@ -14,7 +15,7 @@ export const BookingOperation = () => {
 
   const [isVehicleModalOpen, setIsVehicleModalOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const [formData, setFormData] = useState<z.infer<typeof FORM_SCHEMA>>(getFormInitialValue());
+  const [formData, setFormData] = useState<any>(getFormInitialValue());
   const [isBookingSuccess, setIsBookingSuccess] = useState(false);
   const [selectedVehicle, setSelectedVehicle] = useState<string | null>(null);
 
@@ -32,13 +33,13 @@ export const BookingOperation = () => {
     return prices[vehicleType.toLowerCase()] || 500;
   };
 
-  const handleFormSubmit = (values: z.infer<typeof FORM_SCHEMA>) => {
+  const handleFormSubmit = (values: IBookingRequest) => {
     setFormData(values);
     setIsVehicleModalOpen(true);
     onSubmitBooking(values);
   }
 
-  const onSubmitBooking = async (values: z.infer<typeof FORM_SCHEMA> & { price?: number }) => {
+  const onSubmitBooking = async (values: IBookingRequest) => {
     setIsLoading(true);
 
     try {
