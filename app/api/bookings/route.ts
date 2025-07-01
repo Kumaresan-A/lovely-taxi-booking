@@ -1,5 +1,5 @@
 /* eslint-disable no-undef */
-import { createBooking, deleteBooking, getBookings, updateBooking } from '@/lib/models/booking.model';
+import { createBooking, deleteBooking, getBookings, updateBooking } from '@/lib/api/models/booking.model';
 import { NextResponse } from 'next/server';
 
 // Type for error response
