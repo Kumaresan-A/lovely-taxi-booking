@@ -93,7 +93,6 @@ export function TimePicker({ value, onTimeChangeAction, className }: ITimePicker
   }, [value, onTimeChangeAction]);
   // Update the selected time when the value prop changes
   useEffect(() => {
-    console.log('condition value', value && value !== selectedTime, 'value', value, 'selectedTime', selectedTime);
     if (IS_BROWSER && value && value !== selectedTime) {
       setSelectedTime(value);
     }

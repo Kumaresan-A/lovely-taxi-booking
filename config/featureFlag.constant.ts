@@ -2,4 +2,5 @@
 import { config } from "@/config";
 export const FEATURE_FLAGS = {
   ENABLE_PLACE_AUTOCOMPLETE: !!config.googleMapsApiKey,
+  USE_JWT_TOKEN: !!config.JWT_SECRET,
 };

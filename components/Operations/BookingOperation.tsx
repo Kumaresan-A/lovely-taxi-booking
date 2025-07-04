@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react"
 import { bookingService } from "../../lib/web/services/bookingService"
 import { getFormInitialValue } from "../../lib/web/Validations/bookingForm.validation"
 import { whatsappService } from "../../lib/web/WhatsAppServices"
-import { IBookingRequest } from "../../src/types/web/booking.types"
+import { IBookingRequest } from "../../src/types/web/bookingPage.types"
 import BookingFormNew from '../Home1/BookingSection/booking-form-new'
 import { BookingSuccessModal } from "../Shared/BookingSuccessModal"
 import { VehicleType } from '../Shared/VehicleTypeModal'

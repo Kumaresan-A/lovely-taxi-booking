@@ -2,9 +2,9 @@ import axios, {
   AxiosInstance,
   AxiosRequestConfig,
   AxiosResponse,
-  Method,
   AxiosResponseHeaders,
   InternalAxiosRequestConfig,
+  Method,
 } from 'axios';
 
 export type ApiClientConfig = {
@@ -111,10 +111,10 @@ class ApiClient {
         return new Error('No response from server. Please check your connection.');
       }
     }
-    
+
     // Handle non-Axios errors
-    return error instanceof Error 
-      ? error 
+    return error instanceof Error
+      ? error
       : new Error('An unknown error occurred');
   }
 

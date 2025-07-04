@@ -27,7 +27,7 @@
     "**/.DS_Store": true,
     "**/node_modules": true
   },
-  "files.autoSave": "onFocusChange",
+  "files.autoSave": "off",
   "files.trimTrailingWhitespace": true,
   "files.insertFinalNewline": true,
   "files.trimFinalNewlines": true,

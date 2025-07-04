@@ -1,0 +1,90 @@
+"use client"
+
+import { RegisterErrorModal } from '@/components/Auth/Modals/RegisterErrorModal';
+import { RegisterSuccessModal } from '@/components/Auth/Modals/RegisterSuccessModal';
+import { RegisterForm } from '@/components/Auth/Register/RegisterForm';
+import { authServices } from '@/lib/web/services/authServices';
+import { IRegisterFormValues } from '@/src/types/web/authPage.types';
+import { useRouter } from 'next/navigation';
+import { useCallback, useState } from 'react';
+import { toast } from 'sonner';
+import { handleSetUserData } from '../../lib/helpers/user.helpers';
+
+export const RegisterOperation = () => {
+  const router = useRouter();
+  const [isLoading, setIsLoading] = useState(false);
+  const [isRegisteredSuccess, setIsRegisteredSuccess] = useState(false);
+  const [isRegisteredError, setIsRegisteredError] = useState('');
+  const [loginCredentials, setLoginCredentials] = useState<{ email: string; password: string } | null>(null);
+  const [isLogingLoading, setIsLogingLoading] = useState(false);
+
+  const handleRegister = useCallback(async (registerData: Omit<IRegisterFormValues, 'confirmPassword'>) => {
+    try {
+      setIsLoading(true);
+      const { confirmPassword, ...registrationData } = registerData as IRegisterFormValues;
+
+      const response = await authServices.register(registrationData);
+
+      if (response.data) {
+        setLoginCredentials({
+          email: registerData.email,
+          password: registerData.password
+        });
+        setIsRegisteredSuccess(true);
+      }
+    } catch (error: any) {
+      const errorMessage = error.response?.message || error.message || 'Registration failed. Please try again.';
+      setIsRegisteredError(errorMessage);
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  const handleLogin = async () => {
+    if (!loginCredentials?.email || !loginCredentials?.password) {
+      router.push('/login');
+      return;
+    }
+
+    try {
+      setIsLogingLoading(true);
+      const response = await authServices.login({ email: loginCredentials?.email, password: loginCredentials?.password });
+      if (response.data) {
+        toast.success('Login successful!');
+        handleSetUserData(response.data.user);
+        router.push('/home1');
+      }
+    } catch (error: any) {
+      const errorMessage = error.response?.data?.message || 'Login failed. Please try again.';
+      setIsRegisteredError(errorMessage);
+    } finally {
+      setIsLogingLoading(false);
+    }
+  };
+
+  return (
+    <>
+      <RegisterForm
+        onRegisterSubmitAction={handleRegister}
+        isLoading={isLoading}
+        isRegisteredSuccess={isRegisteredSuccess}
+      />
+
+      <RegisterSuccessModal
+        isOpen={isRegisteredSuccess}
+        onClose={() => {
+          setIsRegisteredSuccess(false);
+          router.push('/login');
+        }}
+        handleLogin={handleLogin}
+        isLogingLoading={isLogingLoading}
+      />
+
+      <RegisterErrorModal
+        isOpen={!!isRegisteredError}
+        onClose={() => setIsRegisteredError('')}
+        errorMessage={isRegisteredError}
+      />
+    </>
+  );
+};

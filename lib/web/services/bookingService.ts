@@ -2,7 +2,7 @@ import { CustomCLogs } from '../../helpers/logs.helpers';
 import { API_ROUTES } from '../../web/constants/apiRoutes.constants';
 import { apiClient, ApiResponse } from '../apiClient';
 
-import type { IBookingRequest, IBookingResponse } from '../../../src/types/web/booking.types';
+import type { IBookingRequest, IBookingResponse } from '../../../src/types/web/bookingPage.types';
 
 export const createBooking = async (bookingData: IBookingRequest): Promise<ApiResponse<IBookingResponse>> => {
   try {

@@ -1,5 +1,5 @@
 import { config } from "../../../config";
-import { IBookingRequest } from "../../../src/types/web/booking.types";
+import { IBookingRequest } from "../../../src/types/web/bookingPage.types";
 
 /**
  * Formats booking data into a WhatsApp message

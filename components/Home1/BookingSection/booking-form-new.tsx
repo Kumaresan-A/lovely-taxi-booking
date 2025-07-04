@@ -11,7 +11,7 @@ import { useForm } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
-import { IBookingFormNewProps } from "@/src/types/web/booking.types";
+import { IBookingFormNewProps } from "@/src/types/web/bookingPage.types";
 import { FORM_SCHEMA, getFormInitialValue } from "../../../lib/web/Validations/bookingForm.validation";
 
 const BookingFormNew = (props: IBookingFormNewProps) => {
@@ -21,8 +21,6 @@ const BookingFormNew = (props: IBookingFormNewProps) => {
     resolver: zodResolver(FORM_SCHEMA),
     defaultValues: getFormInitialValue(),
   }) as any; // Type assertion to handle complex types
-
-  console.log('form errors', form.formState.errors);
 
   // Reset form when resetTrigger changes
   useEffect(() => {

@@ -3,4 +3,7 @@ export const config = {
   WHATSAPP_BUSINESS_NUMBER: '+91 7667455730',
 
   googleMapsApiKey: process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY || '',
+
+  JWT_SECRET: process.env.JWT_SECRET || 'your-secret-key',
+  JWT_EXPIRES_IN: process.env.JWT_EXPIRES_IN || '1d',
 }

@@ -1,4 +1,10 @@
 export const API_ROUTES = {
+  // Auth endpoints
+  auth: {
+    login: '/auth/login',
+    register: '/auth/register',
+    refresh: '/auth/refresh',
+  },
   // Booking endpoints
   bookings: {
     base: '/bookings',

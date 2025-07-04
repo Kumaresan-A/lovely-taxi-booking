@@ -1,5 +1,5 @@
 
-import type { IBooking } from '../../../src/types/api/booking.types';
+import type { IBooking } from '../../../src/types/api/bookingApi.types';
 import pool from '../db/connection';
 
 export const createBooking = async (bookingData: Omit<IBooking, 'id' | 'created_at' | 'updated_at'>) => {

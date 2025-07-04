@@ -7,29 +7,22 @@ import { Label } from "@/components/ui/label"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Loader2 } from "lucide-react"
 import Link from "next/link"
-import { useState } from "react"
 import { useForm } from "react-hook-form"
 import { toast } from "sonner"
-import { z } from "zod"
 
-// Define form schema using Zod
-const loginFormSchema = z.object({
-  email: z.string().email("Please enter a valid email address"),
-  password: z.string().min(6, "Password must be at least 6 characters"),
-  rememberMe: z.boolean().optional()
-})
+import { loginFormSchema } from "@/lib/web/Validations/authForm.validation"
+import { useEffect } from "react"
+import { ILoginFormProps, ILoginFormValues } from "../../../src/types/web/authPage.types"
 
-type LoginFormValues = z.infer<typeof loginFormSchema>
-
-const LoginForm = () => {
-  const [isLoading, setIsLoading] = useState(false)
+const LoginForm = (props: ILoginFormProps) => {
+  const { onLoginSubmit, isLoading, isLoggedInSuccess } = props;
 
   const {
     register,
     handleSubmit,
     formState: { errors },
     reset
-  } = useForm<LoginFormValues>({
+  } = useForm<ILoginFormValues>({
     resolver: zodResolver(loginFormSchema),
     defaultValues: {
       email: "",
@@ -38,27 +31,20 @@ const LoginForm = () => {
     }
   })
 
-  const onSubmit = async (data: LoginFormValues) => {
+  const onSubmit = async (data: ILoginFormValues) => {
     try {
-      setIsLoading(true)
-      // TODO: Replace with actual API call
-      console.log("Form submitted:", data)
-
-      // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 1000))
-
-      toast.success("Login successful!")
-      reset()
-
-      // Redirect or perform other actions on success
-      // router.push("/dashboard")
+      onLoginSubmit(data)
     } catch (error) {
-      console.error("Login failed:", error)
-      toast.error("Invalid email or password. Please try again.")
-    } finally {
-      setIsLoading(false)
+      console.error("Login failed:", error);
+      toast.error("Invalid email or password. Please try again.");
     }
-  }
+  };
+
+  useEffect(() => {
+    if (isLoggedInSuccess) {
+      reset();
+    }
+  }, [isLoggedInSuccess]);
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
@@ -129,10 +115,25 @@ const LoginForm = () => {
             </div>
           </div>
 
-          <div>
+          <div className="space-y-4">
             <Button type="submit" className="w-full" disabled={isLoading}>
               {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               Sign in
+            </Button>
+            <div className="relative">
+              <div className="absolute inset-0 flex items-center">
+                <span className="w-full border-t" />
+              </div>
+              <div className="relative flex justify-center text-xs uppercase">
+                <span className="bg-background px-2 text-muted-foreground">
+                  Or continue with
+                </span>
+              </div>
+            </div>
+            <Button type="button" variant="outline" className="w-full" asChild>
+              <Link href="/register">
+                Create an account
+              </Link>
             </Button>
           </div>
         </form>

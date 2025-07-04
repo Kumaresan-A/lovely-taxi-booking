@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { excludeUndefined } from '../../lib/helpers/common.helpers';
 import { cn } from '../../lib/uiClassMerge';
 import { VEHICLE_TYPES } from '../../lib/web/constants/booking.constants';
-import { IVehicleType } from '../../src/types/web/booking.types';
+import { IVehicleType } from '../../src/types/web/bookingPage.types';
 
 interface VehicleTypeProps {
   handleVehicleSelectAction: (vehicle: string) => void;
