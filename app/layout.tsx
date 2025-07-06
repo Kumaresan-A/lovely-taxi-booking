@@ -1,6 +1,6 @@
 import CommonLayout from "@/components/Layout"
 import { ThemeProvider } from "@/components/ThemeProvider"
-import { Toaster } from "@/components/ui/toaster"
+import { Toaster } from "sonner"
 import type { Metadata } from "next"
 import { Inter } from "next/font/google"
 import type React from "react"

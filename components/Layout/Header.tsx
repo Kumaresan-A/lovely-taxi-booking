@@ -1,16 +1,37 @@
 "use client"
 
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { config } from "@/config";
-import { handleGetUserData } from "@/lib/helpers/user.helpers";
-import { Phone, User } from "lucide-react";
+import { handleGetUserData, handleLogout } from "@/lib/helpers/user.helpers";
+import { LayoutDashboard, LogOut, Phone, Settings, User as UserIcon } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import Menu from "./Menu";
 
 const Header = () => {
   const [user, setUser] = useState<any>(null);
+  const [showLogoutDialog, setShowLogoutDialog] = useState(false);
+  const router = useRouter();
 
   useEffect(() => {
     // Check for user data on component mount and when it changes
@@ -36,7 +57,38 @@ const Header = () => {
       .substring(0, 2);
   };
 
+  const handleLogoutClick = () => {
+    setShowLogoutDialog(true);
+  };
+
+  const handleConfirmLogout = () => {
+    handleLogout();
+    window.location.href = '/login';
+  };
+
+  const menuItems = [
+    {
+      label: 'Profile',
+      icon: <UserIcon className="mr-2 h-4 w-4" />,
+      onClick: () => router.push('/profile'),
+      isShow: true
+    },
+    {
+      label: 'Dashboard',
+      icon: <LayoutDashboard className="mr-2 h-4 w-4" />,
+      onClick: () => router.push('/dashboard'),
+      isShow: true
+    },
+    {
+      label: 'Settings',
+      icon: <Settings className="mr-2 h-4 w-4" />,
+      onClick: () => router.push('/settings'),
+      isShow: false
+    },
+  ];
+
   return (
+    <>
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="w-full px-6">
         <div className="flex h-16 items-center justify-between w-full">
@@ -64,14 +116,35 @@ const Header = () => {
             </a>
 
             {user ? (
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-medium text-sm">
-                  {user.name ? getUserInitials(user.name) : <User className="h-4 w-4" />}
-                </div>
-                <span className="hidden md:inline text-sm font-medium">
-                  {user.name?.split(' ')[0]}
-                </span>
-              </div>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <div className="w-8 h-8 rounded-full cursor-pointer bg-primary flex items-center justify-center text-primary-foreground font-medium text-sm hover:bg-primary/90 transition-colors">
+                    {user.name ? getUserInitials(user.name) : <UserIcon className="h-4 w-4" />}
+                  </div>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent className="w-56" align="end">
+                  <DropdownMenuLabel>My Account</DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  {menuItems.map((item) => item.isShow && (
+                    <DropdownMenuItem
+                      key={item.label}
+                      onClick={item.onClick}
+                      className="cursor-pointer hover:bg-accent/50"
+                    >
+                      {item.icon}
+                      <span>{item.label}</span>
+                    </DropdownMenuItem>
+                  ))}
+                  <DropdownMenuSeparator className="my-1" />
+                  <DropdownMenuItem
+                    onClick={handleLogoutClick}
+                    className="cursor-pointer text-destructive focus:text-destructive focus:bg-destructive/10"
+                  >
+                    <LogOut className="mr-2 h-4 w-4" />
+                    <span>Log out</span>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             ) : (
               <Link href="/login">
                 <Button variant="outline">Login</Button>
@@ -81,7 +154,28 @@ const Header = () => {
         </div>
       </div>
     </header>
-    )
+
+    <AlertDialog open={showLogoutDialog} onOpenChange={setShowLogoutDialog}>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>Are you sure you want to logout?</AlertDialogTitle>
+          <AlertDialogDescription>
+            You'll need to log in again to access your account.
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogAction
+            onClick={handleConfirmLogout}
+            className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+          >
+            Logout
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+    </>
+  )
 }
 
 export default Header

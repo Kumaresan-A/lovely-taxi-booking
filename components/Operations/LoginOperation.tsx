@@ -19,15 +19,12 @@ const LoginOperation = () => {
     setIsLoading(true);
 
     try {
-      console.log("Login data:", loginData);
       const response = await authServices.login(loginData);
 
-      if (response.data?.token) {
-        handleSetUserData(response.data.user);
-
+      if (response.data?.data?.token) {
+        handleSetUserData(response.data.data.user);
         toast.success("Login successful!");
         setIsLoggedInSuccess(true);
-
         router.push("/home1");
       }
     } catch (error: any) {

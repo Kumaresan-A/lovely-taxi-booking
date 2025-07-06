@@ -49,9 +49,9 @@ export const RegisterOperation = () => {
     try {
       setIsLogingLoading(true);
       const response = await authServices.login({ email: loginCredentials?.email, password: loginCredentials?.password });
-      if (response.data) {
+      if (response.data?.data?.token) {
+        handleSetUserData(response.data?.data?.user);
         toast.success('Login successful!');
-        handleSetUserData(response.data.user);
         router.push('/home1');
       }
     } catch (error: any) {
