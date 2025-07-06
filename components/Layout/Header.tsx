@@ -38,8 +38,8 @@ const Header = () => {
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-      <div className="w-full px-4 mx-auto">
-        <div className="flex h-16 items-center justify-between max-w-7xl mx-auto">
+      <div className="w-full px-6">
+        <div className="flex h-16 items-center justify-between w-full">
           <div className="flex items-center gap-2 h-full">
             <Image
               src="/lovely-taxi-logo.png"
