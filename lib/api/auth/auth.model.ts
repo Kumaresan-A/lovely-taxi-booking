@@ -3,7 +3,7 @@ import jwt from 'jsonwebtoken';
 import { RowDataPacket } from 'mysql2';
 import { FEATURE_FLAGS } from '../../../config/featureFlag.constant';
 import pool from '../db/connection';
-import { createUser, findUserByEmail, verifyPassword } from './user.model';
+import { createUser, findUserByEmail, verifyPassword } from '../user/user.model';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'your-secret-key';
 
@@ -11,22 +11,25 @@ export const login = async ({ email, password }: ILoginRequest): Promise<ILoginR
   const user = await findUserByEmail(email);
 
   if (!user) {
-    throw new Error('No account found with this email. Please check your email or register for a new account.');
+    const error = new Error('No account found with this email. Please check your email or register for a new account.');
+    (error as any).status = 404;
+    throw error;
   }
 
   const isPasswordValid = await verifyPassword(password, user.password);
   if (!isPasswordValid) {
-    throw new Error('The password you entered is incorrect. Please try again.');
+    const error = new Error('The password you entered is incorrect. Please try again.');
+    (error as any).status = 401;
+    throw error;
   }
 
   let token = '';
   if (FEATURE_FLAGS.USE_JWT_TOKEN) {
-   // Generate JWT token
-  token = jwt.sign(
-    { userId: user.id, email: user.email },
-    JWT_SECRET,
-    { expiresIn: '1h' }
-  );
+    token = jwt.sign(
+      { userId: user.id, email: user.email },
+      JWT_SECRET,
+      { expiresIn: '1h' }
+    );
   }
 
   // Omit password from the response
@@ -39,20 +42,8 @@ export const login = async ({ email, password }: ILoginRequest): Promise<ILoginR
 };
 
 export const register = async (userData: IRegisterRequest): Promise<IRegisterResponse> => {
-  // Check if user already exists
-  const existingUser = await findUserByEmail(userData.email);
-  if (existingUser) {
-    const error = new Error('This email address is already registered. Please try login.');
-    (error as any).status = 409; // 409 Conflict
-    throw error;
-  }
-
-  // Create new user
   const newUser = await createUser(userData);
-
-  // Omit password from the response
   const { password, ...userWithoutPassword } = newUser;
-
   return userWithoutPassword as IRegisterResponse;
 };
 

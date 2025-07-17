@@ -1,6 +1,6 @@
-import Link from "next/link"
-import Image from "next/image"
 import { Facebook, Instagram, Twitter } from "lucide-react"
+import Image from "next/image"
+import Link from "next/link"
 
 export function Footer() {
   return (
@@ -9,7 +9,14 @@ export function Footer() {
         <div className="grid gap-8 lg:grid-cols-4">
           <div className="space-y-4">
             <div className="flex items-center gap-2">
-              <Image src="/lovely-taxi-logo.png" alt="Lovely Taxi Logo" width={100} height={100} objectFit="contain" className="rounded-md" />
+              <Image
+                src="/lovely-taxi-logo.png"
+                alt="Lovely Taxi Logo"
+                width={100}
+                height={100}
+                style={{ objectFit: 'contain' }}
+                className="rounded-md"
+              />
               <span className="text-xl font-bold">Lovely Taxi</span>
             </div>
             <p className="text-sm text-gray-500">Fast, reliable, and comfortable taxi service at your fingertips.</p>

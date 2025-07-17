@@ -26,3 +26,18 @@ export const findUserByEmail = async (email: string): Promise<IUser | null> => {
 export const verifyPassword = async (password: string, hashedPassword: string): Promise<boolean> => {
   return await bcrypt.compare(password, hashedPassword);
 };
+
+export const updatePassword = async (userId: number, newPassword: string): Promise<void> => {
+  try {
+    const saltRounds = 10;
+    const hashedPassword = await bcrypt.hash(newPassword, saltRounds);
+    
+    await pool.query(
+      'UPDATE users SET password = ?, updated_at = NOW() WHERE id = ?',
+      [hashedPassword, userId]
+    );
+  } catch (error) {
+    console.error('Error updating password:', error);
+    throw new Error('Failed to update password');
+  }
+};

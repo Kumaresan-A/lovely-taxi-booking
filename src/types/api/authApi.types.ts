@@ -34,3 +34,15 @@ export interface IRegisterResponse {
 }
 
 export interface IUserRow extends Omit<IUser, 'password'> {};
+
+export interface IUpdatePasswordRequest {
+  userId: number;
+  currentPassword: string;
+  newPassword: string;
+  confirmNewPassword: string;
+}
+
+export interface IUpdatePasswordResponse {
+  success: boolean;
+  message: string;
+}
