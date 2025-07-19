@@ -13,6 +13,7 @@ import { toast } from "sonner"
 import { loginFormSchema } from "@/lib/web/Validations/authForm.validation"
 import { useEffect } from "react"
 import { ILoginFormProps, ILoginFormValues } from "../../../src/types/web/authPage.types"
+import { PAGE_ROUTES } from "../../../lib/web/constants/router.constants"
 
 const LoginForm = (props: ILoginFormProps) => {
   const { onLoginSubmit, isLoading, isLoggedInSuccess } = props;
@@ -109,7 +110,7 @@ const LoginForm = (props: ILoginFormProps) => {
             </div>
 
             <div className="text-sm">
-              <Link href="#" className="font-medium text-primary hover:text-primary/90">
+              <Link href={PAGE_ROUTES.FORGOT_PASSWORD} className="font-medium text-primary hover:text-primary/90">
                 Forgot your password?
               </Link>
             </div>

@@ -1,5 +1,6 @@
-/* eslint-disable no-undef */
 import mysql from 'mysql2/promise';
+import { drizzle } from 'drizzle-orm/mysql2';
+import * as schema from './schema';
 
 // Create a connection pool
 const pool = mysql.createPool({
@@ -12,4 +13,11 @@ const pool = mysql.createPool({
   queueLimit: 0
 });
 
-export default pool;
+// Create the drizzle instance
+export const db = drizzle(pool, { 
+  schema, 
+  mode: 'default' 
+});
+
+export type Database = typeof db;
+export default db;

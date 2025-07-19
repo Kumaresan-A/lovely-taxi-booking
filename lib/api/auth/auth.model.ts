@@ -1,8 +1,7 @@
-import { ILoginRequest, ILoginResponse, IRegisterRequest, IRegisterResponse, IUser, IUserRow } from '@/src/types/api/authApi.types';
+import { ILoginRequest, ILoginResponse, IRegisterRequest, IRegisterResponse, IUser } from '@/src/types/api/authApi.types';
 import jwt from 'jsonwebtoken';
-import { RowDataPacket } from 'mysql2';
 import { FEATURE_FLAGS } from '../../../config/featureFlag.constant';
-import pool from '../db/connection';
+import { db } from '../db/connection';
 import { createUser, findUserByEmail, verifyPassword } from '../user/user.model';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'your-secret-key';
@@ -12,14 +11,14 @@ export const login = async ({ email, password }: ILoginRequest): Promise<ILoginR
 
   if (!user) {
     const error = new Error('No account found with this email. Please check your email or register for a new account.');
-    (error as any).status = 404;
+    (error as any).status = 400;
     throw error;
   }
 
   const isPasswordValid = await verifyPassword(password, user.password);
   if (!isPasswordValid) {
     const error = new Error('The password you entered is incorrect. Please try again.');
-    (error as any).status = 401;
+    (error as any).status = 400;
     throw error;
   }
 
@@ -32,29 +31,82 @@ export const login = async ({ email, password }: ILoginRequest): Promise<ILoginR
     );
   }
 
-  // Omit password from the response
-  const { password: _, ...userWithoutPassword } = user;
+  // Convert dates to ISO strings and ensure all required fields are present
+  const userResponse: Omit<IUser, 'password'> = {
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    phone: user.phone,
+    role: user.role,
+    created_at: typeof user.created_at === 'string' ? user.created_at : user.created_at.toISOString(),
+    updated_at: typeof user.updated_at === 'string' ? user.updated_at : user.updated_at.toISOString(),
+  };
 
   return {
-    user: userWithoutPassword,
+    user: userResponse,
     token,
   };
 };
 
 export const register = async (userData: IRegisterRequest): Promise<IRegisterResponse> => {
-  const newUser = await createUser(userData);
-  const { password, ...userWithoutPassword } = newUser;
-  return userWithoutPassword as IRegisterResponse;
+  try {
+    const newUser = await createUser(userData);
+
+    if (!newUser) {
+      throw new Error('Failed to create user: No user was returned');
+    }
+
+    // Ensure all required fields are present and properly formatted
+    const userResponse: IRegisterResponse = {
+      id: newUser.id,
+      name: newUser.name,
+      email: newUser.email,
+      phone: newUser.phone,
+      role: newUser.role,
+      created_at: typeof newUser.created_at === 'string' ? newUser.created_at : newUser.created_at.toISOString(),
+      updated_at: typeof newUser.updated_at === 'string' ? newUser.updated_at : newUser.updated_at.toISOString(),
+    };
+
+    return userResponse;
+  } catch (error: any) {
+    console.error('Error in register model:', {
+      message: error.message,
+      code: error.code,
+      stack: error.stack
+    });
+    throw error; // Re-throw to be handled by the controller
+  }
 };
 
-export const getUserById = async (id: number): Promise<IUser | null> => {
+export const getUserById = async (id: string | number): Promise<IUser | null> => {
   try {
-    const [rows] = await pool.query<RowDataPacket[]>(
-      'SELECT id, name, email, created_at, updated_at FROM users WHERE id = ?',
-      [id]
-    );
-    const user = rows[0] as IUserRow | undefined;
-    return user ? { ...user, password: '' } : null;
+    const userId = typeof id === 'string' ? parseInt(id, 10) : id;
+    if (isNaN(userId)) {
+      return null;
+    }
+
+    const user = await db.query.users.findFirst({
+      where: (users, { eq }) => eq(users.id, userId),
+      columns: {
+        id: true,
+        name: true,
+        email: true,
+        phone: true,
+        role: true,
+        created_at: true,
+        updated_at: true,
+        password: true
+      }
+    });
+
+    if (!user) return null;
+
+    return {
+      ...user,
+      password: '',
+      created_at: typeof user.created_at === 'string' ? user.created_at : user.created_at.toISOString(),
+      updated_at: typeof user.updated_at === 'string' ? user.updated_at : user.updated_at.toISOString(),
+    } as IUser;
   } catch (error) {
     console.error('Error fetching user:', error);
     throw error;

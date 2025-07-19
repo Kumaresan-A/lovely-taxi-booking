@@ -1,10 +1,14 @@
+export type UserRole = 'customer' | 'driver' | 'admin';
+
 export interface IUser {
-  id: number;
+  id: number;  // Auto-incrementing integer
   name: string;
   email: string;
+  phone: string;
   password: string;
-  created_at: string;
-  updated_at: string;
+  role: UserRole;
+  created_at: string;  // ISO date string
+  updated_at: string;  // ISO date string
 }
 
 export interface ILoginRequest {
@@ -29,6 +33,7 @@ export interface IRegisterResponse {
   name: string;
   email: string;
   phone: string;
+  role: UserRole;
   created_at: string;
   updated_at: string;
 }
@@ -36,7 +41,7 @@ export interface IRegisterResponse {
 export interface IUserRow extends Omit<IUser, 'password'> {};
 
 export interface IUpdatePasswordRequest {
-  userId: number;
+  userId: string;
   currentPassword: string;
   newPassword: string;
   confirmNewPassword: string;

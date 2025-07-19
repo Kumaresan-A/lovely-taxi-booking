@@ -30,7 +30,20 @@ const register = async (registerData: Omit<IRegisterFormValues, 'confirmPassword
   }
 };
 
+const forgotPassword = async (email: string): Promise<ApiResponse<{ message: string }>> => {
+  try {
+    return await apiClient.post<{ message: string }>(API_ROUTES.auth.forgotPassword, { email });
+  } catch (error: any) {
+    CustomCLogs('Error during forgot password request:', error);
+    const errorMessage = error.response?.data?.message || error.message || 'Failed to send reset email. Please try again.';
+    const errorToThrow = new Error(errorMessage);
+    (errorToThrow as any).response = error.response?.data;
+    throw errorToThrow;
+  }
+};
+
 export const authServices = {
   login,
-  register
+  register,
+  forgotPassword
 };
