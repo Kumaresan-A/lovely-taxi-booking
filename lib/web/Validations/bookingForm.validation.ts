@@ -14,10 +14,10 @@ const locationSchema = z.object({
 
 export const FORM_SCHEMA = z.object({
     id: z.number().optional(),
-    full_name: z.string().min(2, {
+    customer_name: z.string().min(2, {
       message: "Full name must be at least 2 characters.",
     }),
-    mobile_number: z.string().min(10, {
+    customer_phone: z.string().min(10, {
       message: "Please enter a valid 10-digit mobile number.",
     }).max(15, {
       message: "Mobile number is too long.",
@@ -84,8 +84,8 @@ export const getFormInitialValue = () => {
 
   return {
     id: 0,
-    full_name: "",
-    mobile_number: "",
+    customer_name: "",
+    customer_phone: "",
     pickup_location: { lat: 0, lng: 0 },
     pickup_address: "",
     dropoff_location: { lat: 0, lng: 0 },

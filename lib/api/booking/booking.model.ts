@@ -1,27 +1,28 @@
 
 import type { IBooking } from '../../../src/types/api/bookingApi.types';
-import pool from '../db/connection';
+import { pool } from '../db/connection';
 
 export const createBooking = async (bookingData: Omit<IBooking, 'id' | 'created_at' | 'updated_at'>) => {
   const [result] = await pool.execute(
     `INSERT INTO bookings (
-      pickup_location, pickup_address, dropoff_location, dropoff_address,
-      booking_time, status, fare_amount, distance, notes,
-      customer_name, customer_phone, vehicle_type
-    ) VALUES (ST_GeomFromText(?), ?, ST_GeomFromText(?), ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      customer_name, customer_phone, pickup_location, pickup_address,
+      dropoff_location, dropoff_address, booking_time, status,
+      vehicle_type, fare_amount, price, distance, notes
+    ) VALUES (?, ?, ST_GeomFromText(?), ?, ST_GeomFromText(?), ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
-      `POINT(${bookingData.pickup_location.lat} ${bookingData.pickup_location.lng})`,
-      bookingData.pickup_address,
-      `POINT(${bookingData.dropoff_location.lat} ${bookingData.dropoff_location.lng})`,
-      bookingData.dropoff_address,
-      bookingData.booking_time || new Date().toISOString(),
-      bookingData.status || 'pending',
-      bookingData.fare_amount || bookingData.price || 0,
-      bookingData.distance || 0,
-      bookingData.notes || null,
-      bookingData.customer_name || 'Guest',
-      bookingData.customer_phone || '0000000000',
-      bookingData.vehicle_type || 'standard'
+      bookingData.customer_name ?? null,
+      bookingData.customer_phone ?? null,
+      `POINT(${bookingData.pickup_location?.lat} ${bookingData.pickup_location?.lng})`,
+      bookingData.pickup_address ?? null,
+      `POINT(${bookingData.dropoff_location?.lat} ${bookingData.dropoff_location?.lng})`,
+      bookingData.dropoff_address ?? null,
+      bookingData.booking_time ?? null,
+      bookingData.status ?? null,
+      bookingData.vehicle_type ?? null,
+      bookingData.fare_amount ?? null,
+      bookingData.price ?? null,
+      bookingData.distance ?? null,
+      bookingData.notes ?? null
     ]
   );
 
@@ -61,12 +62,12 @@ export const updateBooking = async (id: number, bookingData: Partial<IBooking>) 
   // Handle location updates if present
   if (bookingData.pickup_location) {
     fieldsToUpdate.push('pickup_location = ST_GeomFromText(?)');
-    values.push(`POINT(${bookingData.pickup_location.lat} ${bookingData.pickup_location.lng})`);
+    values.push(`POINT(${bookingData.pickup_location?.lat} ${bookingData.pickup_location?.lng})`);
   }
 
   if (bookingData.dropoff_location) {
     fieldsToUpdate.push('dropoff_location = ST_GeomFromText(?)');
-    values.push(`POINT(${bookingData.dropoff_location.lat} ${bookingData.dropoff_location.lng})`);
+    values.push(`POINT(${bookingData.dropoff_location?.lat} ${bookingData.dropoff_location?.lng})`);
   }
 
   // Handle other fields
