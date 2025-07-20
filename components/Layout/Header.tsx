@@ -26,6 +26,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { PAGE_ROUTES } from "../../lib/web/constants/router.constants";
 import Menu from "./Menu";
 
 const Header = () => {
@@ -63,27 +64,27 @@ const Header = () => {
 
   const handleConfirmLogout = () => {
     handleLogout();
-    window.location.href = '/login';
+    window.location.href = PAGE_ROUTES.LOGIN;
   };
 
   const menuItems = [
     {
-      label: 'Profile',
-      icon: <UserIcon className="mr-2 h-4 w-4" />,
-      onClick: () => router.push('/profile'),
+      label: 'Dashboard',
+      icon: <LayoutDashboard className="mr-2 h-4 w-4" />,
+      onClick: () => router.push(PAGE_ROUTES.AUTH.DASHBOARD),
       isShow: true
     },
     {
-      label: 'Dashboard',
-      icon: <LayoutDashboard className="mr-2 h-4 w-4" />,
-      onClick: () => router.push('/dashboard'),
+      label: 'Profile',
+      icon: <UserIcon className="mr-2 h-4 w-4" />,
+      onClick: () => router.push(PAGE_ROUTES.AUTH.PROFILE),
       isShow: true
     },
     {
       label: 'Settings',
       icon: <Settings className="mr-2 h-4 w-4" />,
-      onClick: () => router.push('/settings'),
-      isShow: false
+      onClick: () => router.push(PAGE_ROUTES.AUTH.SETTINGS),
+      isShow: true
     },
   ];
 
