@@ -1,4 +1,5 @@
-import { IS_BROWSER, IS_SERVER } from '@/lib/web/constants/common.constants';
+import { COOKIES_NAME, IS_BROWSER, IS_SERVER } from '@/lib/web/constants/common.constants';
+import { deleteCookie } from './cookie.helpers';
 
 export const handleSetUserData = (userData: any) => {
   if (!IS_BROWSER) return;
@@ -15,5 +16,6 @@ export const handleLogout = () => {
   if (IS_BROWSER) {
     localStorage.removeItem('user');
     localStorage.removeItem('token');
+    deleteCookie(COOKIES_NAME.is_logged_in);
   }
 };
