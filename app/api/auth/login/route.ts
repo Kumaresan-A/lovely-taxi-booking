@@ -14,7 +14,7 @@ export async function POST(request: Request) {
     });
   } catch (error: unknown) {
     const errorMessage = isErrorWithMessage(error) ? error.message : 'An unknown error occurred';
-    const statusCode = isErrorWithMessage(error) && error.status ? error.status : 401;
+    const statusCode = isErrorWithMessage(error) && error.status ? error.status : 400;
 
     return NextResponse.json(
       {

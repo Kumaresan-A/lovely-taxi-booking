@@ -69,7 +69,7 @@ const BookingFormNew = (props: IBookingFormNewProps) => {
                   {/* Full Name */}
                   <FormField
                     control={form.control}
-                    name="full_name"
+                    name="customer_name"
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>Full Name</FormLabel>
@@ -88,7 +88,7 @@ const BookingFormNew = (props: IBookingFormNewProps) => {
                   {/* Mobile Number */}
                   <FormField
                     control={form.control}
-                    name="mobile_number"
+                    name="customer_phone"
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>Mobile Number</FormLabel>

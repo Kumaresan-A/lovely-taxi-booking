@@ -3,11 +3,11 @@
 export interface IBooking {
   id?: number;
   customer_id?: number;
-  customer_name?: string;
-  customer_phone?: string;
-  pickup_location: { lat: number; lng: number };
+  customer_name: string;
+  customer_phone: string;
+  pickup_location?: { lat: number; lng: number } | null;
   pickup_address: string;
-  dropoff_location: { lat: number; lng: number };
+  dropoff_location?: { lat: number; lng: number } | null;
   dropoff_address: string;
   booking_time: string;
   vehicle_type: string;
