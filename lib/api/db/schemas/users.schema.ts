@@ -1,5 +1,4 @@
 import { z } from 'zod';
-import { users } from '../tables/users';
 
 // Base schema for user validation
 export const userSchema = z.object({

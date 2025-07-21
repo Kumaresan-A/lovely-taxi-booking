@@ -1,8 +1,9 @@
 import { COOKIES_NAME, IS_BROWSER, IS_SERVER } from '@/lib/web/constants/common.constants';
-import { deleteCookie, getCookie } from './cookie.helpers';
+import { deleteCookie, getCookie, setCookie } from './cookie.helpers';
 
 export const handleSetUserData = (userData: any) => {
   if (!IS_BROWSER) return;
+  setCookie(COOKIES_NAME.is_logged_in, 'true');
   localStorage.setItem('user', JSON.stringify(userData));
 };
 

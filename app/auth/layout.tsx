@@ -12,7 +12,6 @@ const AuthLayout = () => {
   const isAuth = isLoggedIn();
 
   useEffect(() => {
-
     if (!isAuth) {
         router.push(PAGE_ROUTES.LOGIN)
     }

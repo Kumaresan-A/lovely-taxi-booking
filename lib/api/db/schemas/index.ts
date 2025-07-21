@@ -1,3 +1,3 @@
-export * from './users';
-export * from './auth';
-export * from './bookings';
+export * from './users.schema';
+export * from './auth.schema';
+export * from './bookings.schema';
