@@ -21,7 +21,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { config } from "@/config";
 import { handleGetUserData, handleLogout } from "@/lib/helpers/user.helpers";
-import { LayoutDashboard, LogOut, Phone, Settings, User as UserIcon } from "lucide-react";
+import { LayoutDashboard, LogOut, Phone, Settings, Table2, User as UserIcon } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -72,6 +72,12 @@ const Header = () => {
       label: 'Dashboard',
       icon: <LayoutDashboard className="mr-2 h-4 w-4" />,
       onClick: () => router.push(PAGE_ROUTES.AUTH.DASHBOARD),
+      isShow: true
+    },
+    {
+      label: 'Bookings',
+      icon: <Table2 className="mr-2 h-4 w-4" />,
+      onClick: () => router.push(PAGE_ROUTES.AUTH.BOOKINGS),
       isShow: true
     },
     {

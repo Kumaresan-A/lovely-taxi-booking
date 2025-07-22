@@ -19,13 +19,12 @@ const ForgotPasswordOperation = () => {
 
     try {
       const response = await authServices.forgotPassword(data.email);
-      
+
       if (response.data?.message) {
         toast.success(response.data.message);
         setIsSuccess(true);
       }
     } catch (error: any) {
-      console.error("Password reset request failed:", error)
       const errorMessage = error.response?.data?.message ||
                          error.message ||
                          'Failed to send reset email. Please try again.'
@@ -43,19 +42,19 @@ const ForgotPasswordOperation = () => {
             <h1 className="text-3xl font-bold text-gray-900 mb-2">Taxi Booking</h1>
             <p className="text-gray-600">Reset your password</p>
           </div>
-          
+
           <div className="mb-8">
-            <ForgotPasswordForm 
-              onSubmit={handleForgotPassword} 
-              isLoading={isLoading} 
-              isSuccess={isSuccess} 
+            <ForgotPasswordForm
+              onSubmit={handleForgotPassword}
+              isLoading={isLoading}
+              isSuccess={isSuccess}
             />
           </div>
-          
+
           <div className="text-center text-sm text-gray-600">
             <p>Remember your password?{' '}
-              <a 
-                href="/login" 
+              <a
+                href="/login"
                 className="font-medium text-primary hover:text-primary/90 transition-colors"
               >
                 Sign in
@@ -63,12 +62,12 @@ const ForgotPasswordOperation = () => {
             </p>
           </div>
         </div>
-        
+
         <div className="mt-6 text-center text-sm text-gray-500">
           <p>© {new Date().getFullYear()} Taxi Booking. All rights reserved.</p>
         </div>
       </div>
-      
+
       <ErrorModal
         isOpen={!!errorMsg}
         onClose={() => setErrorMsg('')}

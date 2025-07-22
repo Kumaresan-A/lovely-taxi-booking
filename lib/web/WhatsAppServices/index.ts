@@ -49,7 +49,6 @@ export const whatsappService = {
       window.open(whatsappLink, '_blank');
 
     } catch (error) {
-      console.error('Error sending WhatsApp message:', error);
       throw error;
     }
   },

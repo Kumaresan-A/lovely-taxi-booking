@@ -9,7 +9,7 @@ export const users = mysqlTable(
     email: varchar('email', { length: 100 }).notNull().unique(),
     phone: varchar('phone', { length: 20 }).notNull().unique(),
     password: varchar('password', { length: 255 }).notNull(),
-    role: mysqlEnum('role', ['customer', 'driver', 'admin']).notNull().default('customer'),
+    role: mysqlEnum('role', ['admin', 'driver', 'customer']).notNull().default('customer'),
     created_at: timestamp('created_at')
       .notNull()
       .default(sql`CURRENT_TIMESTAMP`),

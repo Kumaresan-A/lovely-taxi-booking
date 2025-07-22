@@ -12,8 +12,8 @@ import { toast } from "sonner"
 
 import { loginFormSchema } from "@/lib/web/Validations/authForm.validation"
 import { useEffect } from "react"
-import { ILoginFormProps, ILoginFormValues } from "../../../src/types/web/authPage.types"
 import { PAGE_ROUTES } from "../../../lib/web/constants/router.constants"
+import { ILoginFormProps, ILoginFormValues } from "../../../src/types/web/authPage.types"
 
 const LoginForm = (props: ILoginFormProps) => {
   const { onLoginSubmit, isLoading, isLoggedInSuccess } = props;
@@ -36,7 +36,6 @@ const LoginForm = (props: ILoginFormProps) => {
     try {
       onLoginSubmit(data)
     } catch (error) {
-      console.error("Login failed:", error);
       toast.error("Invalid email or password. Please try again.");
     }
   };

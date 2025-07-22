@@ -6,14 +6,12 @@ import { users } from '../db/schema';
 import type { User } from '../db/tables/users';
 
 export const createUser = async (userData: Omit<IRegisterRequest, 'confirmPassword'>): Promise<User> => {
-  const { name, email, password, phone } = userData;
+  const { name, email, password, phone, role } = userData;
 
   try {
     // Hash the password
     const saltRounds = 10;
     const hashedPassword = await bcrypt.hash(password, saltRounds);
-
-    console.log('Creating user with email:', email);
 
     // Insert the new user
     await db.insert(users).values({
@@ -21,7 +19,7 @@ export const createUser = async (userData: Omit<IRegisterRequest, 'confirmPasswo
       email,
       phone,
       password: hashedPassword,
-      role: 'customer',
+      role,
       created_at: new Date(),
       updated_at: new Date()
     });
@@ -33,14 +31,8 @@ export const createUser = async (userData: Omit<IRegisterRequest, 'confirmPasswo
       throw new Error('Failed to create user: Could not retrieve user after creation');
     }
 
-    console.log('Successfully created user with ID:', newUser.id);
     return newUser;
   } catch (error: any) {
-    console.error('Error in createUser:', {
-      message: error.message,
-      code: error.code,
-      stack: error.stack
-    });
     throw error;
   }
 };
@@ -77,8 +69,7 @@ export const updatePassword = async (userId: number, newPassword: string): Promi
       })
       .where(eq(users.id, userId));
   } catch (error) {
-    console.error('Error updating password:', error);
-    throw new Error('Failed to update password');
+    throw error;
   }
 };
 
@@ -105,8 +96,7 @@ export const setPasswordResetToken = async (userId: number): Promise<{ token: st
 
     return { token };
   } catch (error) {
-    console.error('Error setting password reset token:', error);
-    throw new Error('Failed to set password reset token');
+    throw error;
   }
   */
 };
