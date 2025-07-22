@@ -214,7 +214,6 @@ export const updatePassword = async (data: IUpdatePasswordRequest): Promise<IUpd
     }
 
     // Log the error and return a generic message
-    console.error('Error updating password:', error);
     const statusError = new Error('Failed to update password');
     (statusError as any).status = 500;
     throw statusError;

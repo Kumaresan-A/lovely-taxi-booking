@@ -1,5 +1,5 @@
 /* eslint-disable no-undef */
-import { createBookingFromApi, getBookingsFromApi, updateBookingFromApi, deleteBookingFromApi } from '@/lib/api/booking/booking.controller';
+import { createBookingFromApi, deleteBookingFromApi, getBookingsFromApi, updateBookingFromApi } from '@/lib/api/booking/booking.controller';
 import { NextResponse } from 'next/server';
 
 // Type for error response
@@ -36,7 +36,6 @@ export async function POST(request: Request) {
     };
     if (isErrorWithMessage(error)) {
       if (process.env.NODE_ENV === 'development') {
-        console.error('Error creating booking:', error);
         errorResponse.error = error.message;
         errorResponse.stack = error.stack;
       }
@@ -111,4 +110,3 @@ export async function DELETE(request: Request) {
     );
   }
 }
-

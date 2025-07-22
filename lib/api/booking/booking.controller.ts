@@ -183,7 +183,6 @@ export const getBookingsList = async (filters: Record<string, any> = {}): Promis
 
     return bookings;
   } catch (error) {
-    console.error('Error fetching bookings:', error);
     const err = new Error('Failed to fetch bookings');
     (err as any).status = 500;
     throw err;
@@ -233,7 +232,6 @@ export const removeBooking = async (id: number): Promise<void> => {
       throw error;
     }
   } catch (error) {
-    console.error('Error deleting booking:', error);
     const err = new Error('Failed to delete booking');
     (err as any).status = 500;
     throw err;

@@ -28,8 +28,6 @@ const LoginOperation = () => {
         router.push("/home1");
       }
     } catch (error: any) {
-      console.error("Login failed:", error);
-      // Extract error message from the error object or its response
       const errorMessage = error.response?.data?.message ||
                          error.message ||
                          'Login failed. Please try again.';

@@ -36,8 +36,6 @@ const SideMenuComponent = () => {
     return userData?.role ? MENU_LIST[userData.role as keyof typeof MENU_LIST] || [] : MENU_LIST.customer;
   }, [userData?.role]);
 
-  console.log('menuList', menuList, 'userData', userData.role);
-
   const getIcon = (iconName: string) => {
     const Icon = iconComponents[iconName as keyof typeof iconComponents] || MenuIcon;
     return <Icon className="h-5 w-5" />;

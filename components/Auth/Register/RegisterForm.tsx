@@ -41,7 +41,6 @@ export const RegisterForm = ({
       const { confirmPassword, ...registerData } = data;
       onRegisterSubmitAction(registerData);
     } catch {
-      console.error("error set 1");
       toast.error("Registration failed. Please try again.");
     }
   };

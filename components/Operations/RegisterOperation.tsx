@@ -10,7 +10,7 @@ import { useCallback, useState } from 'react';
 import { toast } from 'sonner';
 import { handleSetUserData } from '../../lib/helpers/user.helpers';
 
-export const RegisterOperation = () => {
+const RegisterOperation = () => {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
   const [isRegisteredSuccess, setIsRegisteredSuccess] = useState(false);
@@ -88,3 +88,5 @@ export const RegisterOperation = () => {
     </>
   );
 };
+
+export default RegisterOperation;

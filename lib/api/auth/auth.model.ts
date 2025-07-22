@@ -69,11 +69,6 @@ export const register = async (userData: IRegisterRequest): Promise<IRegisterRes
 
     return userResponse;
   } catch (error: any) {
-    console.error('Error in register model:', {
-      message: error.message,
-      code: error.code,
-      stack: error.stack
-    });
     throw error; // Re-throw to be handled by the controller
   }
 };
@@ -108,7 +103,6 @@ export const getUserById = async (id: string | number): Promise<IUser | null> =>
       updated_at: typeof user.updated_at === 'string' ? user.updated_at : user.updated_at.toISOString(),
     } as IUser;
   } catch (error) {
-    console.error('Error fetching user:', error);
     throw error;
   }
 };
