@@ -21,11 +21,12 @@ export const PAGE_ROUTES = {
 
 export const USER_ROLES = {
     ADMIN: 'admin',
-    USER: 'user',
+    CUSTOMER: 'customer',
+    DRIVER: 'driver'
 }
 
 export const MENU_LIST = {
-    customer: [
+    [USER_ROLES.ADMIN]: [
         {
             title: 'Dashboard',
             href: PAGE_ROUTES.DASHBOARD,
@@ -52,7 +53,7 @@ export const MENU_LIST = {
             icon: 'Logout',
         }
     ],
-    driver: [
+    [USER_ROLES.DRIVER]: [
         {
             title: 'Dashboard',
             href: PAGE_ROUTES.DASHBOARD,

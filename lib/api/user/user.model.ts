@@ -6,7 +6,7 @@ import { users } from '../db/schema';
 import type { User } from '../db/tables/users';
 
 export const createUser = async (userData: Omit<IRegisterRequest, 'confirmPassword'>): Promise<User> => {
-  const { name, email, password, phone } = userData;
+  const { name, email, password, phone, role } = userData;
 
   try {
     // Hash the password
@@ -19,7 +19,7 @@ export const createUser = async (userData: Omit<IRegisterRequest, 'confirmPasswo
       email,
       phone,
       password: hashedPassword,
-      role: 'customer',
+      role,
       created_at: new Date(),
       updated_at: new Date()
     });

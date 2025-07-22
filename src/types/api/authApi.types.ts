@@ -1,4 +1,4 @@
-export type UserRole = 'customer' | 'driver' | 'admin';
+export type IUserRole = 'admin' | 'driver' | 'customer';
 
 export interface IUser {
   id: number;  // Auto-incrementing integer
@@ -6,7 +6,7 @@ export interface IUser {
   email: string;
   phone: string;
   password: string;
-  role: UserRole;
+  role: IUserRole;
   created_at: string;  // ISO date string
   updated_at: string;  // ISO date string
 }
@@ -26,6 +26,7 @@ export interface IRegisterRequest {
   email: string;
   phone: string;
   password: string;
+  role: IUserRole;
 }
 
 export interface IRegisterResponse {
@@ -33,7 +34,7 @@ export interface IRegisterResponse {
   name: string;
   email: string;
   phone: string;
-  role: UserRole;
+  role: IUserRole;
   created_at: string;
   updated_at: string;
 }
