@@ -1,12 +1,12 @@
 "use client"
 
+import SideMenu from "@/components/Dashboard/SideMenu";
 import { isLoggedIn } from "@/lib/helpers/user.helpers";
-import { Sidebar } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { PAGE_ROUTES } from "../../lib/web/constants/router.constants";
 
-const AuthLayout = () => {
+const AuthLayout = ({ children }: { children: React.ReactNode }) => {
     const router = useRouter();
 
   const isAuth = isLoggedIn();
@@ -18,14 +18,11 @@ const AuthLayout = () => {
   }, []);
 
     return (
-        <div>
-            {/* <Navbar /> */}
-            <div>
-                <Sidebar />
-                <div>
-                    <slot />
-                </div>
-            </div>
+        <div className="flex h-screen w-full overflow-hidden">
+            <SideMenu />
+            <main className="flex-1 overflow-y-auto bg-gray-50 p-6">
+                {children}
+            </main>
         </div>
     );
 };

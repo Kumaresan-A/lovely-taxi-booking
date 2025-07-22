@@ -2,6 +2,7 @@
 
 import z from "zod";
 import { FORM_SCHEMA } from "../../../lib/web/Validations/bookingForm.validation";
+import { IBooking } from "../api/bookingApi.types";
 
 export interface IVehicleType {
   id: string;
@@ -45,4 +46,13 @@ export interface IBookingFormNewProps {
   isLoading: boolean;
   handleFormSubmit: (data: any) => void;
   resetTrigger?: boolean;
+}
+
+export type IBookingListTypes = Required<IBooking>;
+
+export interface IBookingsComponentProps {
+  bookings: IBookingListTypes[];
+  isLoading: boolean;
+  error: string | null;
+  onRefresh: () => void;
 }

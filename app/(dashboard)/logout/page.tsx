@@ -1,7 +1,7 @@
 "use client"
 
 import { handleLogout } from "@/lib/helpers/user.helpers";
-import { useRouter } from "next/router";
+import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 
 const Logout = () => {

@@ -10,12 +10,12 @@ export const PAGE_ROUTES = {
 
     // Auth routes
     AUTH: {
-        DASHBOARD: '/auth/dashboard',
-        BOOKING: '/auth/bookings',
-        SETTINGS: '/auth/settings',
-        USERS: '/auth/users',
-        DRIVER_LIST: '/auth/driver-list',
-        PROFILE: '/auth/profile'
+        DASHBOARD: '/dashboard',
+        BOOKINGS: '/bookings',
+        SETTINGS: '/settings',
+        USERS: '/users',
+        DRIVER_LIST: '/driver-list',
+        PROFILE: '/profile'
     }
 };
 
@@ -25,14 +25,14 @@ export const USER_ROLES = {
 }
 
 export const MENU_LIST = {
-    ADMIN: [
+    customer: [
         {
             title: 'Dashboard',
             href: PAGE_ROUTES.DASHBOARD,
             icon: 'Dashboard',
         }, {
             title: 'Bookings',
-            href: PAGE_ROUTES.AUTH.BOOKING,
+            href: PAGE_ROUTES.AUTH.BOOKINGS,
             icon: 'Bookings',
         }, {
             title: 'Users',
@@ -52,14 +52,14 @@ export const MENU_LIST = {
             icon: 'Logout',
         }
     ],
-    USER: [
+    driver: [
         {
             title: 'Dashboard',
             href: PAGE_ROUTES.DASHBOARD,
             icon: 'Dashboard',
         }, {
             title: 'Bookings',
-            href: PAGE_ROUTES.AUTH.BOOKING,
+            href: PAGE_ROUTES.AUTH.BOOKINGS,
             icon: 'Bookings',
         }, {
             title: 'Logout',
