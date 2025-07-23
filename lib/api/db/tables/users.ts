@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm';
-import { index, int, mysqlEnum, mysqlTable, timestamp, varchar } from 'drizzle-orm/mysql-core';
+import { boolean, index, int, mysqlEnum, mysqlTable, timestamp, varchar } from 'drizzle-orm/mysql-core';
 
 export const users = mysqlTable(
   'users',
@@ -10,6 +10,8 @@ export const users = mysqlTable(
     phone: varchar('phone', { length: 20 }).notNull().unique(),
     password: varchar('password', { length: 255 }).notNull(),
     role: mysqlEnum('role', ['admin', 'driver', 'customer']).notNull().default('customer'),
+    status: mysqlEnum('status', ['active', 'inactive', 'suspended']).notNull().default('active'),
+    isActive: boolean('is_active').notNull().default(true),
     created_at: timestamp('created_at')
       .notNull()
       .default(sql`CURRENT_TIMESTAMP`),
