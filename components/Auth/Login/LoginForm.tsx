@@ -5,7 +5,8 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { Loader2 } from "lucide-react"
+import { Eye, EyeOff, Loader2 } from "lucide-react"
+import { useState } from "react"
 import Link from "next/link"
 import { useForm } from "react-hook-form"
 import { toast } from "sonner"
@@ -17,6 +18,7 @@ import { ILoginFormProps, ILoginFormValues } from "../../../src/types/web/authPa
 
 const LoginForm = (props: ILoginFormProps) => {
   const { onLoginSubmit, isLoading, isLoggedInSuccess } = props;
+  const [showPassword, setShowPassword] = useState(false);
 
   const {
     register,
@@ -81,15 +83,29 @@ const LoginForm = (props: ILoginFormProps) => {
               <Label htmlFor="password">
                 Password
               </Label>
-              <Input
-                id="password"
-                type="password"
-                autoComplete="current-password"
-                className={`mt-1 ${errors.password ? 'border-red-500' : ''}`}
-                disabled={isLoading}
-                placeholder="Enter your password"
-                {...register("password")}
-              />
+              <div className="relative">
+                <Input
+                  id="password"
+                  type={showPassword ? "text" : "password"}
+                  autoComplete="current-password"
+                  className={`mt-1 pr-10 ${errors.password ? 'border-red-500' : ''}`}
+                  disabled={isLoading}
+                  placeholder="Enter your password"
+                  {...register("password")}
+                />
+                <button
+                  type="button"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700"
+                  onClick={() => setShowPassword(!showPassword)}
+                  disabled={isLoading}
+                >
+                  {showPassword ? (
+                    <EyeOff className="h-5 w-5" />
+                  ) : (
+                    <Eye className="h-5 w-5" />
+                  )}
+                </button>
+              </div>
               {errors.password && (
                 <p className="mt-1 text-sm text-red-600">{errors.password.message}</p>
               )}
