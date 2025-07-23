@@ -1,10 +1,11 @@
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { IUserTypes } from '@/src/types/web/user.types';
 import { updateUser } from '@/lib/web/services/userService';
+import { IUserTypes } from '@/src/types/web/user.types';
 import { Edit, Loader2, RefreshCw } from 'lucide-react';
 import React, { useState } from 'react';
 import { toast } from 'sonner';
+import { getUserStatus } from '../../../lib/helpers/string.helpers';
 import { EditUserDialog } from './EditUserDialog';
 
 // User role and status colors for the table
@@ -106,7 +107,8 @@ const UsersComponent: React.FC<UsersComponentProps> = ({
           </TableHeader>
           <TableBody>
             {users.length > 0 ? (
-              users.map((user) => (
+              users.map((user) => {
+                return (
                 <TableRow key={user.id}>
                   <TableCell className="font-medium">
                     {user.name}
@@ -115,20 +117,20 @@ const UsersComponent: React.FC<UsersComponentProps> = ({
                   <TableCell>{user.phone || 'N/A'}</TableCell>
                   <TableCell>
                     <span
-                      className={`px-2 py-1 rounded-full text-xs font-medium ${roleColors[user.role as keyof typeof roleColors] || 'bg-gray-100 text-gray-800'}`}
+                      className={`px-2 py-1 rounded-full text-xs font-medium capitalize ${roleColors[user.role as keyof typeof roleColors] || 'bg-gray-100 text-gray-800'}`}
                     >
                       {user.role}
                     </span>
                   </TableCell>
                   <TableCell>
                     <span
-                      className={`px-2 py-1 rounded-full text-xs font-medium ${statusColors['active']}`}
+                      className={`px-2 py-1 rounded-full text-xs font-medium capitalize ${statusColors[user.status as keyof typeof statusColors] || 'bg-gray-100 text-gray-800'}`}
                     >
-                      Active
+                      {getUserStatus(user.status)}
                     </span>
                   </TableCell>
                   <TableCell>
-                    <Edit 
+                    <Edit
                       className="h-4 w-4 cursor-pointer text-muted-foreground hover:text-foreground"
                       onClick={(e) => {
                         e.stopPropagation();
@@ -137,7 +139,7 @@ const UsersComponent: React.FC<UsersComponentProps> = ({
                     />
                   </TableCell>
                 </TableRow>
-              ))
+              )})
             ) : (
               <TableRow>
                 <TableCell colSpan={5} className="text-center py-8 text-muted-foreground">

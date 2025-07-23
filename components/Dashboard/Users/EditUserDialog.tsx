@@ -45,12 +45,12 @@ export const EditUserDialog: React.FC<EditUserDialogProps> = ({
   onSave,
   isSaving,
 }) => {
-  const form = useForm<UserFormValues>({
+  const form = useForm({
     resolver: zodResolver(userFormSchema),
     defaultValues: defaultValues,
   });
 
-  const handleSubmit = async (data: UserFormValues) => {
+  const onSubmit = async (data: UserFormValues) => {
     if (!user) return;
     try {
       await onSave({
@@ -84,7 +84,7 @@ export const EditUserDialog: React.FC<EditUserDialogProps> = ({
           <DialogTitle>Edit User</DialogTitle>
         </DialogHeader>
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-4">
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
             <FormField
               control={form.control}
               name="name"
@@ -160,7 +160,7 @@ export const EditUserDialog: React.FC<EditUserDialogProps> = ({
                     </FormControl>
                     <SelectContent>
                       <SelectItem value={USER_STATUS.ACTIVE}>Active</SelectItem>
-                      <SelectItem value={USER_STATUS.IN_ACTIVE}>Inactive</SelectItem>
+                      <SelectItem value={USER_STATUS.IN_ACTIVE}>In Active</SelectItem>
                       <SelectItem value={USER_STATUS.SUSPENDED}>Suspended</SelectItem>
                     </SelectContent>
                   </Select>

@@ -7,9 +7,9 @@ export const USER_ROLES = {
 }
 
 export const USER_STATUS = {
-  ACTIVE: 'active',
-  IN_ACTIVE: 'inactive',
-  SUSPENDED: 'suspended'
+    ACTIVE: 'active',
+    IN_ACTIVE: 'inactive',
+    SUSPENDED: 'suspended'
 }
 
 export const MENU_LIST = {
