@@ -1,11 +1,25 @@
-import { ICreateUserPayload, IUpdateUserPayload, IUserListResponse, IUserResponse } from '@/src/types/web/user.types';
+import { ICreateUserPayload, IGetUsersParams, IUpdateUserPayload, IUserListResponse, IUserResponse } from '@/src/types/web/user.types';
 import { CustomCLogs } from '../../helpers/logs.helpers';
 import { API_ROUTES } from '../../web/constants/apiRoutes.constants';
 import { apiClient, ApiResponse } from '../apiClient';
 
-export const getUsers = async (): Promise<ApiResponse<IUserListResponse>> => {
+export const getUsers = async (params?: IGetUsersParams): Promise<ApiResponse<IUserListResponse>> => {
   try {
-    return await apiClient.get(API_ROUTES.users.list);
+    const queryParams = new URLSearchParams();
+
+    if (params) {
+      if (params.page) queryParams.append('page', params.page.toString());
+      if (params.limit) queryParams.append('limit', params.limit.toString());
+      if (params.search) queryParams.append('search', params.search);
+      if (params.role) queryParams.append('role', params.role);
+      if (params.status) queryParams.append('status', params.status);
+      if (params.isActive !== undefined) queryParams.append('isActive', params.isActive.toString());
+    }
+
+    const queryString = queryParams.toString();
+    const url = queryString ? `${API_ROUTES.users.list}?${queryString}` : API_ROUTES.users.list;
+
+    return await apiClient.get(url);
   } catch (error) {
     CustomCLogs('Error fetching users:', error);
     throw error;

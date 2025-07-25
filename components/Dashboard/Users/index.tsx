@@ -1,56 +1,67 @@
+import { ErrorModal } from "@/components/Shared/ErrorModal";
+import { Table } from "@/components/Shared/Table";
 import { Button } from "@/components/ui/button";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { createUser, updateUser } from "@/lib/web/services/userService";
 import {
   ICreateUserPayload,
+  IPaginationResponse,
   IUpdateUserPayload,
   IUserTypes,
 } from "@/src/types/web/user.types";
 import { Edit, Loader2, Plus, RefreshCw } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-import { ErrorModal } from "@/components/Shared/ErrorModal";
 import { getUserStatus } from "../../../lib/helpers/string.helpers";
 import { AddEditUserDialog } from "./AddEditUserDialog";
 
-// User role and status colors for the table
-const roleColors = {
-  admin: "bg-purple-100 text-purple-800",
-  user: "bg-blue-100 text-blue-800",
-  driver: "bg-green-100 text-green-800",
-  operator: "bg-yellow-100 text-yellow-800",
+type ITableColumn<T> = {
+  key: keyof T | string;
+  header: string;
+  render?: (item: T) => React.ReactNode;
+  className?: string;
 };
 
-const statusColors = {
+// User role and status colors for the table
+type UserRole = IUserTypes["role"];
+type UserStatus = IUserTypes["status"];
+
+const roleColors: Record<UserRole, string> = {
+  admin: "bg-purple-100 text-purple-800",
+  customer: "bg-blue-100 text-blue-800",
+  driver: "bg-green-100 text-green-800",
+} as const;
+
+const statusColors: Record<UserStatus, string> = {
   active: "bg-green-100 text-green-800",
   inactive: "bg-gray-100 text-gray-800",
   suspended: "bg-red-100 text-red-800",
-};
+} as const;
 
 interface UsersComponentProps {
   users: IUserTypes[];
   isLoading: boolean;
   error: string | null;
+  pagination: IPaginationResponse;
   onRefresh: () => void;
+  onPageChange: (page: number) => void;
+  onLimitChange: (limit: number) => void;
 }
 
 const UsersComponent: React.FC<UsersComponentProps> = ({
   users,
   isLoading,
   error: initialError,
+  pagination,
   onRefresh,
+  onPageChange,
+  onLimitChange,
 }) => {
   const [selectedUser, setSelectedUser] = useState<IUserTypes | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const [error, setError] = useState<{ title: string; message: string } | null>(null);
+  const [error, setError] = useState<{ title: string; message: string } | null>(
+    null
+  );
 
   const handleEditClick = (user: IUserTypes) => {
     setSelectedUser(user);
@@ -84,7 +95,10 @@ const UsersComponent: React.FC<UsersComponentProps> = ({
       console.error("Error saving user:", error);
       setError({
         title: `Failed to ${"id" in userData ? "update" : "create"} user`,
-        message: error.response?.data?.message || error.message || "An unknown error occurred",
+        message:
+          error.response?.data?.message ||
+          error.message ||
+          "An unknown error occurred",
       });
     } finally {
       setIsSaving(false);
@@ -132,72 +146,80 @@ const UsersComponent: React.FC<UsersComponentProps> = ({
         </div>
       </div>
 
-      <div className="rounded-md border">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Name</TableHead>
-              <TableHead>Email</TableHead>
-              <TableHead>Phone</TableHead>
-              <TableHead>Role</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead>Actions</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {users.length > 0 ? (
-              users.map((user) => {
-                return (
-                  <TableRow key={user.id}>
-                    <TableCell className="font-medium">{user.name}</TableCell>
-                    <TableCell>{user.email}</TableCell>
-                    <TableCell>{user.phone || "N/A"}</TableCell>
-                    <TableCell>
-                      <span
-                        className={`px-2 py-1 rounded-full text-xs font-medium capitalize ${roleColors[user.role as keyof typeof roleColors] || "bg-gray-100 text-gray-800"}`}
-                      >
-                        {user.role}
-                      </span>
-                    </TableCell>
-                    <TableCell>
-                      <span
-                        className={`px-2 py-1 rounded-full text-xs font-medium capitalize ${statusColors[user.status as keyof typeof statusColors] || "bg-gray-100 text-gray-800"}`}
-                      >
-                        {getUserStatus(user.status)}
-                      </span>
-                    </TableCell>
-                    <TableCell>
-                      <Edit
-                        className="h-4 w-4 cursor-pointer text-muted-foreground hover:text-foreground"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleEditClick(user);
-                        }}
-                      />
-                    </TableCell>
-                  </TableRow>
-                );
-              })
-            ) : (
-              <TableRow>
-                <TableCell
-                  colSpan={5}
-                  className="text-center py-8 text-muted-foreground"
+      <Table
+        data={users}
+        columns={
+          [
+            {
+              key: "name",
+              header: "Name",
+              className: "font-medium",
+            },
+            {
+              key: "email",
+              header: "Email",
+            },
+            {
+              key: "phone",
+              header: "Phone",
+              render: (user: IUserTypes) => user.phone || "N/A",
+            },
+            {
+              key: "role",
+              header: "Role",
+              render: (user: IUserTypes) => (
+                <span
+                  className={`px-2 py-1 rounded-full text-xs font-medium capitalize ${
+                    roleColors[user.role] || "bg-gray-100 text-gray-800"
+                  }`}
                 >
-                  No users found
-                </TableCell>
-              </TableRow>
-            )}
-          </TableBody>
-        </Table>
-      </div>
+                  {user.role}
+                </span>
+              ),
+            },
+            {
+              key: "status",
+              header: "Status",
+              render: (user: IUserTypes) => (
+                <span
+                  className={`px-2 py-1 rounded-full text-xs font-medium capitalize ${
+                    statusColors[user.status] || "bg-gray-100 text-gray-800"
+                  }`}
+                >
+                  {getUserStatus(user.status)}
+                </span>
+              ),
+            },
+            {
+              key: "actions",
+              header: "Actions",
+              render: (user: IUserTypes) => (
+                <Edit
+                  className="h-4 w-4 cursor-pointer text-muted-foreground hover:text-foreground"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleEditClick(user);
+                  }}
+                />
+              ),
+            },
+          ] as ITableColumn<IUserTypes>[]
+        }
+        pagination={{
+          ...pagination,
+          onPageChange,
+          onLimitChange,
+        }}
+        emptyMessage="No users found"
+        onRowClick={handleEditClick}
+      />
 
       {/* Error Modal */}
       <ErrorModal
         isOpen={!!error}
         onClose={() => setError(null)}
-        title={error?.title || 'Error'}
-        errorMessage={error?.message || 'An unknown error occurred'}
+        title={error?.title || "Error"}
+        errorMessage={error?.message || "An unknown error occurred"}
       />
 
       <AddEditUserDialog

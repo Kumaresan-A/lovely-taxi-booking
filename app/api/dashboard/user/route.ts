@@ -1,23 +1,110 @@
 import { db } from '@/lib/api/db/connection';
-import { users } from '@/lib/api/db/schema';
+import { users } from '@/lib/api/db/tables/users';
 import { createUserController } from '@/lib/api/user/user.controller';
-import { eq } from 'drizzle-orm';
+import { eq, sql, and, or, like } from 'drizzle-orm';
 import { NextResponse } from 'next/server';
 import { CustomCLogs } from '../../../../lib/helpers/logs.helpers';
 
-export async function GET() {
+// Type for user role
+const userRoles = ['admin', 'driver', 'customer'] as const;
+type UserRole = typeof userRoles[number];
+
+// Type for user status
+const userStatuses = ['active', 'inactive', 'suspended'] as const;
+type UserStatus = typeof userStatuses[number];
+
+// Define types for query parameters
+interface UserQueryParams {
+  page?: string;
+  limit?: string;
+  search?: string;
+  role?: string;
+  status?: string;
+  isActive?: string;
+}
+
+export async function GET(request: Request) {
   try {
+    // Test database connection
     try {
       await db.select().from(users).limit(1);
     } catch (dbError) {
       throw new Error(`Database connection failed: ${dbError instanceof Error ? dbError.message : 'Unknown error'}`);
     }
 
-    const allUsers = await db.select().from(users);
+    // Parse query parameters
+    const { searchParams } = new URL(request.url);
+    const {
+      page = '1',
+      limit = '10',
+      search = '',
+      role = '',
+      status = '',
+      isActive = ''
+    } = Object.fromEntries(searchParams.entries()) as unknown as UserQueryParams;
+
+    // Convert page and limit to numbers
+    const pageNum = parseInt(page, 10) || 1;
+    const limitNum = parseInt(limit, 10) || 10;
+    const offset = (pageNum - 1) * limitNum;
+
+    // Build the query
+    let query = db.select().from(users).$dynamic();
+
+    // Build where conditions
+    const conditions = [];
+
+    // Apply search filter
+    if (search) {
+      const searchTerm = `%${search}%`;
+      conditions.push(
+        or(
+          like(users.name, searchTerm),
+          like(users.email, searchTerm),
+          like(users.phone, searchTerm)
+        )
+      );
+    }
+
+    // Apply role filter
+    if (role && userRoles.includes(role as UserRole)) {
+      conditions.push(eq(users.role, role as UserRole));
+    }
+
+    // Apply status filter
+    if (status && userStatuses.includes(status as UserStatus)) {
+      conditions.push(eq(users.status, status as UserStatus));
+    }
+
+    // Apply isActive filter
+    if (isActive === 'true' || isActive === 'false') {
+      conditions.push(eq(users.isActive, isActive === 'true'));
+    }
+
+    // Apply all conditions
+    if (conditions.length > 0) {
+      query = query.where(and(...conditions));
+    }
+
+    // Get total count for pagination (clone the query to avoid modifying the original)
+    const countResult = await query;
+    const totalCount = countResult.length;
+
+    // Apply pagination
+    query = query.limit(limitNum).offset(offset);
+
+    // Execute the query
+    const result = await query;
 
     return NextResponse.json({
       success: true,
-      data: allUsers,
+      data: result,
+      pagination: {
+        total: totalCount,
+        page: pageNum,
+        limit: limitNum,
+        totalPages: Math.ceil(totalCount / limitNum),
+      },
     });
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : 'Unknown error';
