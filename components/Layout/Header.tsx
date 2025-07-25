@@ -52,8 +52,11 @@ const Header = () => {
       setUser(updatedUser);
     };
 
-    window.addEventListener("storage", handleStorageChange);
-    return () => window.removeEventListener("storage", handleStorageChange);
+    window.addEventListener("user-updated", handleStorageChange);
+
+    return () => {
+      window.removeEventListener("user-updated", handleStorageChange);
+    };
   }, []);
 
   const getUserInitials = (name: string) => {
