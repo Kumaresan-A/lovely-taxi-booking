@@ -11,6 +11,7 @@ export interface ICreateUserPayload {
 }
 
 export interface IUpdateUserPayload extends Omit<ICreateUserPayload, 'password'> {
+  id: string;
   password?: string;
 }
 

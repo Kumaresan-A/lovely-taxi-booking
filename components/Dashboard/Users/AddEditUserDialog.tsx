@@ -1,39 +1,50 @@
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
-import { Input } from '@/components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { ICreateUserPayload, IUpdateUserPayload, IUserTypes, UserRole, UserStatus } from '@/src/types/web/user.types';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { Loader2 } from 'lucide-react';
-import React, { useEffect } from 'react';
-import { useForm } from 'react-hook-form';
-import { toast } from 'sonner';
-import * as z from 'zod';
-import { USER_ROLES, USER_STATUS } from "../../../lib/web/constants/rolesAndPermissions";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  ICreateUserPayload,
+  IUpdateUserPayload,
+  IUserTypes,
+  UserRole,
+  UserStatus,
+} from "@/src/types/web/user.types";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Loader2 } from "lucide-react";
+import React, { useEffect } from "react";
+import { useForm } from "react-hook-form";
+import { toast } from "sonner";
+import * as z from "zod";
+import {
+  USER_ROLES,
+  USER_STATUS,
+} from "../../../lib/web/constants/rolesAndPermissions";
+import {
+  createUserSchema,
+  updateUserSchema,
+} from "../../../lib/web/Validations/dashboard/user.validation";
 
 type IUserRoleType = (typeof USER_ROLES)[keyof typeof USER_ROLES];
 type IUserStatusType = (typeof USER_STATUS)[keyof typeof USER_STATUS];
-
-// Create schema with password required
-const createUserSchema = z.object({
-  name: z.string().min(2, 'Name must be at least 2 characters'),
-  email: z.string().email('Invalid email address'),
-  phone: z.string().optional(),
-  role: z.enum([USER_ROLES.ADMIN, USER_ROLES.DRIVER, USER_ROLES.CUSTOMER] as const),
-  status: z.enum([USER_STATUS.ACTIVE, USER_STATUS.IN_ACTIVE, USER_STATUS.SUSPENDED] as const),
-  password: z.string().min(6, 'Password must be at least 6 characters')
-});
-
-// Update schema with password optional
-const updateUserSchema = z.object({
-  name: z.string().min(2, 'Name must be at least 2 characters'),
-  email: z.string().email('Invalid email address'),
-  phone: z.string().optional(),
-  role: z.enum([USER_ROLES.ADMIN, USER_ROLES.DRIVER, USER_ROLES.CUSTOMER] as const),
-  status: z.enum([USER_STATUS.ACTIVE, USER_STATUS.IN_ACTIVE, USER_STATUS.SUSPENDED] as const),
-  password: z.string().min(6, 'Password must be at least 6 characters').optional()
-});
 
 type CreateUserFormValues = z.infer<typeof createUserSchema>;
 type UpdateUserFormValues = z.infer<typeof updateUserSchema>;
@@ -43,7 +54,9 @@ interface AddEditUserDialogProps {
   user: IUserTypes | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onSave: (userData: ICreateUserPayload | (IUpdateUserPayload & { id: string })) => Promise<void>;
+  onSave: (
+    userData: ICreateUserPayload | (IUpdateUserPayload & { id: string })
+  ) => Promise<void>;
   isSaving: boolean;
 }
 
@@ -59,17 +72,16 @@ export const AddEditUserDialog: React.FC<AddEditUserDialogProps> = ({
   const form = useForm<FormValues>({
     resolver: zodResolver(isEditMode ? updateUserSchema : createUserSchema),
     defaultValues: {
-      name: '',
-      email: '',
-      phone: '',
+      name: "",
+      email: "",
+      phone: "",
       role: USER_ROLES.CUSTOMER as IUserRoleType,
       status: USER_STATUS.ACTIVE as IUserStatusType,
-      // Initialize password as undefined for edit mode, empty string for create
-      ...(isEditMode ? { password: undefined } : { password: '' })
+      // Initialize password as empty string for both modes, but make it optional in the schema
+      password: "",
     },
+    mode: "onChange",
   });
-
-  console.log('errors', form.formState.errors);
 
   // Set form values when user data is provided (edit mode)
   useEffect(() => {
@@ -77,11 +89,11 @@ export const AddEditUserDialog: React.FC<AddEditUserDialogProps> = ({
       form.reset({
         name: user.name,
         email: user.email,
-        phone: user.phone || '',
+        phone: user.phone || "",
         role: user.role as IUserRoleType,
         status: user.status as IUserStatusType,
-        // Explicitly set password as undefined to avoid validation errors
-        password: undefined
+        // Set empty string for password in edit mode
+        password: "",
       } as FormValues);
     }
   }, [user, form]);
@@ -91,6 +103,7 @@ export const AddEditUserDialog: React.FC<AddEditUserDialogProps> = ({
       if (isEditMode && user) {
         // For edit mode
         const updateData: IUpdateUserPayload = {
+          id: user.id,
           name: formData.name,
           email: formData.email,
           phone: formData.phone,
@@ -98,15 +111,12 @@ export const AddEditUserDialog: React.FC<AddEditUserDialogProps> = ({
           status: formData.status as UserStatus,
         };
 
-        // Only include password if it was provided
-        if ('password' in formData && formData.password) {
+        // Only include password if it was provided and not empty
+        if (formData.password && formData.password.trim() !== "") {
           updateData.password = formData.password;
         }
 
-        await onSave({
-          ...updateData,
-          id: user.id
-        });
+        await onSave(updateData);
       } else if (!isEditMode) {
         // For create mode - we know password is required here
         const createData = formData as CreateUserFormValues;
@@ -116,15 +126,15 @@ export const AddEditUserDialog: React.FC<AddEditUserDialogProps> = ({
           phone: createData.phone,
           role: createData.role as UserRole,
           status: createData.status as UserStatus,
-          password: createData.password
+          password: createData.password,
         });
       }
 
       onOpenChange(false);
       form.reset();
     } catch (error) {
-      console.error('Error saving user:', error);
-      toast.error(`Failed to ${isEditMode ? 'update' : 'create'} user`);
+      console.error("Error saving user:", error);
+      toast.error(`Failed to ${isEditMode ? "update" : "create"} user`);
     }
   };
 
@@ -134,29 +144,36 @@ export const AddEditUserDialog: React.FC<AddEditUserDialogProps> = ({
         form.reset({
           name: user.name,
           email: user.email,
-          phone: user.phone || '',
+          phone: user.phone || "",
           role: user.role as IUserRoleType,
           status: user.status as IUserStatusType,
-          password: '',
+          password: "",
         });
       } else {
         form.reset({
-          name: '',
-          email: '',
-          phone: '',
+          name: "",
+          email: "",
+          phone: "",
           role: USER_ROLES.CUSTOMER,
           status: USER_STATUS.ACTIVE,
-          password: '',
+          password: "",
         });
       }
     }
   }, [open, user, form]);
 
+  const handleOpenChange = (isOpen: boolean) => {
+    // Only allow closing when not in the middle of saving
+    if (!isSaving) {
+      onOpenChange(isOpen);
+    }
+  };
+
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
-          <DialogTitle>{isEditMode ? 'Edit User' : 'Add New User'}</DialogTitle>
+          <DialogTitle>{isEditMode ? "Edit User" : "Add New User"}</DialogTitle>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
@@ -193,7 +210,7 @@ export const AddEditUserDialog: React.FC<AddEditUserDialogProps> = ({
                 <FormItem>
                   <FormLabel>Phone</FormLabel>
                   <FormControl>
-                      <Input placeholder="Phone" {...field} />
+                    <Input placeholder="Phone" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -216,7 +233,9 @@ export const AddEditUserDialog: React.FC<AddEditUserDialogProps> = ({
                     </FormControl>
                     <SelectContent>
                       <SelectItem value={USER_ROLES.ADMIN}>Admin</SelectItem>
-                      <SelectItem value={USER_ROLES.CUSTOMER}>Customer</SelectItem>
+                      <SelectItem value={USER_ROLES.CUSTOMER}>
+                        Customer
+                      </SelectItem>
                       <SelectItem value={USER_ROLES.DRIVER}>Driver</SelectItem>
                     </SelectContent>
                   </Select>
@@ -241,8 +260,12 @@ export const AddEditUserDialog: React.FC<AddEditUserDialogProps> = ({
                     </FormControl>
                     <SelectContent>
                       <SelectItem value={USER_STATUS.ACTIVE}>Active</SelectItem>
-                      <SelectItem value={USER_STATUS.IN_ACTIVE}>In Active</SelectItem>
-                      <SelectItem value={USER_STATUS.SUSPENDED}>Suspended</SelectItem>
+                      <SelectItem value={USER_STATUS.IN_ACTIVE}>
+                        In Active
+                      </SelectItem>
+                      <SelectItem value={USER_STATUS.SUSPENDED}>
+                        Suspended
+                      </SelectItem>
                     </SelectContent>
                   </Select>
                   <FormMessage />
@@ -256,14 +279,16 @@ export const AddEditUserDialog: React.FC<AddEditUserDialogProps> = ({
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>
-                    {isEditMode ? 'New Password (Leave blank to keep current)' : 'Password'}
+                    {isEditMode
+                      ? "New Password (Leave blank to keep current)"
+                      : "Password"}
                   </FormLabel>
                   <FormControl>
                     <Input
                       type="password"
-                      placeholder="••••••"
+                      placeholder="password"
                       {...field}
-                      value={field.value || ''}
+                      value={field.value || ""}
                       onChange={(e) => {
                         // Convert empty string to undefined to match the optional field
                         const value = e.target.value || undefined;
@@ -289,12 +314,12 @@ export const AddEditUserDialog: React.FC<AddEditUserDialogProps> = ({
                 {isSaving ? (
                   <>
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    {isEditMode ? 'Updating...' : 'Creating...'}
+                    {isEditMode ? "Updating..." : "Creating..."}
                   </>
                 ) : isEditMode ? (
-                  'Update User'
+                  "Update User"
                 ) : (
-                  'Create User'
+                  "Create User"
                 )}
               </Button>
             </div>

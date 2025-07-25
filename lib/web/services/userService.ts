@@ -1,4 +1,4 @@
-import { ICreateUserPayload, IUpdateUserPayload, IUserListResponse, IUserResponse, IUserTypes } from '@/src/types/web/user.types';
+import { ICreateUserPayload, IUpdateUserPayload, IUserListResponse, IUserResponse } from '@/src/types/web/user.types';
 import { CustomCLogs } from '../../helpers/logs.helpers';
 import { API_ROUTES } from '../../web/constants/apiRoutes.constants';
 import { apiClient, ApiResponse } from '../apiClient';
@@ -30,18 +30,18 @@ export const createUser = async (userData: ICreateUserPayload): Promise<ApiRespo
   }
 };
 
-export const updateUser = async (id: string, userData: IUpdateUserPayload): Promise<ApiResponse<IUserResponse>> => {
+export const updateUser = async (userData: IUpdateUserPayload): Promise<ApiResponse<IUserResponse>> => {
   try {
-    return await apiClient.put(`${API_ROUTES.users.update}/${id}`, userData);
+    return await apiClient.put(API_ROUTES.users.update, userData);
   } catch (error) {
-    CustomCLogs(`Error updating user ${id}:`, error);
+    CustomCLogs(`Error updating user ${userData.id}:`, error);
     throw error;
   }
 };
 
 export const deleteUser = async (id: string): Promise<ApiResponse<{ success: boolean; message?: string }>> => {
   try {
-    return await apiClient.delete(`${API_ROUTES.users.delete}/${id}`);
+    return await apiClient.delete(API_ROUTES.users.delete);
   } catch (error) {
     CustomCLogs(`Error deleting user ${id}:`, error);
     throw error;
