@@ -1,6 +1,6 @@
-import { Facebook, Instagram, Twitter } from "lucide-react"
-import Image from "next/image"
-import Link from "next/link"
+import Link from "@/components/Common/Link";
+import { Facebook, Instagram, Twitter } from "lucide-react";
+import Image from "next/image";
 
 export function Footer() {
   return (
@@ -14,12 +14,14 @@ export function Footer() {
                 alt="Lovely Taxi Logo"
                 width={100}
                 height={100}
-                style={{ objectFit: 'contain' }}
+                style={{ objectFit: "contain" }}
                 className="rounded-md"
               />
               <span className="text-xl font-bold">Lovely Taxi</span>
             </div>
-            <p className="text-sm text-gray-500">Fast, reliable, and comfortable taxi service at your fingertips.</p>
+            <p className="text-sm text-gray-500">
+              Fast, reliable, and comfortable taxi service at your fingertips.
+            </p>
             <div className="flex space-x-4">
               <Link href="#" className="text-gray-500 hover:text-primary">
                 <Facebook className="h-5 w-5" />
@@ -117,9 +119,11 @@ export function Footer() {
           </div>
         </div>
         <div className="mt-12 pt-8 border-t border-gray-200 text-center text-sm text-gray-500">
-          <p>&copy; {new Date().getFullYear()} Lovely Taxi. All rights reserved.</p>
+          <p>
+            &copy; {new Date().getFullYear()} Lovely Taxi. All rights reserved.
+          </p>
         </div>
       </div>
     </footer>
-  )
+  );
 }

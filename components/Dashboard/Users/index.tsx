@@ -1,12 +1,12 @@
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { updateUser } from '@/lib/web/services/userService';
-import { IUserTypes } from '@/src/types/web/user.types';
-import { Edit, Loader2, RefreshCw } from 'lucide-react';
+import { createUser, updateUser } from '@/lib/web/services/userService';
+import { ICreateUserPayload, IUpdateUserPayload, IUserTypes } from '@/src/types/web/user.types';
+import { Edit, Loader2, Plus, RefreshCw } from 'lucide-react';
 import React, { useState } from 'react';
 import { toast } from 'sonner';
 import { getUserStatus } from '../../../lib/helpers/string.helpers';
-import { EditUserDialog } from './EditUserDialog';
+import { AddEditUserDialog } from './AddEditUserDialog';
 
 // User role and status colors for the table
 const roleColors = {
@@ -35,35 +35,45 @@ const UsersComponent: React.FC<UsersComponentProps> = ({
   error,
   onRefresh,
 }) => {
-  const [editingUser, setEditingUser] = useState<IUserTypes | null>(null);
-  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+  const [selectedUser, setSelectedUser] = useState<IUserTypes | null>(null);
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
 
   const handleEditClick = (user: IUserTypes) => {
-    setEditingUser(user);
-    setIsEditDialogOpen(true);
+    setSelectedUser(user);
+    setIsDialogOpen(true);
   };
 
-  const handleSaveUser = async (userData: IUserTypes) => {
-    if (!userData.id) return;
+  const handleAddClick = () => {
+    setSelectedUser(null);
+    setIsDialogOpen(true);
+  };
+
+  const handleSaveUser = async (userData: ICreateUserPayload | (IUpdateUserPayload & { id: string })) => {
+    if (!userData) return;
 
     setIsSaving(true);
     try {
-      const response = await updateUser(userData.id, userData);
-      if (response.data.success) {
+      if ('id' in userData) {
+        // Update existing user
+        const { id, ...updateData } = userData;
+        await updateUser(id, updateData);
         toast.success('User updated successfully');
-        onRefresh();
-        setIsEditDialogOpen(false);
       } else {
-        toast.error(response.data.message || 'Failed to update user');
+        // Create new user
+        await createUser(userData);
+        toast.success('User created successfully');
       }
+      onRefresh();
+      setIsDialogOpen(false);
     } catch (error) {
-      console.error('Error updating user:', error);
-      toast.error('An error occurred while updating the user');
+      console.error('Error saving user:', error);
+      toast.error(`Failed to ${'id' in userData ? 'update' : 'create'} user`);
     } finally {
       setIsSaving(false);
     }
   };
+
   if (isLoading) {
     return (
       <div className="flex items-center justify-center h-64">
@@ -87,10 +97,16 @@ const UsersComponent: React.FC<UsersComponentProps> = ({
     <div className="space-y-4">
       <div className="flex justify-between items-center">
         <h1 className="text-2xl font-bold">Users</h1>
-        <Button onClick={onRefresh} variant="outline" disabled={isLoading}>
-          <RefreshCw className={`h-4 w-4 mr-2 ${isLoading ? 'animate-spin' : ''}`} />
-          Refresh
-        </Button>
+        <div className='flex gap-2'>
+          <Button onClick={handleAddClick} variant="outline" disabled={isLoading}>
+            <Plus className="h-4 w-4 mr-2" />
+            Add User
+          </Button>
+          <Button onClick={onRefresh} variant="outline" disabled={isLoading}>
+            <RefreshCw className={`h-4 w-4 mr-2 ${isLoading ? 'animate-spin' : ''}`} />
+            Refresh
+          </Button>
+        </div>
       </div>
 
       <div className="rounded-md border">
@@ -151,10 +167,10 @@ const UsersComponent: React.FC<UsersComponentProps> = ({
         </Table>
       </div>
 
-      <EditUserDialog
-        user={editingUser}
-        open={isEditDialogOpen}
-        onOpenChange={setIsEditDialogOpen}
+      <AddEditUserDialog
+        user={selectedUser}
+        open={isDialogOpen}
+        onOpenChange={setIsDialogOpen}
         onSave={handleSaveUser}
         isSaving={isSaving}
       />

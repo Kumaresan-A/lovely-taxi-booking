@@ -1,10 +1,21 @@
-export interface IUserTypes {
-  id: string;
+export type UserRole = 'admin' | 'driver' | 'customer';
+export type UserStatus = 'active' | 'inactive' | 'suspended';
+
+export interface ICreateUserPayload {
   name: string;
   email: string;
   phone?: string;
-  role: 'admin' | 'user' | 'driver' | 'operator';
-  status: 'active' | 'inactive' | 'suspended';
+  role: UserRole;
+  status: UserStatus;
+  password: string;
+}
+
+export interface IUpdateUserPayload extends Omit<ICreateUserPayload, 'password'> {
+  password?: string;
+}
+
+export interface IUserTypes extends Omit<ICreateUserPayload, 'password'> {
+  id: string;
   isActive: boolean;
   created_at: string;
   updated_at: string;

@@ -18,9 +18,10 @@ export const API_ROUTES = {
   // User endpoints
   users: {
     base: '/dashboard/user',
-    byId: (id: string) => `/dashboard/user/${id}`,
     list: '/dashboard/user',
+    create: '/dashboard/user',
     update: '/dashboard/user',
     delete: '/dashboard/user',
+    byId: (id: string) => `/dashboard/user/${id}`,
   },
 }

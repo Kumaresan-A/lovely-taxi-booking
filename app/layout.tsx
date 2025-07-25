@@ -1,34 +1,40 @@
-import CommonLayout from "@/components/Layout"
-import { ThemeProvider } from "@/components/ThemeProvider"
-import { Toaster } from "sonner"
-import type { Metadata } from "next"
-import { Inter } from "next/font/google"
-import type React from "react"
-import "./globals.css"
-import ProgressBar from "@/components/Common/ProgressBar"
+import PageProgressBar from "@/components/Common/PageProgressBar";
+import CommonLayout from "@/components/Layout";
+import { ThemeProvider } from "@/components/ThemeProvider";
+import type { Metadata } from "next";
+import { Inter } from "next/font/google";
+import type React from "react";
+import { Toaster } from "sonner";
+import "./globals.css";
 
-const inter = Inter({ subsets: ["latin"] })
+const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: "Lovely Taxi - Book Your Ride in Seconds",
-  description: "Fast, reliable, and comfortable taxi service at your fingertips.",
-  generator: 'v0.dev'
-}
+  description:
+    "Fast, reliable, and comfortable taxi service at your fingertips.",
+  generator: "v0.dev",
+};
 
 export default function RootLayout({
   children,
 }: {
-  children: React.ReactNode
+  children: React.ReactNode;
 }) {
   return (
     <html lang="en" suppressHydrationWarning>
       <body className={inter.className}>
-        <ThemeProvider attribute="class" defaultTheme="light" enableSystem disableTransitionOnChange>
-          <ProgressBar />
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="light"
+          enableSystem
+          disableTransitionOnChange
+        >
+          <PageProgressBar />
           <CommonLayout>{children}</CommonLayout>
           <Toaster />
         </ThemeProvider>
       </body>
     </html>
-  )
+  );
 }

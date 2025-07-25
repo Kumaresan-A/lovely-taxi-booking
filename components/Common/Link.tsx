@@ -1,29 +1,47 @@
-'use client';
+"use client";
 
-import NextLink, { LinkProps as NextLinkProps } from 'next/link';
-import { ReactNode } from 'react';
+import NextLink, { LinkProps as NextLinkProps } from "next/link";
+import { useRouter } from "next/navigation";
+import React, { useTransition } from "react";
 
-interface LinkProps extends Omit<NextLinkProps, 'passHref' | 'onClick'> {
-  children: ReactNode;
+interface CustomLinkProps extends NextLinkProps {
+  children: React.ReactNode;
   className?: string;
-  target?: string;
-  rel?: string;
-  onClick?: (e: React.MouseEvent<HTMLAnchorElement>) => void;
 }
 
-export default function Link({
+const progressBarRef =
+  typeof window !== "undefined"
+    ? (window as any).__GLOBAL_PROGRESS_BAR__
+    : null;
+
+const Link: React.FC<CustomLinkProps> = ({
+  href,
   children,
-  className = '',
-  onClick,
+  className,
   ...props
-}: LinkProps) {
+}) => {
+  const router = useRouter();
+  const [isPending, startTransition] = useTransition();
+
+  const handleClick = (e: React.MouseEvent<HTMLAnchorElement, MouseEvent>) => {
+    e.preventDefault();
+    if (progressBarRef && progressBarRef.start) progressBarRef.start();
+    startTransition(() => {
+      router.push(href.toString());
+      if (progressBarRef && progressBarRef.done) progressBarRef.done();
+    });
+  };
+
   return (
     <NextLink
-      className={className}
-      onClick={onClick}
+      href={href}
       {...props}
+      className={className}
+      onClick={handleClick}
     >
       {children}
     </NextLink>
   );
-}
+};
+
+export default Link;

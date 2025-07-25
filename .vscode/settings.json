@@ -73,12 +73,11 @@
     "enable": true
   },
   "eslint.lintTask.enable": true,
-  "eslint.alwaysShowStatus": true,
   "eslint.run": "onType",
   "eslint.format.enable": true,
-  "eslint.packageManager": "yarn",
   "eslint.trace.server": "messages",
   "eslint.codeActionsOnSave.rules": null,
+  "eslint.codeActionsOnSave.mode": "all",
 
   // Formatting and Linting
   "[javascript]": {
@@ -103,7 +102,7 @@
     }
   },
   "[typescriptreact]": {
-    "editor.defaultFormatter": "dbaeumer.vscode-eslint",
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
     "editor.formatOnSave": true,
     "editor.codeActionsOnSave": {
       "source.fixAll.eslint": "explicit"
@@ -168,10 +167,7 @@
     "tab.inactiveBackground": "#1e1e1e",
     "tab.inactiveForeground": "#858585"
   },
-  "workbench.iconTheme": "material-icon-theme",
-  "workbench.startupEditor": "welcomePage",
   "workbench.tree.indent": 16,
-  "workbench.list.keyboardNavigation": "filter",
   "workbench.editor.limit.enabled": true,
   "workbench.editor.limit.value": 10,
   "workbench.editor.limit.perEditorGroup": false,

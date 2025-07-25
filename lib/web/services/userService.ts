@@ -1,4 +1,4 @@
-import { IUserListResponse, IUserResponse, IUserTypes } from '@/src/types/web/user.types';
+import { ICreateUserPayload, IUpdateUserPayload, IUserListResponse, IUserResponse, IUserTypes } from '@/src/types/web/user.types';
 import { CustomCLogs } from '../../helpers/logs.helpers';
 import { API_ROUTES } from '../../web/constants/apiRoutes.constants';
 import { apiClient, ApiResponse } from '../apiClient';
@@ -21,7 +21,16 @@ export const getUserById = async (id: string): Promise<ApiResponse<IUserResponse
   }
 };
 
-export const updateUser = async (id: string, userData: Partial<IUserTypes>): Promise<ApiResponse<IUserResponse>> => {
+export const createUser = async (userData: ICreateUserPayload): Promise<ApiResponse<IUserResponse>> => {
+  try {
+    return await apiClient.post(API_ROUTES.users.create, userData);
+  } catch (error) {
+    CustomCLogs('Error creating user:', error);
+    throw error;
+  }
+};
+
+export const updateUser = async (id: string, userData: IUpdateUserPayload): Promise<ApiResponse<IUserResponse>> => {
   try {
     return await apiClient.put(`${API_ROUTES.users.update}/${id}`, userData);
   } catch (error) {
