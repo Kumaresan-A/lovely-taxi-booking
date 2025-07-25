@@ -31,6 +31,10 @@ export const MENU_LIST = {
           href: PAGE_ROUTES.AUTH.DRIVER_LIST,
           icon: 'Driver List',
       }, {
+          title: 'Vehicle List',
+          href: PAGE_ROUTES.AUTH.VEHICLE_LIST,
+          icon: 'Vehicle List',
+      }, {
           title: 'Settings',
           href: PAGE_ROUTES.AUTH.SETTINGS,
           icon: 'Settings',

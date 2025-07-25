@@ -15,6 +15,7 @@ export const PAGE_ROUTES = {
         SETTINGS: '/settings',
         USERS: '/users',
         DRIVER_LIST: '/driver-list',
-        PROFILE: '/profile'
+        PROFILE: '/profile',
+        VEHICLE_LIST: '/vehicle-list',
     }
 };
