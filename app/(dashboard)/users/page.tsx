@@ -96,10 +96,8 @@ const UsersPage = () => {
             <Label htmlFor="active-filter">Active Only</Label>
           </div>
 
-          <Button variant="outline" onClick={refreshUsers} disabled={isLoading}>
-            <RefreshCw
-              className={`h-4 w-4 mr-2 ${isLoading ? "animate-spin" : ""}`}
-            />
+          <Button variant="outline" size="icon" onClick={refreshUsers}>
+            <RefreshCw className={isLoading ? "animate-spin" : ""} />
             Refresh
           </Button>
         </div>

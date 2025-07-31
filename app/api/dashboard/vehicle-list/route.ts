@@ -1,7 +1,7 @@
 import { vehicleSchema } from '@/lib/api/db/schemas/vehicles.schema';
 import { createVehicleController } from '@/lib/api/vehicle/vehicle.controller';
+import { deleteVehicle, findVehicleById, listVehicles, updateVehicle } from '@/lib/api/vehicle/vehicle.model';
 import { NextResponse } from 'next/server';
-import { listVehicles, updateVehicle, deleteVehicle, findVehicleById } from '@/lib/api/vehicle/vehicle.model';
 
 // GET: List vehicles with optional pagination and search
 export async function GET(request: Request) {
@@ -11,7 +11,6 @@ export async function GET(request: Request) {
     const page = parseInt(searchParams.get('page') || '1', 10);
     const limit = parseInt(searchParams.get('limit') || '10', 10);
     const search = searchParams.get('search') || '';
-    const offset = (page - 1) * limit;
 
     const { result, totalCount } = await listVehicles({
       search,
@@ -41,15 +40,15 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   try {
     const requestData = await request.json();
-    
+
     // Input validation and creation happens in the controller
     const newVehicle = await createVehicleController(requestData);
-    
+
     return NextResponse.json({
       success: true,
       data: newVehicle,
       message: 'Vehicle created successfully!'
-    }, { 
+    }, {
       status: 201,
       headers: {
         'Content-Type': 'application/json',
@@ -57,7 +56,7 @@ export async function POST(request: Request) {
     });
   } catch (error: any) {
     console.error('Error creating vehicle:', error);
-    
+
     // Handle validation errors from Zod
     if (error.name === 'ZodError') {
       return NextResponse.json({
@@ -69,16 +68,16 @@ export async function POST(request: Request) {
         }))
       }, { status: 400 });
     }
-    
+
     // Handle other errors
     return NextResponse.json({
       success: false,
       message: error.message || 'Internal server error',
-      ...(process.env.NODE_ENV === 'development' && { 
+      ...(process.env.NODE_ENV === 'development' && {
         error: error.message,
         ...(error.stack && { stack: error.stack })
       })
-    }, { 
+    }, {
       status: error.status || 500,
       headers: {
         'Content-Type': 'application/json',

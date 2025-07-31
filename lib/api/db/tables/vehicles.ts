@@ -1,4 +1,4 @@
-import { date, int, mysqlTable, serial, timestamp, varchar } from 'drizzle-orm/mysql-core';
+import { boolean, date, int, mysqlTable, serial, timestamp, varchar } from 'drizzle-orm/mysql-core';
 
 export const vehicles = mysqlTable('vehicles', {
   id: serial('id').primaryKey(),
@@ -15,6 +15,8 @@ export const vehicles = mysqlTable('vehicles', {
   fitness_expiry_date: date('fitness_expiry_date'),
   insurance_expiry_date: date('insurance_expiry_date'),
   puc_expiry_date: date('puc_expiry_date'),
+  status: varchar('status', { length: 32 }).notNull().default('active'),
+  is_active: boolean('is_active').notNull().default(true),
   created_at: timestamp('created_at').defaultNow(),
   updated_at: timestamp('updated_at').defaultNow(),
 });
