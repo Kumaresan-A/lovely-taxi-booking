@@ -1,3 +1,4 @@
+import CustomDatePicker from "@/components/Shared/DatePicker";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -83,6 +84,8 @@ export const AddEditVehicleDialog: React.FC<IAddEditVehicleDialogProps> = ({
         ...vehicle,
         status: vehicle.status as (typeof webVehicleInitialState)["status"],
       });
+    } else {
+      form.reset();
     }
   }, [vehicle, form]);
 
@@ -121,7 +124,11 @@ export const AddEditVehicleDialog: React.FC<IAddEditVehicleDialogProps> = ({
                     <FormItem>
                       <FormLabel>Color</FormLabel>
                       <FormControl>
-                        <Input placeholder="Color" {...field} />
+                        <Input
+                          placeholder="Color"
+                          {...field}
+                          value={field.value || ""}
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -134,7 +141,11 @@ export const AddEditVehicleDialog: React.FC<IAddEditVehicleDialogProps> = ({
                     <FormItem>
                       <FormLabel>Model</FormLabel>
                       <FormControl>
-                        <Input placeholder="Model" {...field} />
+                        <Input
+                          placeholder="Model"
+                          {...field}
+                          value={field.value || ""}
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -147,7 +158,12 @@ export const AddEditVehicleDialog: React.FC<IAddEditVehicleDialogProps> = ({
                     <FormItem>
                       <FormLabel>Year</FormLabel>
                       <FormControl>
-                        <Input type="number" placeholder="Year" {...field} />
+                        <Input
+                          type="number"
+                          placeholder="Year"
+                          {...field}
+                          value={field.value || ""}
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -160,7 +176,10 @@ export const AddEditVehicleDialog: React.FC<IAddEditVehicleDialogProps> = ({
                     <FormItem>
                       <FormLabel>Date of Purchase</FormLabel>
                       <FormControl>
-                        <Input placeholder="Date of Purchase" {...field} />
+                        <CustomDatePicker
+                          value={field.value}
+                          onChange={field.onChange}
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -173,7 +192,11 @@ export const AddEditVehicleDialog: React.FC<IAddEditVehicleDialogProps> = ({
                     <FormItem>
                       <FormLabel>Owner Name</FormLabel>
                       <FormControl>
-                        <Input placeholder="Owner Name" {...field} />
+                        <Input
+                          placeholder="Owner Name"
+                          {...field}
+                          value={field.value || ""}
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -186,7 +209,11 @@ export const AddEditVehicleDialog: React.FC<IAddEditVehicleDialogProps> = ({
                     <FormItem>
                       <FormLabel>Owner Surname</FormLabel>
                       <FormControl>
-                        <Input placeholder="Owner Surname" {...field} />
+                        <Input
+                          placeholder="Owner Surname"
+                          {...field}
+                          value={field.value || ""}
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -199,7 +226,10 @@ export const AddEditVehicleDialog: React.FC<IAddEditVehicleDialogProps> = ({
                     <FormItem>
                       <FormLabel>Registration End Date</FormLabel>
                       <FormControl>
-                        <Input placeholder="Registration End Date" {...field} />
+                        <CustomDatePicker
+                          value={field.value}
+                          onChange={field.onChange}
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -212,7 +242,10 @@ export const AddEditVehicleDialog: React.FC<IAddEditVehicleDialogProps> = ({
                     <FormItem>
                       <FormLabel>Tax Paid Until</FormLabel>
                       <FormControl>
-                        <Input placeholder="Tax Paid Until" {...field} />
+                        <CustomDatePicker
+                          value={field.value}
+                          onChange={field.onChange}
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -225,9 +258,9 @@ export const AddEditVehicleDialog: React.FC<IAddEditVehicleDialogProps> = ({
                     <FormItem>
                       <FormLabel>Commercial Permit End Date</FormLabel>
                       <FormControl>
-                        <Input
-                          placeholder="Commercial Permit End Date"
-                          {...field}
+                        <CustomDatePicker
+                          value={field.value}
+                          onChange={field.onChange}
                         />
                       </FormControl>
                       <FormMessage />
@@ -241,7 +274,10 @@ export const AddEditVehicleDialog: React.FC<IAddEditVehicleDialogProps> = ({
                     <FormItem>
                       <FormLabel>Fitness Expiry Date</FormLabel>
                       <FormControl>
-                        <Input placeholder="Fitness Expiry Date" {...field} />
+                        <CustomDatePicker
+                          value={field.value}
+                          onChange={field.onChange}
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -254,7 +290,10 @@ export const AddEditVehicleDialog: React.FC<IAddEditVehicleDialogProps> = ({
                     <FormItem>
                       <FormLabel>Insurance Expiry Date</FormLabel>
                       <FormControl>
-                        <Input placeholder="Insurance Expiry Date" {...field} />
+                        <CustomDatePicker
+                          value={field.value}
+                          onChange={field.onChange}
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -267,7 +306,10 @@ export const AddEditVehicleDialog: React.FC<IAddEditVehicleDialogProps> = ({
                     <FormItem>
                       <FormLabel>PUC Expiry Date</FormLabel>
                       <FormControl>
-                        <Input placeholder="PUC Expiry Date" {...field} />
+                        <CustomDatePicker
+                          value={field.value}
+                          onChange={field.onChange}
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -281,7 +323,7 @@ export const AddEditVehicleDialog: React.FC<IAddEditVehicleDialogProps> = ({
                       <FormLabel>Status</FormLabel>
                       <Select
                         onValueChange={field.onChange}
-                        value={field.value}
+                        value={field.value || undefined}
                       >
                         <FormControl>
                           <SelectTrigger>

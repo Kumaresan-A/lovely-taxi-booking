@@ -3,24 +3,25 @@ import { IVehicleFormValues } from "../../../../src/types/web/vehiclePage.types"
 
 export const webVehicleSchema = z.object({
   license_plate_number: z.string().min(1, "Required"),
-  color: z.string().min(1, "Required"),
-  model: z.string().min(1, "Required"),
+  color: z.string().min(1, "Required").nullable(),
+  model: z.string().min(1, "Required").nullable(),
   year: z.coerce
     .number()
     .int()
     .gte(1900, "Year must be valid")
-    .lte(new Date().getFullYear(), "Year must be valid"),
-  date_of_purchase: z.string().min(1, "Required"),
-  owner_name: z.string().min(1, "Required"),
-  owner_surname: z.string().min(1, "Required"),
-  registration_end_date: z.string().min(1, "Required"),
-  tax_paid_until: z.string().min(1, "Required"),
-  commercial_permit_end_date: z.string().min(1, "Required"),
-  fitness_expiry_date: z.string().min(1, "Required"),
-  insurance_expiry_date: z.string().min(1, "Required"),
-  puc_expiry_date: z.string().min(1, "Required"),
-  status: z.enum(["active", "inactive", "suspended"]),
-  is_active: z.coerce.boolean(),
+    .lte(new Date().getFullYear(), "Year must be valid")
+    .nullable(),
+  date_of_purchase: z.string().min(1, "Required").nullable(),
+  owner_name: z.string().min(1, "Required").nullable(),
+  owner_surname: z.string().min(1, "Required").nullable(),
+  registration_end_date: z.string().min(1, "Required").nullable(),
+  tax_paid_until: z.string().min(1, "Required").nullable(),
+  commercial_permit_end_date: z.string().min(1, "Required").nullable(),
+  fitness_expiry_date: z.string().min(1, "Required").nullable(),
+  insurance_expiry_date: z.string().min(1, "Required").nullable(),
+  puc_expiry_date: z.string().min(1, "Required").nullable(),
+  status: z.enum(["active", "inactive", "suspended"]).nullable(),
+  is_active: z.coerce.boolean().nullable(),
 });
 
 export const webVehicleInitialState: IVehicleFormValues = {

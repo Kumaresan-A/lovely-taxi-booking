@@ -1,4 +1,3 @@
-import { vehicleSchema } from '@/lib/api/db/schemas/vehicles.schema';
 import { createVehicleController } from '@/lib/api/vehicle/vehicle.controller';
 import { deleteVehicle, findVehicleById, listVehicles, updateVehicle } from '@/lib/api/vehicle/vehicle.model';
 import { webVehicleSchema } from '@/lib/web/Validations/dashboard/vehicle.validations';
@@ -104,7 +103,7 @@ export async function PUT(request: Request) {
     }
     // Validate update data (ignore created_at, updated_at)
     const { created_at, updated_at, ...updateData } = vehicleData;
-    vehicleSchema.partial().parse(updateData); // allow partial update
+    webVehicleSchema.partial().parse(updateData); // allow partial update
     const updatedVehicle = await updateVehicle(Number(id), updateData);
     return NextResponse.json({
       success: true,

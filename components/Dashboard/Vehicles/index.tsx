@@ -126,6 +126,11 @@ const VehiclesComponent: React.FC<VehiclesComponentProps> = ({
         data={vehicles}
         columns={[
           {
+            key: "id",
+            header: "ID",
+            className: "font-medium",
+          },
+          {
             key: "license_plate_number",
             header: "Plate Number",
             className: "font-medium",
