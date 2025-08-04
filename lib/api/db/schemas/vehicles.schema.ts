@@ -14,4 +14,6 @@ export const vehicleSchema = z.object({
   fitness_expiry_date: z.string().transform((val) => new Date(val)),
   insurance_expiry_date: z.string().transform((val) => new Date(val)),
   puc_expiry_date: z.string().transform((val) => new Date(val)),
+  status: z.enum(["active", "inactive", "suspended"]).default("active"),
+  is_active: z.boolean().default(true),
 });

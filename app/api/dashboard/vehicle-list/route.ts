@@ -1,6 +1,7 @@
 import { vehicleSchema } from '@/lib/api/db/schemas/vehicles.schema';
 import { createVehicleController } from '@/lib/api/vehicle/vehicle.controller';
 import { deleteVehicle, findVehicleById, listVehicles, updateVehicle } from '@/lib/api/vehicle/vehicle.model';
+import { webVehicleSchema } from '@/lib/web/Validations/dashboard/vehicle.validations';
 import { NextResponse } from 'next/server';
 
 // GET: List vehicles with optional pagination and search
@@ -41,8 +42,11 @@ export async function POST(request: Request) {
   try {
     const requestData = await request.json();
 
-    // Input validation and creation happens in the controller
-    const newVehicle = await createVehicleController(requestData);
+    // Validate against webVehicleSchema first
+    const validatedData = webVehicleSchema.parse(requestData);
+
+    // Pass validated data to controller
+    const newVehicle = await createVehicleController(validatedData);
 
     return NextResponse.json({
       success: true,

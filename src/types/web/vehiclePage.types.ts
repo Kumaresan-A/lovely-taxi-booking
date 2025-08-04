@@ -1,3 +1,6 @@
+import z from "zod";
+import { webVehicleSchema } from "../../../lib/web/Validations/dashboard/vehicle.validations";
+
 export interface IVehicle {
   id: number;
   license_plate_number: string;
@@ -67,4 +70,12 @@ export interface IUseVehicleListReturn {
   setStatusFilter: (status: string) => void;
   setIsActiveFilter: (isActive: boolean | null) => void;
   refreshVehicles: () => void;
+}
+
+export type IVehicleFormValues = z.infer<typeof webVehicleSchema>;
+
+export interface IAddVehicleModalProps {
+  open: boolean;
+  onClose: () => void;
+  onSuccess: () => void;
 }

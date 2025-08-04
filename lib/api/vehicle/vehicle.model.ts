@@ -33,7 +33,7 @@ const formatVehicleDates = (data: any) => {
 export const createVehicle = async (vehicleData: NewVehicle): Promise<Vehicle | null> => {
   // Format dates before insertion
   const formattedData = formatVehicleDates(vehicleData);
-  
+
   try {
     await db.insert(vehicles).values(formattedData);
     // Fetch the newly created vehicle by license plate (assumed unique)

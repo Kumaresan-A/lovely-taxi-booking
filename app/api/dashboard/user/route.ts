@@ -1,7 +1,7 @@
 import { db } from '@/lib/api/db/connection';
 import { users } from '@/lib/api/db/tables/users';
 import { createUserController } from '@/lib/api/user/user.controller';
-import { eq, sql, and, or, like } from 'drizzle-orm';
+import { and, eq, like, or } from 'drizzle-orm';
 import { NextResponse } from 'next/server';
 import { CustomCLogs } from '../../../../lib/helpers/logs.helpers';
 
@@ -154,8 +154,6 @@ export async function PUT(request: Request) {
   try {
     const { id, ...userData } = await request.json();
 
-    console.log('request data', { id, ...userData })
-
     if (!id) {
       return NextResponse.json(
         { success: false, message: 'User ID is required' },
@@ -196,9 +194,6 @@ export async function PUT(request: Request) {
         .select()
         .from(users)
         .where(eq(users.id, Number(id)));
-
-      // Log the raw user data before sending response
-      console.log('Raw updated user data:', JSON.stringify(updatedUser, null, 2));
 
       // Format dates to ISO strings manually
       const formattedUser = {

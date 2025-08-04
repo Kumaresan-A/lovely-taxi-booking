@@ -2,7 +2,6 @@
 
 import UsersComponent from "@/components/Dashboard/Users";
 import useUserList from "@/components/Operations/Dashboard/UserListOperation";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -14,7 +13,6 @@ import {
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { IUserTypes } from "@/src/types/web/user.types";
-import { RefreshCw } from "lucide-react";
 
 const UsersPage = () => {
   const {
@@ -58,7 +56,7 @@ const UsersPage = () => {
               <SelectValue placeholder="Filter by role" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All Roles</SelectItem>
+              <SelectItem value="all">All</SelectItem>
               <SelectItem value="admin">Admin</SelectItem>
               <SelectItem value="driver">Driver</SelectItem>
               <SelectItem value="customer">Customer</SelectItem>
@@ -78,7 +76,7 @@ const UsersPage = () => {
               <SelectValue placeholder="Filter by status" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All Statuses</SelectItem>
+              <SelectItem value="all">All</SelectItem>
               <SelectItem value="active">Active</SelectItem>
               <SelectItem value="inactive">Inactive</SelectItem>
               <SelectItem value="suspended">Suspended</SelectItem>
@@ -86,20 +84,15 @@ const UsersPage = () => {
           </Select>
         </div>
 
-        <div className="flex items-center justify-end space-x-4">
-          <div className="flex items-center space-x-2">
+        <div className="space-y-2 flex flex-col gap-2">
+          <Label htmlFor="status">Active Only</Label>
+          <div className="flex items-center h-full content-end">
             <Switch
               id="active-filter"
               checked={filters.isActive ?? false}
               onCheckedChange={(checked) => setIsActiveFilter(checked)}
             />
-            <Label htmlFor="active-filter">Active Only</Label>
           </div>
-
-          <Button variant="outline" size="icon" onClick={refreshUsers}>
-            <RefreshCw className={isLoading ? "animate-spin" : ""} />
-            Refresh
-          </Button>
         </div>
       </div>
 

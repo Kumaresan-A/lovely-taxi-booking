@@ -1,8 +1,7 @@
 "use client";
 
 import VehiclesComponent from "@/components/Dashboard/Vehicles";
-import useVehicleList from "@/components/Operations/Dashboard/VehicleListOperation";
-import { Button } from "@/components/ui/button";
+import { useVehicleList } from "@/components/Operations/Dashboard/vehicleListOperation";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -13,9 +12,12 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
-import { RefreshCw } from "lucide-react";
+import { useState } from "react";
 
 const VehicleListPage = () => {
+  const [addModalOpen, setAddModalOpen] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+
   const {
     vehicles,
     isLoading,
@@ -30,11 +32,6 @@ const VehicleListPage = () => {
     setIsActiveFilter,
     refreshVehicles,
   } = useVehicleList();
-
-  const handleAddClick = () => {
-    // Implement add vehicle logic here
-    console.log("Add vehicle clicked");
-  };
 
   return (
     <div className="space-y-4">
@@ -92,22 +89,18 @@ const VehicleListPage = () => {
           </Select>
         </div>
 
-        <div className="flex flex-col gap-2 justify-end">
-          <div className="flex items-center gap-2">
+        <div className="space-y-2 flex flex-col gap-2">
+          <Label htmlFor="status">Active Only</Label>
+          <div className="flex items-center h-full content-end">
             <Switch
+              id="active-filter"
               checked={filters.isActive ?? false}
-              onCheckedChange={(checked) =>
-                setIsActiveFilter(checked ? true : null)
-              }
-              id="active-switch"
+              onCheckedChange={(checked) => setIsActiveFilter(checked)}
             />
-            <Label htmlFor="active-switch">Active Only</Label>
-            <Button variant="outline" size="icon" onClick={refreshVehicles}>
-              <RefreshCw className={isLoading ? "animate-spin" : ""} />
-            </Button>
           </div>
         </div>
       </div>
+
       {/* Vehicle Table/List */}
       <VehiclesComponent
         vehicles={vehicles}
@@ -117,7 +110,6 @@ const VehicleListPage = () => {
         onRefresh={refreshVehicles}
         onPageChange={setPage}
         onLimitChange={setLimit}
-        handleAddClick={handleAddClick}
       />
     </div>
   );

@@ -1,8 +1,16 @@
 import { Table } from "@/components/Shared/Table";
 import { Button } from "@/components/ui/button";
+import {
+  createVehicle,
+  updateVehicle,
+} from "@/src/lib/web/services/vehicleService";
 import { Edit, Plus, RefreshCw } from "lucide-react";
+import { useState } from "react";
+import { toast } from "sonner";
 import { IPaginationResponse } from "../../../src/types/web/user.types";
 import { IVehicle } from "../../../src/types/web/vehiclePage.types";
+import ErrorModal from "../../Shared/ErrorModal";
+import { AddEditVehicleDialog } from "./AddEditVehicleDialog";
 
 interface VehiclesComponentProps {
   vehicles: IVehicle[];
@@ -12,19 +20,61 @@ interface VehiclesComponentProps {
   onRefresh: () => void;
   onPageChange: (page: number) => void;
   onLimitChange: (limit: number) => void;
-  handleAddClick: () => void;
 }
 
 const VehiclesComponent: React.FC<VehiclesComponentProps> = ({
   vehicles,
   isLoading,
-  error,
+  error: initialError,
   pagination,
   onRefresh,
   onPageChange,
   onLimitChange,
-  handleAddClick,
 }) => {
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [selectedVehicle, setSelectedVehicle] = useState<IVehicle | null>(null);
+  const [apiError, setApiError] = useState<{
+    title: string;
+    message: string;
+  } | null>(null);
+
+  const handleEditClick = (vehicle: IVehicle) => {
+    setSelectedVehicle(vehicle);
+    setIsDialogOpen(true);
+  };
+
+  const handleAddClick = () => {
+    setSelectedVehicle(null);
+    setIsDialogOpen(true);
+  };
+
+  const handleSaveVehicle = async (vehicleData: IVehicle) => {
+    if (!vehicleData) return;
+
+    setIsSaving(true);
+    try {
+      if ("id" in vehicleData) {
+        await updateVehicle(vehicleData.id, vehicleData);
+        toast.success("Vehicle updated successfully");
+      } else {
+        await createVehicle(vehicleData);
+        toast.success("Vehicle created successfully");
+      }
+
+      onRefresh();
+      setIsDialogOpen(false);
+    } catch (error) {
+      console.error("Error saving vehicle:", error);
+      setApiError({
+        title: "Error",
+        message: `Failed to ${"id" in vehicleData ? "update" : "create"} vehicle`,
+      });
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
   // Badge color helpers for status/active fields
   const statusColors: Record<string, string> = {
     active: "bg-green-100 text-green-800",
@@ -40,10 +90,10 @@ const VehiclesComponent: React.FC<VehiclesComponentProps> = ({
     );
   }
 
-  if (error) {
+  if (initialError) {
     return (
       <div className="text-center py-8">
-        <p className="text-red-500 mb-4">{error}</p>
+        <p className="text-red-500 mb-4">{initialError}</p>
         <Button onClick={onRefresh} variant="outline">
           Retry
         </Button>
@@ -62,7 +112,7 @@ const VehiclesComponent: React.FC<VehiclesComponentProps> = ({
             disabled={isLoading}
           >
             <Plus className="h-4 w-4 mr-2" />
-            Add User
+            Add Vehicle
           </Button>
           <Button onClick={onRefresh} variant="outline" disabled={isLoading}>
             <RefreshCw
@@ -117,8 +167,9 @@ const VehiclesComponent: React.FC<VehiclesComponentProps> = ({
             render: (v: IVehicle) => (
               <Edit
                 className="h-4 w-4 cursor-pointer text-muted-foreground hover:text-foreground"
-                onClick={() => {
-                  /* handle edit */
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleEditClick(v);
                 }}
               />
             ),
@@ -133,6 +184,22 @@ const VehiclesComponent: React.FC<VehiclesComponentProps> = ({
         onRowClick={(vehicle) => {
           console.log(vehicle);
         }}
+      />
+
+      {/* Error Modal */}
+      <ErrorModal
+        isOpen={!!apiError}
+        onClose={() => setApiError(null)}
+        title={apiError?.title || "Error"}
+        errorMessage={apiError?.message || "An unknown error occurred"}
+      />
+
+      <AddEditVehicleDialog
+        open={isDialogOpen}
+        onSave={handleSaveVehicle}
+        onClose={() => setIsDialogOpen(false)}
+        isSaving={isSaving}
+        vehicle={selectedVehicle}
       />
     </div>
   );

@@ -41,7 +41,7 @@ import {
 import {
   createUserSchema,
   updateUserSchema,
-} from "../../../lib/web/Validations/dashboard/user.validation";
+} from "../../../lib/web/Validations/dashboard/user.validations";
 
 type IUserRoleType = (typeof USER_ROLES)[keyof typeof USER_ROLES];
 type IUserStatusType = (typeof USER_STATUS)[keyof typeof USER_STATUS];
