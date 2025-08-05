@@ -5,8 +5,8 @@ import { db } from "../db/connection";
 import { vehicles } from "../db/tables/vehicles";
 
 // Type for vehicle row (adjust as needed)
-export type Vehicle = InferSelectModel<typeof vehicles>;
-export type NewVehicle = InferInsertModel<typeof vehicles>;
+export type IVehicle = InferSelectModel<typeof vehicles>;
+export type INewVehicle = InferInsertModel<typeof vehicles>;
 
 // Format date fields for database insertion
 const formatVehicleDates = (data: any) => {
@@ -20,8 +20,6 @@ const formatVehicleDates = (data: any) => {
     "insurance_expiry_date",
     "puc_expiry_date",
   ];
-
-  console.log("Input data:", formatted);
 
   try {
     dateFields.forEach((field) => {
@@ -45,12 +43,6 @@ const formatVehicleDates = (data: any) => {
         }
 
         const formattedDate = dateValue.toISOString().split("T")[0];
-        console.log(
-          `Formatting ${field}:`,
-          formatted[field],
-          "→",
-          formattedDate
-        );
         formatted[field] = formattedDate;
       }
     });
@@ -58,14 +50,13 @@ const formatVehicleDates = (data: any) => {
     console.error("Error formatting dates:", error);
   }
 
-  console.log("formatted two", formatted);
   return formatted;
 };
 
 // Create a new vehicle
 export const createVehicle = async (
-  vehicleData: NewVehicle
-): Promise<Vehicle | null> => {
+  vehicleData: INewVehicle
+): Promise<IVehicle | null> => {
   // Format dates before insertion
   const formattedData = formatVehicleDates(vehicleData);
 
@@ -82,7 +73,7 @@ export const createVehicle = async (
 // Find vehicle by license plate
 export const findVehicleByLicensePlate = async (
   licensePlate: string
-): Promise<Vehicle | null> => {
+): Promise<IVehicle | null> => {
   const [vehicle] = await db
     .select()
     .from(vehicles)
@@ -92,7 +83,7 @@ export const findVehicleByLicensePlate = async (
 };
 
 // Find vehicle by ID
-export const findVehicleById = async (id: number): Promise<Vehicle | null> => {
+export const findVehicleById = async (id: number): Promise<IVehicle | null> => {
   const [vehicle] = await db
     .select()
     .from(vehicles)
@@ -104,8 +95,8 @@ export const findVehicleById = async (id: number): Promise<Vehicle | null> => {
 // Update vehicle by ID
 export const updateVehicle = async (
   id: number,
-  updateData: Partial<NewVehicle>
-): Promise<Vehicle | null> => {
+  updateData: Partial<INewVehicle>
+): Promise<IVehicle | null> => {
   // Check for license plate conflict if it's being updated
   if (updateData.license_plate_number) {
     const existingVehicle = await findVehicleByLicensePlate(
@@ -144,7 +135,7 @@ export const listVehicles = async ({
   search = "",
   page = 1,
   limit = 10,
-}: ListVehiclesParams): Promise<{ result: Vehicle[]; totalCount: number }> => {
+}: ListVehiclesParams): Promise<{ result: IVehicle[]; totalCount: number }> => {
   const offset = (page - 1) * limit;
   const conditions = [];
   if (search) {

@@ -12,12 +12,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
-import { useState } from "react";
 
 const VehicleListPage = () => {
-  const [addModalOpen, setAddModalOpen] = useState(false);
-  const [isSaving, setIsSaving] = useState(false);
-
   const {
     vehicles,
     isLoading,
