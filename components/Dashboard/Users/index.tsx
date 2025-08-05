@@ -1,14 +1,32 @@
 import { ErrorModal } from "@/components/Shared/ErrorModal";
 import { Table } from "@/components/Shared/Table";
 import { Button } from "@/components/ui/button";
-import { createUser, updateUser } from "@/lib/web/services/userService";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { TableCell } from "@/components/ui/table";
+import {
+  createUser,
+  deleteUser,
+  updateUser,
+} from "@/lib/web/services/userService";
 import {
   ICreateUserPayload,
   IPaginationResponse,
   IUpdateUserPayload,
   IUserTypes,
 } from "@/src/types/web/user.types";
-import { Edit, Loader2, Plus, RefreshCw } from "lucide-react";
+import {
+  Loader2,
+  MoreHorizontal,
+  Pencil,
+  Plus,
+  RefreshCw,
+  Trash,
+} from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { getUserStatus } from "../../../lib/helpers/string.helpers";
@@ -62,6 +80,7 @@ const UsersComponent: React.FC<UsersComponentProps> = ({
   const [error, setError] = useState<{ title: string; message: string } | null>(
     null
   );
+  const [isDeleting, setIsDeleting] = useState<string | null>(null);
 
   const handleEditClick = (user: IUserTypes) => {
     setSelectedUser(user);
@@ -102,6 +121,26 @@ const UsersComponent: React.FC<UsersComponentProps> = ({
       });
     } finally {
       setIsSaving(false);
+    }
+  };
+
+  const handleDelete = async (id: string) => {
+    setIsDeleting(id);
+    try {
+      await deleteUser(id);
+      toast.success("User deleted successfully");
+      onRefresh();
+    } catch (error: any) {
+      console.error("Error deleting user:", error);
+      setError({
+        title: "Failed to delete user",
+        message:
+          error.response?.data?.message ||
+          error.message ||
+          "An unknown error occurred",
+      });
+    } finally {
+      setIsDeleting(null);
     }
   };
 
@@ -194,13 +233,38 @@ const UsersComponent: React.FC<UsersComponentProps> = ({
               key: "actions",
               header: "Actions",
               render: (user: IUserTypes) => (
-                <Edit
-                  className="h-4 w-4 cursor-pointer text-muted-foreground hover:text-foreground"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleEditClick(user);
-                  }}
-                />
+                <TableCell className="text-right">
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="ghost" className="h-8 w-8 p-0">
+                        <span className="sr-only">Open menu</span>
+                        <MoreHorizontal className="h-4 w-4" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                      <DropdownMenuItem
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleEditClick(user);
+                        }}
+                      >
+                        <Pencil className="mr-2 h-4 w-4" />
+                        Edit
+                      </DropdownMenuItem>
+                      <DropdownMenuItem
+                        className="text-red-600"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleDelete(user.id!);
+                        }}
+                        disabled={isDeleting === user.id}
+                      >
+                        <Trash className="mr-2 h-4 w-4" />
+                        Delete
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </TableCell>
               ),
             },
           ] as ITableColumn<IUserTypes>[]

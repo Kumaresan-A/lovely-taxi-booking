@@ -1,10 +1,18 @@
 import { Table } from "@/components/Shared/Table";
 import { Button } from "@/components/ui/button";
 import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { TableCell } from "@/components/ui/table";
+import {
   createVehicle,
+  deleteVehicle,
   updateVehicle,
 } from "@/src/lib/web/services/vehicleService";
-import { Edit, Plus, RefreshCw } from "lucide-react";
+import { MoreHorizontal, Pencil, Plus, RefreshCw, Trash } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { IPaginationResponse } from "../../../src/types/web/user.types";
@@ -12,7 +20,7 @@ import { IVehicle } from "../../../src/types/web/vehiclePage.types";
 import ErrorModal from "../../Shared/ErrorModal";
 import { AddEditVehicleDialog } from "./AddEditVehicleDialog";
 
-interface VehiclesComponentProps {
+interface IVehiclesComponentProps {
   vehicles: IVehicle[];
   isLoading: boolean;
   error: string | null;
@@ -22,7 +30,7 @@ interface VehiclesComponentProps {
   onLimitChange: (limit: number) => void;
 }
 
-const VehiclesComponent: React.FC<VehiclesComponentProps> = ({
+const VehiclesComponent: React.FC<IVehiclesComponentProps> = ({
   vehicles,
   isLoading,
   error: initialError,
@@ -38,6 +46,7 @@ const VehiclesComponent: React.FC<VehiclesComponentProps> = ({
     title: string;
     message: string;
   } | null>(null);
+  const [isDeleting, setIsDeleting] = useState<number | null>(null);
 
   const handleEditClick = (vehicle: IVehicle) => {
     setSelectedVehicle(vehicle);
@@ -72,6 +81,23 @@ const VehiclesComponent: React.FC<VehiclesComponentProps> = ({
       });
     } finally {
       setIsSaving(false);
+    }
+  };
+
+  const handleDelete = async (id: number) => {
+    setIsDeleting(id);
+    try {
+      await deleteVehicle(id);
+      toast.success("Vehicle deleted successfully");
+      onRefresh();
+    } catch (error) {
+      console.error("Error deleting vehicle:", error);
+      setApiError({
+        title: "Error",
+        message: "Failed to delete vehicle",
+      });
+    } finally {
+      setIsDeleting(null);
     }
   };
 
@@ -170,13 +196,38 @@ const VehiclesComponent: React.FC<VehiclesComponentProps> = ({
             key: "actions",
             header: "Actions",
             render: (v: IVehicle) => (
-              <Edit
-                className="h-4 w-4 cursor-pointer text-muted-foreground hover:text-foreground"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  handleEditClick(v);
-                }}
-              />
+              <TableCell className="text-right">
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" className="h-8 w-8 p-0">
+                      <span className="sr-only">Open menu</span>
+                      <MoreHorizontal className="h-4 w-4" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    <DropdownMenuItem
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleEditClick(v);
+                      }}
+                    >
+                      <Pencil className="mr-2 h-4 w-4" />
+                      Edit
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      className="text-red-600"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleDelete(v.id!);
+                      }}
+                      disabled={isDeleting === v.id}
+                    >
+                      <Trash className="mr-2 h-4 w-4" />
+                      Delete
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </TableCell>
             ),
           },
         ]}
