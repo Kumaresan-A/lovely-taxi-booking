@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 import { authServices } from "@/lib/web/services/authServices";
 import { useRouter } from "next/navigation";
@@ -11,9 +11,10 @@ import { ErrorModal } from "../Shared/ErrorModal";
 
 const LoginOperation = () => {
   const router = useRouter();
+
   const [isLoading, setIsLoading] = useState(false);
   const [isLoggedInSuccess, setIsLoggedInSuccess] = useState(false);
-  const [loginErrorMsg, setLoginErrorMsg] = useState('');
+  const [loginErrorMsg, setLoginErrorMsg] = useState("");
 
   const onLoginSubmit = async (loginData: ILoginFormValues) => {
     setIsLoading(true);
@@ -28,9 +29,10 @@ const LoginOperation = () => {
         router.push("/home1");
       }
     } catch (error: any) {
-      const errorMessage = error.response?.data?.message ||
-                         error.message ||
-                         'Login failed. Please try again.';
+      const errorMessage =
+        error.response?.data?.message ||
+        error.message ||
+        "Login failed. Please try again.";
       setLoginErrorMsg(errorMessage);
     } finally {
       setIsLoading(false);
@@ -38,16 +40,20 @@ const LoginOperation = () => {
   };
 
   return (
-      <>
-        <LoginForm onLoginSubmit={onLoginSubmit} isLoading={isLoading} isLoggedInSuccess={isLoggedInSuccess} />
-        <ErrorModal
-          isOpen={!!loginErrorMsg}
-          onClose={() => setLoginErrorMsg('')}
-          title="Login Error"
-          errorMessage={loginErrorMsg}
-        />
-      </>
-  )
-}
+    <>
+      <LoginForm
+        onLoginSubmit={onLoginSubmit}
+        isLoading={isLoading}
+        isLoggedInSuccess={isLoggedInSuccess}
+      />
+      <ErrorModal
+        isOpen={!!loginErrorMsg}
+        onClose={() => setLoginErrorMsg("")}
+        title="Login Error"
+        errorMessage={loginErrorMsg}
+      />
+    </>
+  );
+};
 
 export default LoginOperation;
