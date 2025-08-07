@@ -1,47 +1,93 @@
 "use client";
 
-import NextLink, { LinkProps as NextLinkProps } from "next/link";
-import { useRouter } from "next/navigation";
-import React, { useTransition } from "react";
+import Link, { LinkProps } from "next/link";
+import { usePathname, useSearchParams } from "next/navigation";
+import React, {
+  forwardRef,
+  HTMLAttributeAnchorTarget,
+  ReactNode,
+  useMemo,
+} from "react";
+import { useIsBrowser } from "../../hooks/useIsBrowser";
+import { removeHash, removeQueryParams } from "../../lib/helpers/route.helpers";
 
-interface CustomLinkProps extends NextLinkProps {
-  children: React.ReactNode;
+export interface ILinkProps extends LinkProps {
+  children?: ReactNode;
+  id?: string;
   className?: string;
+  rel?: string;
+  target?: HTMLAttributeAnchorTarget;
+  dangerouslySetInnerHTML?: { __html: string };
+  onMouseLeave?: (
+    event: React.MouseEvent<HTMLAnchorElement, MouseEvent>
+  ) => void;
+  shallow?: boolean;
+  isCompare?: boolean;
+  isPaginationLink?: boolean;
+  ariaLabel?: string;
 }
 
-const progressBarRef =
-  typeof window !== "undefined"
-    ? (window as any).__GLOBAL_PROGRESS_BAR__
-    : null;
+const CustomLink = forwardRef<HTMLAnchorElement, ILinkProps>((props, ref) => {
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const isBrowser = useIsBrowser();
+  const asPath =
+    pathname + (searchParams?.toString() ? `?${searchParams.toString()}` : "");
 
-const Link: React.FC<CustomLinkProps> = ({
-  href,
-  children,
-  className,
-  ...props
-}) => {
-  const router = useRouter();
-  const [isPending, startTransition] = useTransition();
+  const {
+    href,
+    id,
+    children,
+    passHref = false,
+    as,
+    target: targetValue,
+    dangerouslySetInnerHTML,
+    onMouseEnter,
+    onMouseLeave,
+    className,
+    shallow,
+    isCompare = true,
+    onClick,
+    ariaLabel,
+    isPaginationLink = false,
+  } = props;
 
-  const handleClick = (e: React.MouseEvent<HTMLAnchorElement, MouseEvent>) => {
-    e.preventDefault();
-    if (progressBarRef && progressBarRef.start) progressBarRef.start();
-    startTransition(() => {
-      router.push(href.toString());
-      if (progressBarRef && progressBarRef.done) progressBarRef.done();
-    });
-  };
+  const { pageUrl, target, isSamePage } = useMemo(() => {
+    const filteredHref = isBrowser ? removeQueryParams(href.toString()) : href;
+    const filteredAsPath = isBrowser
+      ? removeQueryParams(removeHash(asPath))
+      : removeHash(asPath);
+    const samePageCheck =
+      !isPaginationLink && filteredHref === filteredAsPath && isCompare;
+    return {
+      pageUrl: samePageCheck ? "#" : href,
+      target: samePageCheck ? "_self" : targetValue,
+      isSamePage: samePageCheck,
+    };
+  }, [asPath, href, isBrowser, isCompare, targetValue, isPaginationLink]);
 
   return (
-    <NextLink
-      href={href}
-      {...props}
-      className={className}
-      onClick={handleClick}
-    >
-      {children}
-    </NextLink>
+    <>
+      <Link
+        href={pageUrl}
+        passHref={passHref}
+        {...(as && { as })}
+        {...(target && { target })}
+        {...(isSamePage && { replace: true })}
+        {...(id && { id })}
+        {...(ref && { ref })}
+        {...(className && { className })}
+        {...(dangerouslySetInnerHTML && { dangerouslySetInnerHTML })}
+        {...(onClick && { onClick })}
+        {...(onMouseLeave && { onMouseLeave })}
+        {...(onMouseEnter && { onMouseEnter })}
+        {...(shallow && { shallow: shallow || href === asPath })}
+        {...(ariaLabel && { "aria-label": ariaLabel })}
+      >
+        {children}
+      </Link>
+    </>
   );
-};
+});
 
-export default Link;
+export default CustomLink;

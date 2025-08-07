@@ -1,23 +1,15 @@
-import type React from "react"
-import { Toaster } from "@/components/ui/toaster"
-import { Footer } from "@/components/Layout/Footer"
-import Header from "./Header"
+import { Footer } from "@/components/Layout/Footer";
+import type React from "react";
+import Header from "./Header";
 
-const CommonLayout = ({
-  children,
-}: {
-  children: React.ReactNode
-}) => {
+const CommonLayout = ({ children }: { children: React.ReactNode }) => {
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="relative min-h-screen bg-gray-50">
       <Header />
-      <div className="w-full">
-        {children}
-      </div>
-      <Toaster />
+      <div className="w-full">{children}</div>
       <Footer />
     </div>
-  )
-}
+  );
+};
 
 export default CommonLayout;

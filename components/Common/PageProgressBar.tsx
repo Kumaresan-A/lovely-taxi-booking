@@ -1,29 +1,28 @@
 "use client";
 
-import { AppProgressBar as ProgressBar } from "next-nprogress-bar";
+import { usePathname, useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
+import "./progress-bar.css";
 
 interface IPageProgressBarProps {
-  height?: string;
-  color?: string;
-  showSpinner?: boolean;
   children: React.ReactNode;
 }
 
-const ProgressBarProvider: React.FC<IPageProgressBarProps> = ({
-  height = "3px",
-  color = "#EF4543",
-  showSpinner = false,
-  children,
-}) => {
+const ProgressBarProvider: React.FC<IPageProgressBarProps> = ({ children }) => {
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const [isLoading, setIsLoading] = useState(false);
+
+  useEffect(() => {
+    setIsLoading(true);
+    const timer = setTimeout(() => setIsLoading(false), 500);
+    return () => clearTimeout(timer);
+  }, [pathname, searchParams]);
+
   return (
     <>
       {children}
-      <ProgressBar
-        height={height}
-        color={color}
-        options={{ showSpinner }}
-        shallowRouting
-      />
+      <div className={`progress-bar ${isLoading ? "loading" : ""}`} />
     </>
   );
 };

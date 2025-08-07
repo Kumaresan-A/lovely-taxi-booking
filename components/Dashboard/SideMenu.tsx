@@ -1,10 +1,10 @@
 "use client";
 
-import Link from "@/components/Common/Link";
-import { Button } from "@/components/ui/button";
 import { Calendar, Car, Home, LogOut, Settings, Users } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { PAGE_ROUTES } from "../../lib/web/constants/router.constants";
+import Link from "../Common/Link";
+import { Button } from "../ui/button";
 
 const menuItems = [
   {

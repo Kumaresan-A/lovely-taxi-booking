@@ -30,7 +30,7 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
-          <ProgressBarProvider showSpinner={true}>
+          <ProgressBarProvider>
             <CommonLayout>{children}</CommonLayout>
             <Toaster />
           </ProgressBarProvider>
