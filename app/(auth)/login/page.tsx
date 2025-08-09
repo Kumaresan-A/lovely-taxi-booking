@@ -1,5 +1,10 @@
-import LoginOperation from "@/components/Operations/LoginOperation"
+import LoginOperation from "@/components/Operations/LoginOperation";
+import { Suspense } from "react";
 
 export default function LoginPage() {
-  return <LoginOperation />
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      <LoginOperation />
+    </Suspense>
+  );
 }
