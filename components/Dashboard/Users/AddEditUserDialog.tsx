@@ -50,7 +50,7 @@ type CreateUserFormValues = z.infer<typeof createUserSchema>;
 type UpdateUserFormValues = z.infer<typeof updateUserSchema>;
 type FormValues = CreateUserFormValues | UpdateUserFormValues;
 
-interface AddEditUserDialogProps {
+interface IAddEditUserDialogProps {
   user: IUserTypes | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -60,7 +60,7 @@ interface AddEditUserDialogProps {
   isSaving: boolean;
 }
 
-export const AddEditUserDialog: React.FC<AddEditUserDialogProps> = ({
+export const AddEditUserDialog: React.FC<IAddEditUserDialogProps> = ({
   user,
   open,
   onOpenChange,
