@@ -1,5 +1,6 @@
 import {
   dbVehicleTypeSchema,
+  partialDbVehicleTypeSchema,
   webVehicleTypeSchema,
 } from "@/lib/web/Validations/dashboard/vehicle-type.validations";
 import { z } from "zod";
@@ -30,7 +31,21 @@ export async function updateVehicleTypeController(
   id: number,
   data: Partial<z.infer<typeof webVehicleTypeSchema>>
 ) {
-  const validatedData = dbVehicleTypeSchema.parse(data);
+  // Convert numeric values to strings before validation
+  const stringifiedData = {
+    ...data,
+    ...(data.base_fare !== undefined && {
+      base_fare: data.base_fare.toString(),
+    }),
+    ...(data.per_km_rate !== undefined && {
+      per_km_rate: data.per_km_rate.toString(),
+    }),
+    ...(data.per_hour_rate !== undefined && {
+      per_hour_rate: data.per_hour_rate.toString(),
+    }),
+  };
+
+  const validatedData = partialDbVehicleTypeSchema.parse(stringifiedData);
 
   // Check if vehicle type exists
   const existingType = await findVehicleTypeById(id);

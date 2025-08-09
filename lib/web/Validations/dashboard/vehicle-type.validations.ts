@@ -25,6 +25,9 @@ export const dbVehicleTypeSchema = z.object({
   per_hour_rate: z.string(),
 });
 
+// Schema for partial updates
+export const partialDbVehicleTypeSchema = dbVehicleTypeSchema.partial();
+
 // Initial state for the form
 export const vehicleTypeInitialState: z.infer<typeof webVehicleTypeSchema> = {
   name: "",
@@ -45,7 +48,8 @@ export type IVehicleTypeDBValues = z.infer<typeof dbVehicleTypeSchema>;
 export const formToApiData = (
   formData: IVehicleTypeFormValues
 ): Omit<IVehicleType, "id" | "created_at" | "updated_at"> => ({
-  ...formData,
+  name: formData.name,
+  description: formData.description,
   base_fare: formData.base_fare.toString(),
   per_km_rate: formData.per_km_rate.toString(),
   per_hour_rate: formData.per_hour_rate.toString(),
@@ -55,6 +59,7 @@ export const formToApiData = (
 export const apiToFormData = (
   apiData: IVehicleType
 ): IVehicleTypeFormValues => ({
+  id: apiData.id,
   name: apiData.name,
   description: apiData.description,
   base_fare: parseFloat(apiData.base_fare),
