@@ -2,6 +2,7 @@
 
 import { usePathname, useSearchParams } from "next/navigation";
 import { createContext, useContext, useEffect, useState } from "react";
+import { ClientSuspense } from "./ClientSuspense";
 import "./progress-bar.css";
 
 interface IProgressContextType {
@@ -22,7 +23,7 @@ export const useProgress = () => {
   return useContext(ProgressContext);
 };
 
-const ProgressBarProvider: React.FC<IPageProgressBarProps> = ({ children }) => {
+const InnerProgressBar: React.FC<IPageProgressBarProps> = ({ children }) => {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const [isLoading, setIsLoading] = useState(false);
@@ -55,6 +56,14 @@ const ProgressBarProvider: React.FC<IPageProgressBarProps> = ({ children }) => {
       {children}
       <div className={`progress-bar ${isLoading ? "loading" : ""}`} />
     </ProgressContext.Provider>
+  );
+};
+
+const ProgressBarProvider: React.FC<IPageProgressBarProps> = ({ children }) => {
+  return (
+    <ClientSuspense>
+      <InnerProgressBar>{children}</InnerProgressBar>
+    </ClientSuspense>
   );
 };
 

@@ -10,6 +10,7 @@ import React, {
 } from "react";
 import { useIsBrowser } from "../../hooks/useIsBrowser";
 import { removeHash, removeQueryParams } from "../../lib/helpers/route.helpers";
+import { ClientSuspense } from "./ClientSuspense";
 
 export interface ILinkProps extends LinkProps {
   children?: ReactNode;
@@ -27,7 +28,7 @@ export interface ILinkProps extends LinkProps {
   ariaLabel?: string;
 }
 
-const CustomLink = forwardRef<HTMLAnchorElement, ILinkProps>((props, ref) => {
+const InnerLink = forwardRef<HTMLAnchorElement, ILinkProps>((props, ref) => {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const isBrowser = useIsBrowser();
@@ -67,26 +68,32 @@ const CustomLink = forwardRef<HTMLAnchorElement, ILinkProps>((props, ref) => {
   }, [asPath, href, isBrowser, isCompare, targetValue, isPaginationLink]);
 
   return (
-    <>
-      <Link
-        href={pageUrl}
-        passHref={passHref}
-        {...(as && { as })}
-        {...(target && { target })}
-        {...(isSamePage && { replace: true })}
-        {...(id && { id })}
-        {...(ref && { ref })}
-        {...(className && { className })}
-        {...(dangerouslySetInnerHTML && { dangerouslySetInnerHTML })}
-        {...(onClick && { onClick })}
-        {...(onMouseLeave && { onMouseLeave })}
-        {...(onMouseEnter && { onMouseEnter })}
-        {...(shallow && { shallow: shallow || href === asPath })}
-        {...(ariaLabel && { "aria-label": ariaLabel })}
-      >
-        {children}
-      </Link>
-    </>
+    <Link
+      href={pageUrl}
+      passHref={passHref}
+      {...(as && { as })}
+      {...(target && { target })}
+      {...(isSamePage && { replace: true })}
+      {...(id && { id })}
+      {...(ref && { ref })}
+      {...(className && { className })}
+      {...(dangerouslySetInnerHTML && { dangerouslySetInnerHTML })}
+      {...(onClick && { onClick })}
+      {...(onMouseLeave && { onMouseLeave })}
+      {...(onMouseEnter && { onMouseEnter })}
+      {...(shallow && { shallow: shallow || href === asPath })}
+      {...(ariaLabel && { "aria-label": ariaLabel })}
+    >
+      {children}
+    </Link>
+  );
+});
+
+const CustomLink = forwardRef<HTMLAnchorElement, ILinkProps>((props, ref) => {
+  return (
+    <ClientSuspense>
+      <InnerLink {...props} ref={ref} />
+    </ClientSuspense>
   );
 });
 
