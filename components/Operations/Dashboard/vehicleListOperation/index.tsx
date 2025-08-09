@@ -6,7 +6,7 @@ import {
   IVehicle,
 } from "@/src/types/web/vehiclePage.types";
 import { useCallback, useEffect, useState } from "react";
-import { getVehicles } from "../../../../src/lib/web/services/vehicleService";
+import { getVehicles } from "../../../../lib/web/services/vehicleService";
 
 const useVehicleList = (): IUseVehicleListReturn => {
   const [vehicles, setVehicles] = useState<IVehicle[]>([]);

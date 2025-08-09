@@ -16,6 +16,7 @@ const SettingsPage = () => {
     setSearch,
     setIsActiveFilter,
     refreshVehicleTypes,
+    createVehicleType,
     updateVehicleType,
     deleteVehicleType,
   } = useVehicleTypes();
@@ -54,6 +55,7 @@ const SettingsPage = () => {
             onPageChange={setPage}
             onLimitChange={setLimit}
             onUpdate={updateVehicleType}
+            onCreate={createVehicleType}
             onDelete={deleteVehicleType}
           />
         </TabsContent>

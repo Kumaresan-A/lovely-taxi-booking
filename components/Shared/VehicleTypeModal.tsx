@@ -1,19 +1,25 @@
-"use client"
+"use client";
 
-import { Zap as LightningBoltIcon, X } from 'lucide-react';
-import { useState } from 'react';
-import { excludeUndefined } from '../../lib/helpers/common.helpers';
-import { cn } from '../../lib/uiClassMerge';
-import { VEHICLE_TYPES } from '../../lib/web/constants/booking.constants';
-import { IVehicleType } from '../../src/types/web/bookingPage.types';
+import { Rupee } from "@/components/Shared/CurrencySymbol";
+import { Zap as LightningBoltIcon, X } from "lucide-react";
+import { useState } from "react";
+import { excludeUndefined } from "../../lib/helpers/common.helpers";
+import { cn } from "../../lib/uiClassMerge";
+import { VEHICLE_TYPES } from "../../lib/web/constants/booking.constants";
+import { IVehicleType } from "../../src/types/web/bookingPage.types";
 
 interface VehicleTypeProps {
   handleVehicleSelectAction: (vehicle: string) => void;
   handleClosePopupAction: () => void;
 }
 
-export const VehicleType = ({ handleVehicleSelectAction, handleClosePopupAction }: VehicleTypeProps) => {
-  const [selectedVehicle, setSelectedVehicle] = useState<IVehicleType | null>(null);
+export const VehicleType = ({
+  handleVehicleSelectAction,
+  handleClosePopupAction,
+}: VehicleTypeProps) => {
+  const [selectedVehicle, setSelectedVehicle] = useState<IVehicleType | null>(
+    null
+  );
 
   const handleSelectVehicle = (vehicle: IVehicleType) => {
     setSelectedVehicle(vehicle);
@@ -21,17 +27,32 @@ export const VehicleType = ({ handleVehicleSelectAction, handleClosePopupAction 
   };
 
   const getVehicleDetails = (vehicle: IVehicleType) => {
-    if (!vehicle) return '';
+    if (!vehicle) return "";
 
-    const detailsArr = excludeUndefined([vehicle.color, vehicle.year, vehicle.licensePlate])
-    return detailsArr.join(' • ');
-  }
+    const detailsArr = excludeUndefined([
+      vehicle.color,
+      vehicle.year,
+      vehicle.licensePlate,
+    ]);
+    return detailsArr.join(" • ");
+  };
+
+  const getVehicleFare = (vehicle: IVehicleType) => {
+    if (!vehicle) return 0;
+    return (
+      vehicle.baseFare +
+      Math.round(vehicle.distance ? vehicle.distance * vehicle.pricePerKm : 0) +
+      vehicle.timeSurcharge
+    );
+  };
 
   // Mobile/Tablet View - Split Layout
   const renderFareBreakdown = (vehicle: IVehicleType) => {
     if (!vehicle) return null;
 
-    const distanceFare = vehicle.distance ? Math.round(vehicle.distance * vehicle.pricePerKm) : 0;
+    const distanceFare = vehicle.distance
+      ? Math.round(vehicle.distance * vehicle.pricePerKm)
+      : 0;
     const totalFare = vehicle.baseFare + distanceFare + vehicle.timeSurcharge;
 
     return (
@@ -40,20 +61,36 @@ export const VehicleType = ({ handleVehicleSelectAction, handleClosePopupAction 
         <div className="space-y-2 text-sm">
           <div className="flex justify-between">
             <span className="text-gray-600">Base Fare</span>
-            <span className="font-medium">${vehicle.baseFare}</span>
+            <span className="font-medium">
+              <Rupee />
+              {vehicle.baseFare}
+            </span>
           </div>
           <div className="flex justify-between">
-            {vehicle.distance && (<span className="text-gray-600">Distance ({vehicle.distance?.toFixed(1)} km)</span>)}
-            <span className="font-medium">${distanceFare}</span>
+            {vehicle.distance && (
+              <span className="text-gray-600">
+                Distance ({vehicle.distance?.toFixed(1)} km)
+              </span>
+            )}
+            <span className="font-medium">
+              <Rupee />
+              {distanceFare}
+            </span>
           </div>
           <div className="flex justify-between">
             <span className="text-gray-600">Time Surcharge</span>
-            <span className="font-medium">${vehicle.timeSurcharge}</span>
+            <span className="font-medium">
+              <Rupee />
+              {vehicle.timeSurcharge}
+            </span>
           </div>
           <div className="border-t border-gray-200 my-2"></div>
           <div className="flex justify-between text-base font-semibold">
             <span>Total</span>
-            <span>${totalFare}</span>
+            <span>
+              <Rupee />
+              {totalFare}
+            </span>
           </div>
         </div>
       </div>
@@ -64,85 +101,100 @@ export const VehicleType = ({ handleVehicleSelectAction, handleClosePopupAction 
     <div className="space-y-4 md:hidden">
       {VEHICLE_TYPES.map((vehicle: IVehicleType) => {
         const vehicleDetails = getVehicleDetails(vehicle);
-        const totalFare = vehicle.baseFare + Math.round(vehicle.distance ? vehicle.distance * vehicle.pricePerKm : 0) + vehicle.timeSurcharge;
+        const totalFare = getVehicleFare(vehicle);
 
         return (
-        <div
-          key={vehicle.id}
-          className={cn(
-            'border rounded-2xl overflow-hidden bg-white shadow-sm',
-            selectedVehicle?.id === vehicle.id ? 'ring-2 ring-blue-500' : 'border-gray-200'
-          )}
-        >
-          <div className="p-4">
-            <div className="flex gap-4">
-              <div className="w-24 h-20 bg-gray-200 rounded-lg flex-shrink-0">
-                <img
-                  src={vehicle.image}
-                  alt={`${vehicle.make} ${vehicle.model}`}
-                  className="w-full h-full object-cover"
-                />
-              </div>
-              <div className="flex-1 min-w-0">
-                <h3 className="font-medium text-gray-900">{vehicle.make} {vehicle.model}</h3>
-                <p className="text-sm text-gray-500">
-                  {vehicleDetails}
-                </p>
-                <div className="mt-1">
-                  {vehicle.driver ? (
-                    <>
-                      <p className="text-sm font-medium">{vehicle.driver.name}</p>
-                      <div className="flex items-center text-sm text-gray-600">
-                        <span className="text-yellow-400">★</span>
-                        <span className="ml-1">{vehicle.driver.rating}</span>
-                        <span className="mx-1">•</span>
-                        <span>({vehicle.driver.trips} trips)</span>
-                      </div>
-                    </>
-                  ) : null}
-                  {vehicle.distance ? (
-                  <p className="text-sm text-gray-600">{vehicle.distance.toFixed(1)} km away</p>
-                  ) : null}
-                  {vehicle.eta ? (
-                  <p className="text-sm text-green-600 font-medium">{vehicle.eta} minutes</p>
-                  ) : null}
+          <div
+            key={vehicle.id}
+            className={cn(
+              "border rounded-2xl overflow-hidden bg-white shadow-sm",
+              selectedVehicle?.id === vehicle.id
+                ? "ring-2 ring-blue-500"
+                : "border-gray-200"
+            )}
+          >
+            <div className="p-4">
+              <div className="flex gap-4">
+                <div className="w-24 h-20 bg-gray-200 rounded-lg flex-shrink-0">
+                  <img
+                    src={vehicle.image}
+                    alt={`${vehicle.make} ${vehicle.model}`}
+                    className="w-full h-full object-cover"
+                  />
                 </div>
-                <div className="flex flex-wrap gap-1 mt-2">
-                  {vehicle.features.map((feature, index) => (
-                    <span key={index} className="px-2 py-1 text-xs bg-gray-100 rounded-full">
-                      {feature}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            </div>
-            <div className="mt-4 bg-gray-50 p-3 rounded-lg">
-              <h4 className="text-sm font-medium mb-2">Fare Breakdown</h4>
-              {renderFareBreakdown(vehicle)}
-              <div className="mt-4 bg-blue-50 p-3 rounded-lg">
-                <div className="flex justify-between items-center">
-                  <span className="font-medium">Total Fare</span>
-                  <div className="text-xl font-bold text-blue-600">
-                    ${totalFare}
+                <div className="flex-1 min-w-0">
+                  <h3 className="font-medium text-gray-900">
+                    {vehicle.make} {vehicle.model}
+                  </h3>
+                  <p className="text-sm text-gray-500">{vehicleDetails}</p>
+                  <div className="mt-1">
+                    {vehicle.driver ? (
+                      <>
+                        <p className="text-sm font-medium">
+                          {vehicle.driver.name}
+                        </p>
+                        <div className="flex items-center text-sm text-gray-600">
+                          <span className="text-yellow-400">★</span>
+                          <span className="ml-1">{vehicle.driver.rating}</span>
+                          <span className="mx-1">•</span>
+                          <span>({vehicle.driver.trips} trips)</span>
+                        </div>
+                      </>
+                    ) : null}
+                    {vehicle.distance ? (
+                      <p className="text-sm text-gray-600">
+                        {vehicle.distance.toFixed(1)} km away
+                      </p>
+                    ) : null}
+                    {vehicle.eta ? (
+                      <p className="text-sm text-green-600 font-medium">
+                        {vehicle.eta} minutes
+                      </p>
+                    ) : null}
+                  </div>
+                  <div className="flex flex-wrap gap-1 mt-2">
+                    {vehicle.features.map((feature, index) => (
+                      <span
+                        key={index}
+                        className="px-2 py-1 text-xs bg-gray-100 rounded-full"
+                      >
+                        {feature}
+                      </span>
+                    ))}
                   </div>
                 </div>
               </div>
-              <button
-                className={`w-full mt-3 py-2 px-4 bg-black text-white rounded-lg font-medium flex items-center justify-center gap-2 ${
-                  selectedVehicle?.id === vehicle.id ? 'bg-blue-600' : 'hover:bg-gray-800'
-                }`}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  handleSelectVehicle(vehicle);
-                }}
-              >
-                <LightningBoltIcon className="h-4 w-4" />
-                Select This Vehicle
-              </button>
+              <div className="mt-4 bg-gray-50 p-3 rounded-lg">
+                <h4 className="text-sm font-medium mb-2">Fare Breakdown</h4>
+                {renderFareBreakdown(vehicle)}
+                <div className="mt-4 bg-blue-50 p-3 rounded-lg">
+                  <div className="flex justify-between items-center">
+                    <span className="font-medium">Total Fare</span>
+                    <div className="text-xl font-bold text-blue-600">
+                      <Rupee />
+                      {totalFare}
+                    </div>
+                  </div>
+                </div>
+                <button
+                  className={`w-full mt-3 py-2 px-4 bg-black text-white rounded-lg font-medium flex items-center justify-center gap-2 ${
+                    selectedVehicle?.id === vehicle.id
+                      ? "bg-blue-600"
+                      : "hover:bg-gray-800"
+                  }`}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleSelectVehicle(vehicle);
+                  }}
+                >
+                  <LightningBoltIcon className="h-4 w-4" />
+                  Select This Vehicle
+                </button>
+              </div>
             </div>
           </div>
-        </div>
-      )})}
+        );
+      })}
     </div>
   );
 
@@ -152,39 +204,41 @@ export const VehicleType = ({ handleVehicleSelectAction, handleClosePopupAction 
       <div className="grid grid-cols-1 gap-4">
         {VEHICLE_TYPES.map((vehicle: IVehicleType) => {
           const vehicleDetails = getVehicleDetails(vehicle);
-          const totalFare = vehicle.baseFare + Math.round(vehicle.distance ? vehicle.distance * vehicle.pricePerKm : 0) + vehicle.timeSurcharge;
+          const totalFare = getVehicleFare(vehicle);
 
           return (
-          <div
-            key={vehicle.id}
-            className={cn(
-              'border rounded-2xl overflow-hidden bg-white shadow-sm hover:shadow-md transition-shadow',
-              selectedVehicle?.id === vehicle.id ? 'ring-2 ring-blue-500' : 'border-gray-200'
-            )}
-          >
-            <div className="p-6">
-              <div className="flex gap-6">
-                <div className="w-32 h-28 bg-gray-200 rounded-lg flex-shrink-0">
-                  <img
-                    src={vehicle.image}
-                    alt={`${vehicle.make} ${vehicle.model}`}
-                    className="w-full h-full object-cover"
-                  />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <h3 className="text-lg font-semibold text-gray-900">
-                    {vehicle.make} {vehicle.model}
-                  </h3>
-                  <p className="text-sm text-gray-500">
-                    {vehicleDetails}
-                  </p>
+            <div
+              key={vehicle.id}
+              className={cn(
+                "border rounded-2xl overflow-hidden bg-white shadow-sm hover:shadow-md transition-shadow",
+                selectedVehicle?.id === vehicle.id
+                  ? "ring-2 ring-blue-500"
+                  : "border-gray-200"
+              )}
+            >
+              <div className="p-6">
+                <div className="flex gap-6">
+                  <div className="w-32 h-28 bg-gray-200 rounded-lg flex-shrink-0">
+                    <img
+                      src={vehicle.image}
+                      alt={`${vehicle.make} ${vehicle.model}`}
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <h3 className="text-lg font-semibold text-gray-900">
+                      {vehicle.make} {vehicle.model}
+                    </h3>
+                    <p className="text-sm text-gray-500">{vehicleDetails}</p>
                     <div className="mt-2">
                       {vehicle.driver ? (
                         <>
                           <p className="font-medium">{vehicle.driver.name}</p>
                           <div className="flex items-center text-sm text-gray-600">
                             <span className="text-yellow-400">★</span>
-                            <span className="ml-1">{vehicle.driver.rating}</span>
+                            <span className="ml-1">
+                              {vehicle.driver.rating}
+                            </span>
                             <span className="mx-1">•</span>
                             <span>({vehicle.driver.trips} trips)</span>
                           </div>
@@ -201,67 +255,84 @@ export const VehicleType = ({ handleVehicleSelectAction, handleClosePopupAction 
                         </p>
                       )}
                     </div>
-                  <div className="flex flex-wrap gap-2 mt-3">
-                    {vehicle.features.map((feature, index) => (
-                      <span
-                        key={index}
-                        className="px-2.5 py-1 text-xs bg-gray-100 rounded-full"
-                      >
-                        {feature}
-                      </span>
-                    ))}
+                    <div className="flex flex-wrap gap-2 mt-3">
+                      {vehicle.features.map((feature, index) => (
+                        <span
+                          key={index}
+                          className="px-2.5 py-1 text-xs bg-gray-100 rounded-full"
+                        >
+                          {feature}
+                        </span>
+                      ))}
+                    </div>
                   </div>
-                </div>
-                <div className="text-right">
-                  {/* <div className="text-3xl font-bold text-blue-600">
+                  <div className="text-right">
+                    {/* <div className="text-3xl font-bold text-blue-600">
                     {vehicle.distance ? `${vehicle.baseFare + Math.round(vehicle.distance * vehicle.pricePerKm) + vehicle.timeSurcharge}` : `${vehicle.baseFare}`}
                   </div>
                   <div className="text-sm text-gray-500">Total Fare</div> */}
-                  <div className="mt-4 text-left">
-                    <h4 className="font-medium mb-2">Fare Breakdown</h4>
-                    <div className="space-y-1 text-sm">
-                      <div className="flex justify-between">
-                        <span className="text-gray-600">Base Fare</span>
-                        <span className="font-medium">₹{vehicle.baseFare}</span>
-                      </div>
-                      {vehicle.distance && (
+                    <div className="mt-4 text-left">
+                      <h4 className="font-medium mb-2">Fare Breakdown</h4>
+                      <div className="space-y-1 text-sm">
                         <div className="flex justify-between">
-                          <span className="text-gray-600">Distance ({vehicle.distance.toFixed(1)} km)</span>
-                          <span className="font-medium">₹{Math.round(vehicle.distance * vehicle.pricePerKm)}</span>
+                          <span className="text-gray-600">Base Fare</span>
+                          <span className="font-medium">
+                            <Rupee />
+                            {vehicle.baseFare}
+                          </span>
                         </div>
-                      )}
-                      <div className="flex justify-between">
-                        <span className="text-gray-600">Time Surcharge</span>
-                        <span className="font-medium">₹{vehicle.timeSurcharge}</span>
-                      </div>
-                      <div className="border-t border-gray-200 my-2"></div>
-                      <div className="flex justify-between text-base font-semibold">
-                        <span>Total:</span>
                         {vehicle.distance && (
-                          <span>₹{totalFare}</span>
+                          <div className="flex justify-between">
+                            <span className="text-gray-600">
+                              Distance ({vehicle.distance.toFixed(1)} km)
+                            </span>
+                            <span className="font-medium">
+                              <Rupee />
+                              {Math.round(
+                                vehicle.distance * vehicle.pricePerKm
+                              )}
+                            </span>
+                          </div>
                         )}
+                        <div className="flex justify-between">
+                          <span className="text-gray-600">Time Surcharge</span>
+                          <span className="font-medium">
+                            <Rupee />
+                            {vehicle.timeSurcharge}
+                          </span>
+                        </div>
+                        <div className="border-t border-gray-200 my-2"></div>
+                        <div className="flex justify-between text-base font-semibold">
+                          <span>Total:</span>
+                          {vehicle.distance && (
+                            <span>
+                              <Rupee />
+                              {totalFare}
+                            </span>
+                          )}
+                        </div>
                       </div>
                     </div>
+                    <button
+                      className={`w-full mt-4 py-2 px-6 rounded-lg font-medium flex items-center justify-center gap-2 ${
+                        selectedVehicle?.id === vehicle.id
+                          ? "bg-blue-600 text-white"
+                          : "bg-black text-white hover:bg-gray-800"
+                      }`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleSelectVehicle(vehicle);
+                      }}
+                    >
+                      <LightningBoltIcon className="h-4 w-4" />
+                      Select This Vehicle
+                    </button>
                   </div>
-                  <button
-                    className={`w-full mt-4 py-2 px-6 rounded-lg font-medium flex items-center justify-center gap-2 ${
-                      selectedVehicle?.id === vehicle.id
-                        ? 'bg-blue-600 text-white'
-                        : 'bg-black text-white hover:bg-gray-800'
-                    }`}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleSelectVehicle(vehicle);
-                    }}
-                  >
-                    <LightningBoltIcon className="h-4 w-4" />
-                    Select This Vehicle
-                  </button>
                 </div>
               </div>
             </div>
-          </div>
-        )})}
+          );
+        })}
       </div>
     </div>
   );
@@ -272,8 +343,12 @@ export const VehicleType = ({ handleVehicleSelectAction, handleClosePopupAction 
         <div className="sticky top-0 z-10 bg-white border-b border-gray-200 px-6 py-4">
           <div className="flex justify-between items-center">
             <div>
-              <h2 className="text-2xl font-bold">Available Vehicles ({VEHICLE_TYPES.length})</h2>
-              <p className="text-gray-600">Select your preferred vehicle and driver</p>
+              <h2 className="text-2xl font-bold">
+                Available Vehicles ({VEHICLE_TYPES.length})
+              </h2>
+              <p className="text-gray-600">
+                Select your preferred vehicle and driver
+              </p>
             </div>
             <button
               onClick={handleClosePopupAction}

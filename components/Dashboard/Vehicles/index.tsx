@@ -11,7 +11,7 @@ import {
   createVehicle,
   deleteVehicle,
   updateVehicle,
-} from "@/src/lib/web/services/vehicleService";
+} from "@/lib/web/services/vehicleService";
 import { MoreHorizontal, Pencil, Plus, RefreshCw, Trash } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
