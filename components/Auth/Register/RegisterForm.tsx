@@ -1,16 +1,19 @@
-"use client"
+"use client";
 
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { registerFormSchema } from "@/lib/web/Validations/authForm.validation"
-import { IRegisterFormProps, IRegisterFormValues } from "@/src/types/web/authPage.types"
-import { zodResolver } from "@hookform/resolvers/zod"
-import { Loader2 } from "lucide-react"
-import Link from "next/link"
-import { useEffect, useState } from "react"
-import { useForm } from "react-hook-form"
-import { toast } from "sonner"
+import Link from "@/components/Common/Link";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { registerFormSchema } from "@/lib/web/Validations/authForm.validation";
+import {
+  IRegisterFormProps,
+  IRegisterFormValues,
+} from "@/src/types/web/authPage.types";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Loader2 } from "lucide-react";
+import { useEffect, useState } from "react";
+import { useForm } from "react-hook-form";
+import { toast } from "sonner";
 
 export const RegisterForm = ({
   onRegisterSubmitAction,
@@ -23,17 +26,17 @@ export const RegisterForm = ({
     register,
     handleSubmit,
     formState: { errors },
-    reset
+    reset,
   } = useForm<IRegisterFormValues>({
     resolver: zodResolver(registerFormSchema),
     defaultValues: {
-      name: "aaa",
+      name: "",
       email: "",
-      phone: "9876543210",
-      password: "password",
-      confirmPassword: "password",
-      terms: true
-    }
+      phone: "",
+      password: "",
+      confirmPassword: "",
+      terms: false,
+    },
   });
 
   const onSubmit = (data: IRegisterFormValues) => {
@@ -54,11 +57,16 @@ export const RegisterForm = ({
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-md w-full space-y-6 bg-white p-8 rounded-lg shadow-sm">
-        <h2 className="text-2xl font-bold text-center text-gray-900">Create a new account</h2>
+        <h2 className="text-2xl font-bold text-center text-gray-900">
+          Create a new account
+        </h2>
         <form className="space-y-4" onSubmit={handleSubmit(onSubmit)}>
           <div className="space-y-4">
             <div>
-              <Label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-1">
+              <Label
+                htmlFor="name"
+                className="block text-sm font-medium text-gray-700 mb-1"
+              >
                 Full Name
               </Label>
               <Input
@@ -67,15 +75,20 @@ export const RegisterForm = ({
                 autoComplete="name"
                 placeholder="Enter your full name"
                 {...register("name")}
-                className={`w-full px-4 py-2 rounded-md border ${errors.name ? 'border-red-500' : 'border-gray-300'} focus:outline-none focus:ring-2 focus:ring-blue-500`}
+                className={`w-full px-4 py-2 rounded-md border ${errors.name ? "border-red-500" : "border-gray-300"} focus:outline-none focus:ring-2 focus:ring-blue-500`}
               />
               {errors.name && (
-                <p className="mt-1 text-sm text-red-600">{errors.name.message}</p>
+                <p className="mt-1 text-sm text-red-600">
+                  {errors.name.message}
+                </p>
               )}
             </div>
 
             <div>
-              <Label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1">
+              <Label
+                htmlFor="email"
+                className="block text-sm font-medium text-gray-700 mb-1"
+              >
                 Email address
               </Label>
               <Input
@@ -84,15 +97,20 @@ export const RegisterForm = ({
                 autoComplete="email"
                 placeholder="Enter your email address"
                 {...register("email")}
-                className={`w-full px-4 py-2 rounded-md border ${errors.email ? 'border-red-500' : 'border-gray-300'} focus:outline-none focus:ring-2 focus:ring-blue-500`}
+                className={`w-full px-4 py-2 rounded-md border ${errors.email ? "border-red-500" : "border-gray-300"} focus:outline-none focus:ring-2 focus:ring-blue-500`}
               />
               {errors.email && (
-                <p className="mt-1 text-sm text-red-600">{errors.email.message}</p>
+                <p className="mt-1 text-sm text-red-600">
+                  {errors.email.message}
+                </p>
               )}
             </div>
 
             <div>
-              <Label htmlFor="phone" className="block text-sm font-medium text-gray-700 mb-1">
+              <Label
+                htmlFor="phone"
+                className="block text-sm font-medium text-gray-700 mb-1"
+              >
                 Phone Number
               </Label>
               <Input
@@ -101,15 +119,20 @@ export const RegisterForm = ({
                 autoComplete="tel"
                 placeholder="Enter your phone number"
                 {...register("phone")}
-                className={`w-full px-4 py-2 rounded-md border ${errors.phone ? 'border-red-500' : 'border-gray-300'} focus:outline-none focus:ring-2 focus:ring-blue-500`}
+                className={`w-full px-4 py-2 rounded-md border ${errors.phone ? "border-red-500" : "border-gray-300"} focus:outline-none focus:ring-2 focus:ring-blue-500`}
               />
               {errors.phone && (
-                <p className="mt-1 text-sm text-red-600">{errors.phone.message}</p>
+                <p className="mt-1 text-sm text-red-600">
+                  {errors.phone.message}
+                </p>
               )}
             </div>
 
             <div>
-              <Label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-1">
+              <Label
+                htmlFor="password"
+                className="block text-sm font-medium text-gray-700 mb-1"
+              >
                 Password
               </Label>
               <div className="relative">
@@ -119,23 +142,28 @@ export const RegisterForm = ({
                   autoComplete="new-password"
                   placeholder="Create a password"
                   {...register("password")}
-                  className={`w-full px-4 py-2 rounded-md border ${errors.password ? 'border-red-500' : 'border-gray-300'} focus:outline-none focus:ring-2 focus:ring-blue-500 pr-12`}
+                  className={`w-full px-4 py-2 rounded-md border ${errors.password ? "border-red-500" : "border-gray-300"} focus:outline-none focus:ring-2 focus:ring-blue-500 pr-12`}
                 />
                 <button
                   type="button"
                   className="absolute inset-y-0 right-0 px-3 flex items-center text-sm font-medium text-blue-600 hover:text-blue-500"
                   onClick={() => setShowPassword(!showPassword)}
                 >
-                  {showPassword ? 'Hide' : 'Show'}
+                  {showPassword ? "Hide" : "Show"}
                 </button>
               </div>
               {errors.password && (
-                <p className="mt-1 text-sm text-red-600">{errors.password.message}</p>
+                <p className="mt-1 text-sm text-red-600">
+                  {errors.password.message}
+                </p>
               )}
             </div>
 
             <div>
-              <Label htmlFor="confirmPassword" className="block text-sm font-medium text-gray-700 mb-1">
+              <Label
+                htmlFor="confirmPassword"
+                className="block text-sm font-medium text-gray-700 mb-1"
+              >
                 Confirm Password
               </Label>
               <div className="relative">
@@ -145,18 +173,20 @@ export const RegisterForm = ({
                   autoComplete="new-password"
                   placeholder="Confirm your password"
                   {...register("confirmPassword")}
-                  className={`w-full px-4 py-2 rounded-md border ${errors.confirmPassword ? 'border-red-500' : 'border-gray-300'} focus:outline-none focus:ring-2 focus:ring-blue-500 pr-12`}
+                  className={`w-full px-4 py-2 rounded-md border ${errors.confirmPassword ? "border-red-500" : "border-gray-300"} focus:outline-none focus:ring-2 focus:ring-blue-500 pr-12`}
                 />
                 <button
                   type="button"
                   className="absolute inset-y-0 right-0 px-3 flex items-center text-sm font-medium text-blue-600 hover:text-blue-500"
                   onClick={() => setShowPassword(!showPassword)}
                 >
-                  {showPassword ? 'Hide' : 'Show'}
+                  {showPassword ? "Hide" : "Show"}
                 </button>
               </div>
               {errors.confirmPassword && (
-                <p className="mt-1 text-sm text-red-600">{errors.confirmPassword.message}</p>
+                <p className="mt-1 text-sm text-red-600">
+                  {errors.confirmPassword.message}
+                </p>
               )}
             </div>
           </div>
@@ -172,13 +202,19 @@ export const RegisterForm = ({
             </div>
             <div className="ml-3 text-sm">
               <Label htmlFor="terms" className="font-medium text-gray-700">
-                I agree to the{' '}
-                <a href="#" className="text-blue-600 hover:underline">Terms of Service</a>
-                {' '}and{' '}
-                <a href="#" className="text-blue-600 hover:underline">Privacy Policy</a>
+                I agree to the{" "}
+                <Link href="#" className="text-blue-600 hover:underline">
+                  Terms of Service
+                </Link>{" "}
+                and{" "}
+                <Link href="#" className="text-blue-600 hover:underline">
+                  Privacy Policy
+                </Link>
               </Label>
               {errors.terms && (
-                <p className="mt-1 text-sm text-red-600">{errors.terms.message}</p>
+                <p className="mt-1 text-sm text-red-600">
+                  {errors.terms.message}
+                </p>
               )}
             </div>
           </div>
@@ -195,19 +231,22 @@ export const RegisterForm = ({
                   Creating account...
                 </>
               ) : (
-                'Create Account'
+                "Create Account"
               )}
             </Button>
           </div>
 
           <div className="text-center text-sm text-gray-600 pt-4">
             <span>ALREADY HAVE AN ACCOUNT? </span>
-            <Link href="/login" className="font-medium text-blue-600 hover:underline ml-1">
+            <Link
+              href="/login"
+              className="font-medium text-blue-600 hover:underline ml-1"
+            >
               Sign in
             </Link>
           </div>
         </form>
       </div>
     </div>
-  )
-}
+  );
+};

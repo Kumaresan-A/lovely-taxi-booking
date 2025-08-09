@@ -1,3 +1,4 @@
+import { AlertCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 
@@ -20,11 +21,14 @@ export const ErrorModal = ({
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
-          <DialogTitle className="text-center text-2xl">{title}</DialogTitle>
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-red-100">
+            <AlertCircle className="h-6 w-6 text-red-600" aria-hidden="true" />
+          </div>
+          <DialogTitle className="text-center text-2xl mt-3">{title}</DialogTitle>
         </DialogHeader>
 
         <div className="py-4 text-center">
-          <p className="text-destructive">{errorMessage}</p>
+          <p className="text-muted-foreground">{errorMessage}</p>
         </div>
 
         <DialogFooter className="sm:justify-center">

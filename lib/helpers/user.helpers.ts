@@ -5,6 +5,7 @@ export const handleSetUserData = (userData: any) => {
   if (!IS_BROWSER) return;
   setCookie(COOKIES_NAME.is_logged_in, 'true');
   localStorage.setItem('user', JSON.stringify(userData));
+  window.dispatchEvent(new Event("user-updated"));
 };
 
 export const handleGetUserData = () => {

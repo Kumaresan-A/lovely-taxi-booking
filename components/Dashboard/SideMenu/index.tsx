@@ -1,3 +1,6 @@
+"use client";
+
+import Link from "@/components/Common/Link";
 import { Button } from "@/components/ui/button";
 import {
   CalendarCheck,
@@ -6,26 +9,27 @@ import {
   LogOut,
   Menu as MenuIcon,
   Settings,
-  Users
+  Users,
 } from "lucide-react";
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { handleGetUserData } from "../../../lib/helpers/user.helpers";
-import { MENU_LIST } from "../../../lib/web/constants/router.constants";
+import { MENU_LIST } from "../../../lib/web/constants/rolesAndPermissions";
 
 const iconComponents = {
   Dashboard: LayoutDashboard,
   Bookings: CalendarCheck,
   Users: Users,
-  'Driver List': Car,
+  "Driver List": Car,
   Settings: Settings,
-  Logout: LogOut
+  Logout: LogOut,
 };
 
 const SideMenuComponent = () => {
   const pathname = usePathname();
-  const [userData, setUserData] = useState<{ name?: string; role?: string }>({});
+  const [userData, setUserData] = useState<{ name?: string; role?: string }>(
+    {}
+  );
 
   useEffect(() => {
     // This will only run on the client side
@@ -33,14 +37,16 @@ const SideMenuComponent = () => {
   }, []);
 
   const menuList = useMemo(() => {
-    return userData?.role ? MENU_LIST[userData.role as keyof typeof MENU_LIST] || [] : MENU_LIST.customer;
+    return userData?.role
+      ? MENU_LIST[userData.role as keyof typeof MENU_LIST] || []
+      : MENU_LIST.customer;
   }, [userData?.role]);
 
   const getIcon = (iconName: string) => {
-    const Icon = iconComponents[iconName as keyof typeof iconComponents] || MenuIcon;
+    const Icon =
+      iconComponents[iconName as keyof typeof iconComponents] || MenuIcon;
     return <Icon className="h-5 w-5" />;
   };
-
 
   return (
     <div className="w-64 h-screen bg-white border-r border-gray-200 flex flex-col">
@@ -58,8 +64,8 @@ const SideMenuComponent = () => {
               <li key={item.href}>
                 <Link href={item.href}>
                   <Button
-                    variant={isActive ? 'secondary' : 'ghost'}
-                    className={`w-full justify-start ${isActive ? 'bg-gray-100' : ''}`}
+                    variant={isActive ? "secondary" : "ghost"}
+                    className={`w-full justify-start ${isActive ? "bg-gray-100" : ""}`}
                   >
                     {getIcon(item.icon)}
                     <span className="ml-3">{item.title}</span>
@@ -76,15 +82,15 @@ const SideMenuComponent = () => {
         <div className="flex items-center space-x-3">
           <div className="h-10 w-10 rounded-full bg-gray-300 flex items-center justify-center">
             <span className="text-gray-600 font-medium">
-              {userData?.name?.charAt(0).toUpperCase() || 'U'}
+              {userData?.name?.charAt(0).toUpperCase() || "U"}
             </span>
           </div>
           <div>
             <p className="text-sm font-medium text-gray-900">
-              {userData?.name || 'User'}
+              {userData?.name || "User"}
             </p>
             <p className="text-xs text-gray-500">
-              {userData?.role?.toUpperCase() || 'USER'}
+              {userData?.role?.toUpperCase() || "USER"}
             </p>
           </div>
         </div>

@@ -1,7 +1,12 @@
+"use client";
+
+import Link from "@/components/Common/Link";
 import { cn } from "@/lib/uiClassMerge";
-import { MENU_LIST, USER_ROLES } from "@/lib/web/constants/router.constants";
-import Link from "next/link";
 import { usePathname } from "next/navigation";
+import {
+  MENU_LIST,
+  USER_ROLES,
+} from "../../lib/web/constants/rolesAndPermissions";
 
 const Sidebar = () => {
   const pathname = usePathname();

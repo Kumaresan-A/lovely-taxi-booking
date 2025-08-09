@@ -1,10 +1,10 @@
 import js from '@eslint/js';
 import nextPlugin from '@next/eslint-plugin-next';
 import typescriptParser from '@typescript-eslint/parser';
-import reactRecommended from 'eslint-plugin-react/configs/recommended.js';
-import globals from 'globals';
-import unusedImports from 'eslint-plugin-unused-imports';
 import importPlugin from 'eslint-plugin-import';
+import reactRecommended from 'eslint-plugin-react/configs/recommended.js';
+import unusedImports from 'eslint-plugin-unused-imports';
+import globals from 'globals';
 
 /** @type {import('eslint').Linter.FlatConfig[]} */
 export default [
@@ -40,7 +40,7 @@ export default [
     },
     rules: {
       ...js.configs.recommended.rules,
-      'no-console': ['warn', { allow: ['warn', 'error'] }],
+      'no-console': 'warn',
       'no-debugger': 'warn',
       'no-duplicate-imports': 'error',
       'no-unused-vars': 'off', // Handled by @typescript-eslint/no-unused-vars
@@ -84,7 +84,7 @@ export default [
     rules: {
       ...require('@typescript-eslint/eslint-plugin').configs['eslint-recommended'].overrides[0].rules,
       ...require('@typescript-eslint/eslint-plugin').configs['recommended'].rules,
-      '@typescript-eslint/no-unused-vars': ['error', { 
+      '@typescript-eslint/no-unused-vars': ['error', {
         args: 'all',
         argsIgnorePattern: '^_',
         vars: 'all',

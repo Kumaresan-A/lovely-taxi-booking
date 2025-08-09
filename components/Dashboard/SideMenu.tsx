@@ -1,35 +1,41 @@
 "use client";
 
-import Link from "next/link";
+import { Calendar, Car, Home, LogOut, Settings, Users } from "lucide-react";
 import { usePathname } from "next/navigation";
-import { Home, Calendar, Users, Settings, LogOut } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { PAGE_ROUTES } from "../../lib/web/constants/router.constants";
+import Link from "../Common/Link";
+import { Button } from "../ui/button";
 
 const menuItems = [
   {
     name: "Dashboard",
-    href: "/dashboard",
+    href: PAGE_ROUTES.AUTH.DASHBOARD,
     icon: Home,
   },
   {
     name: "Bookings",
-    href: "/bookings",
+    href: PAGE_ROUTES.AUTH.BOOKINGS,
     icon: Calendar,
   },
   {
     name: "Drivers",
-    href: "/drivers-list",
+    href: PAGE_ROUTES.AUTH.DRIVER_LIST,
     icon: Users,
   },
   {
     name: "Users",
-    href: "/users",
+    href: PAGE_ROUTES.AUTH.USERS,
     icon: Users,
   },
   {
     name: "Settings",
-    href: "/settings",
+    href: PAGE_ROUTES.AUTH.SETTINGS,
     icon: Settings,
+  },
+  {
+    name: "Vehicle List",
+    href: PAGE_ROUTES.AUTH.VEHICLE_LIST,
+    icon: Car,
   },
 ];
 

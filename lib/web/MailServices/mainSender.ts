@@ -1,7 +1,11 @@
-import { CustomCLogs } from '@/lib/helpers/logs.helpers';
-import nodemailer, { Transporter } from 'nodemailer';
-import { clearDevEmails as _clearDevEmails, getDevEmails as _getDevEmails, createDevTransport } from './devTransport';
-import { getEnv, isProduction } from './env';
+import { CustomCLogs } from "@/lib/helpers/logs.helpers";
+import nodemailer, { Transporter } from "nodemailer";
+import {
+  clearDevEmails as _clearDevEmails,
+  getDevEmails as _getDevEmails,
+  createDevTransport,
+} from "./devTransport";
+import { getEnv, isProduction } from "./env";
 
 // Re-export development utilities
 export const getDevEmails = _getDevEmails;
@@ -18,25 +22,32 @@ interface EmailOptions {
 // Create a transporter based on the environment
 const transporter: Transporter = isProduction()
   ? nodemailer.createTransport({
-      host: getEnv('EMAIL_SERVER_HOST', 'smtp.example.com'),
-      port: parseInt(getEnv('EMAIL_SERVER_PORT', '587')),
-      secure: getEnv('EMAIL_SERVER_SECURE', 'false') === 'true',
+      host: getEnv("EMAIL_SERVER_HOST", "smtp.example.com"),
+      port: parseInt(getEnv("EMAIL_SERVER_PORT", "587")),
+      secure: getEnv("EMAIL_SERVER_SECURE", "false") === "true",
       auth: {
-        user: getEnv('EMAIL_SERVER_USER', ''),
-        pass: getEnv('EMAIL_SERVER_PASSWORD', ''),
+        user: getEnv("EMAIL_SERVER_USER", ""),
+        pass: getEnv("EMAIL_SERVER_PASSWORD", ""),
       },
     })
   : createDevTransport();
 
-export async function sendEmail({ to, subject, html, text, from }: EmailOptions) {
+export async function sendEmail({
+  to,
+  subject,
+  html,
+  text,
+  from,
+}: EmailOptions) {
   try {
-    const fromAddress = from || `"Lovely Taxi" <${getEnv('EMAIL_FROM', 'noreply@example.com')}>`;
+    const fromAddress =
+      from || `"Lovely Taxi" <${getEnv("EMAIL_FROM", "noreply@example.com")}>`;
 
     const info = await transporter.sendMail({
       from: fromAddress,
       to,
       subject,
-      text: text || '',
+      text: text || "",
       html,
     });
 
@@ -44,7 +55,7 @@ export async function sendEmail({ to, subject, html, text, from }: EmailOptions)
     CustomCLogs(`[Email] Sent to ${to} with subject: ${subject}`);
     return { success: true, messageId: info.messageId };
   } catch (error) {
-    CustomCLogs('Error sending email:', error);
+    CustomCLogs("Error sending email:", error);
     return { success: false, error };
   }
 }
@@ -61,7 +72,8 @@ export async function sendBookingConfirmationEmail(
     price: number;
   }
 ) {
-  const { bookingId, pickup, destination, date, time, vehicleType, price } = bookingDetails;
+  const { bookingId, pickup, destination, date, time, vehicleType, price } =
+    bookingDetails;
 
   const subject = `Booking Confirmation #${bookingId}`;
 
@@ -78,7 +90,7 @@ export async function sendBookingConfirmationEmail(
         <p><strong>Date:</strong> ${new Date(date).toLocaleDateString()}</p>
         <p><strong>Time:</strong> ${time}</p>
         <p><strong>Vehicle Type:</strong> ${vehicleType.charAt(0).toUpperCase() + vehicleType.slice(1)}</p>
-        <p><strong>Total Amount:</strong> $${price.toFixed(2)}</p>
+        <p><strong>Total Amount:</strong> ₹${price.toFixed(2)}</p>
       </div>
 
       <p>Your driver will contact you shortly before your scheduled pickup time.</p>

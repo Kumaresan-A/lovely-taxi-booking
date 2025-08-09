@@ -1,7 +1,15 @@
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { CalendarDays, Car, Clock, CreditCard, MapPin, User } from "lucide-react"
+import { Rupee } from "@/components/Shared/CurrencySymbol";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  CalendarDays,
+  Car,
+  Clock,
+  CreditCard,
+  MapPin,
+  User,
+} from "lucide-react";
 
 export default function DashboardPage() {
   return (
@@ -41,17 +49,23 @@ export default function DashboardPage() {
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold">24</div>
-              <p className="text-xs text-muted-foreground">+2 from last month</p>
+              <p className="text-xs text-muted-foreground">
+                +2 from last month
+              </p>
             </CardContent>
           </Card>
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Upcoming Rides</CardTitle>
+              <CardTitle className="text-sm font-medium">
+                Upcoming Rides
+              </CardTitle>
               <CalendarDays className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold">2</div>
-              <p className="text-xs text-muted-foreground">Next ride in 2 days</p>
+              <p className="text-xs text-muted-foreground">
+                Next ride in 2 days
+              </p>
             </CardContent>
           </Card>
           <Card>
@@ -60,18 +74,28 @@ export default function DashboardPage() {
               <CreditCard className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">$345.00</div>
-              <p className="text-xs text-muted-foreground">+$42.00 from last month</p>
+              <div className="text-2xl font-bold">
+                <Rupee />
+                345.00
+              </div>
+              <p className="text-xs text-muted-foreground">
+                +<Rupee />
+                42.00 from last month
+              </p>
             </CardContent>
           </Card>
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Saved Locations</CardTitle>
+              <CardTitle className="text-sm font-medium">
+                Saved Locations
+              </CardTitle>
               <MapPin className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold">3</div>
-              <p className="text-xs text-muted-foreground">Home, Office, Airport</p>
+              <p className="text-xs text-muted-foreground">
+                Home, Office, Airport
+              </p>
             </CardContent>
           </Card>
         </div>
@@ -109,8 +133,13 @@ export default function DashboardPage() {
                       </div>
                     </div>
                     <div className="flex flex-col gap-2 items-end">
-                      <div className="text-lg font-bold">$65.00</div>
-                      <div className="text-sm text-muted-foreground">Premium</div>
+                      <div className="text-lg font-bold">
+                        <Rupee />
+                        65.00
+                      </div>
+                      <div className="text-sm text-muted-foreground">
+                        Premium
+                      </div>
                       <div className="flex gap-2 mt-2">
                         <Button size="sm" variant="outline">
                           Cancel
@@ -145,8 +174,13 @@ export default function DashboardPage() {
                       </div>
                     </div>
                     <div className="flex flex-col gap-2 items-end">
-                      <div className="text-lg font-bold">$25.00</div>
-                      <div className="text-sm text-muted-foreground">Standard</div>
+                      <div className="text-lg font-bold">
+                        <Rupee />
+                        25.00
+                      </div>
+                      <div className="text-sm text-muted-foreground">
+                        Standard
+                      </div>
                       <div className="flex gap-2 mt-2">
                         <Button size="sm" variant="outline">
                           Cancel
@@ -184,8 +218,13 @@ export default function DashboardPage() {
                       </div>
                     </div>
                     <div className="flex flex-col gap-2 items-end">
-                      <div className="text-lg font-bold">$18.50</div>
-                      <div className="text-sm text-muted-foreground">Standard</div>
+                      <div className="text-lg font-bold">
+                        <Rupee />
+                        18.50
+                      </div>
+                      <div className="text-sm text-muted-foreground">
+                        Standard
+                      </div>
                       <div className="flex gap-2 mt-2">
                         <Button size="sm" variant="outline">
                           Receipt
@@ -217,8 +256,13 @@ export default function DashboardPage() {
                       </div>
                     </div>
                     <div className="flex flex-col gap-2 items-end">
-                      <div className="text-lg font-bold">$22.00</div>
-                      <div className="text-sm text-muted-foreground">Average price</div>
+                      <div className="text-lg font-bold">
+                        <Rupee />
+                        22.00
+                      </div>
+                      <div className="text-sm text-muted-foreground">
+                        Average price
+                      </div>
                       <div className="flex gap-2 mt-2">
                         <Button size="sm">Book Now</Button>
                       </div>
@@ -231,5 +275,5 @@ export default function DashboardPage() {
         </div>
       </main>
     </div>
-  )
+  );
 }

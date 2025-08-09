@@ -15,4 +15,13 @@ export const API_ROUTES = {
     update: '/bookings',
     delete: '/bookings',
   },
+  // User endpoints
+  users: {
+    base: '/dashboard/user',
+    list: '/dashboard/user',
+    create: '/dashboard/user',
+    update: '/dashboard/user',
+    delete: '/dashboard/user',
+    byId: (id: string) => `/dashboard/user/${id}`,
+  },
 }
