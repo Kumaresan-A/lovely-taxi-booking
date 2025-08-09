@@ -14,19 +14,7 @@ import {
 export async function createVehicleTypeController(
   data: z.infer<typeof webVehicleTypeSchema>
 ) {
-  // Validate against web schema first
-  const webData = webVehicleTypeSchema.parse(data);
-
-  // Format decimal fields for database
-  const dbData = {
-    ...webData,
-    base_fare: webData.base_fare.toString(),
-    per_km_rate: webData.per_km_rate.toString(),
-    per_minute_rate: webData.per_minute_rate.toString(),
-  };
-
-  // Validate against database schema
-  const parsed = dbVehicleTypeSchema.parse(dbData);
+  const parsed = dbVehicleTypeSchema.parse(data);
 
   // Create the vehicle type using the model
   const vehicleType = await createVehicleType(parsed);
@@ -42,19 +30,7 @@ export async function updateVehicleTypeController(
   id: number,
   data: Partial<z.infer<typeof webVehicleTypeSchema>>
 ) {
-  // Validate against web schema first
-  const webData = webVehicleTypeSchema.partial().parse(data);
-
-  // Format decimal fields for database if they exist
-  const dbData = {
-    ...webData,
-    base_fare: webData.base_fare?.toString(),
-    per_km_rate: webData.per_km_rate?.toString(),
-    per_minute_rate: webData.per_minute_rate?.toString(),
-  };
-
-  // Validate the input data
-  const validatedData = dbVehicleTypeSchema.partial().parse(dbData);
+  const validatedData = dbVehicleTypeSchema.parse(data);
 
   // Check if vehicle type exists
   const existingType = await findVehicleTypeById(id);

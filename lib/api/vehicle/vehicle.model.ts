@@ -104,15 +104,12 @@ export const updateVehicle = async (
     );
 
     if (existingVehicle && existingVehicle.id !== id) {
-      console.log("condition applied", true);
       throw new Error("License plate number already exists");
     }
   }
 
   // Format dates before update
-  console.log("updateData", updateData);
   const formattedData = formatVehicleDates(updateData);
-  console.log("formattedData", formattedData);
   await db
     .update(vehicles)
     .set(formattedData)

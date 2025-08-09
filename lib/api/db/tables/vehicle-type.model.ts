@@ -14,7 +14,7 @@ export const vehicleTypes = mysqlTable("vehicle_types", {
   description: text("description"),
   base_fare: decimal("base_fare", { precision: 10, scale: 2 }).notNull(),
   per_km_rate: decimal("per_km_rate", { precision: 10, scale: 2 }).notNull(),
-  per_minute_rate: decimal("per_minute_rate", {
+  per_hour_rate: decimal("per_hour_rate", {
     precision: 10,
     scale: 2,
   }).notNull(),
