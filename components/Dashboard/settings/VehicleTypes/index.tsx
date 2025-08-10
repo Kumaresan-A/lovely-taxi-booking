@@ -138,7 +138,6 @@ export default function VehicleTypesComponent({
         });
         toast.success("Vehicle type created successfully");
       }
-      onRefresh();
       setIsDialogOpen(false);
     } catch (error) {
       toast.error(
