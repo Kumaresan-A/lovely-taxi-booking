@@ -33,8 +33,8 @@ const menuItems = [
     icon: Settings,
   },
   {
-    name: "Vehicle List",
-    href: PAGE_ROUTES.AUTH.VEHICLE_LIST,
+    name: "Vehicles",
+    href: PAGE_ROUTES.AUTH.VEHICLES,
     icon: Car,
   },
 ];
