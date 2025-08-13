@@ -6,6 +6,7 @@ export interface IVehicle {
   license_plate_number: string;
   color: string;
   model: string;
+  vehicle_type: IVehicleType;
   year: number;
   date_of_purchase: string;
   owner_name: string;
@@ -78,4 +79,13 @@ export interface IAddVehicleModalProps {
   open: boolean;
   onClose: () => void;
   onSuccess: () => void;
+}
+
+interface IVehicleType {
+  id: number;
+  name: string;
+  description: string;
+  base_fare: string;
+  per_km_rate: string;
+  per_hour_rate: string;
 }

@@ -78,6 +78,10 @@ export function useVehicleTypes(): IUseVehicleTypesReturn {
     fetchVehicleTypes();
   }, [fetchVehicleTypes]);
 
+  useEffect(() => {
+    fetchVehicleTypes();
+  }, [pagination.page, pagination.limit, filters.search]);
+
   const setPage = useCallback((page: number) => {
     setPagination((prev) => ({ ...prev, page }));
   }, []);

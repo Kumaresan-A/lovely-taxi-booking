@@ -70,7 +70,6 @@ const VehiclesComponent: React.FC<IVehiclesComponentProps> = ({
         await createVehicle(vehicleData);
         toast.success("Vehicle created successfully");
       }
-
       onRefresh();
       setIsDialogOpen(false);
     } catch (error) {
@@ -162,7 +161,11 @@ const VehiclesComponent: React.FC<IVehiclesComponentProps> = ({
             className: "font-medium",
           },
           { key: "model", header: "Model" },
-          { key: "type", header: "Type" },
+          {
+            key: "vehicle_type",
+            header: "Type",
+            render: (v: IVehicle) => <span>{v.vehicle_type?.name || "-"}</span>,
+          },
           {
             key: "status",
             header: "Status",

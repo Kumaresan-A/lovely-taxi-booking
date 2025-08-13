@@ -40,4 +40,9 @@ export const vehicleSchema = z.object({
     .default("active")
     .nullable(),
   is_active: z.boolean().default(true).nullable(),
+  vehicle_type_id: z
+    .number()
+    .int()
+    .positive("Vehicle type is required")
+    .nullable(),
 });

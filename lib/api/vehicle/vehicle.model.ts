@@ -2,6 +2,7 @@ import type { InferInsertModel, InferSelectModel } from "drizzle-orm";
 import { and, eq, like, or } from "drizzle-orm";
 import { simpleDeepCopy } from "../../helpers/common.helpers";
 import { db } from "../db/connection";
+import { vehicleTypes } from "../db/tables/vehicle-type.model";
 import { vehicles } from "../db/tables/vehicles";
 
 // Type for vehicle row (adjust as needed)
@@ -75,8 +76,37 @@ export const findVehicleByLicensePlate = async (
   licensePlate: string
 ): Promise<IVehicle | null> => {
   const [vehicle] = await db
-    .select()
+    .select({
+      id: vehicles.id,
+      license_plate_number: vehicles.license_plate_number,
+      color: vehicles.color,
+      model: vehicles.model,
+      year: vehicles.year,
+      date_of_purchase: vehicles.date_of_purchase,
+      owner_name: vehicles.owner_name,
+      owner_surname: vehicles.owner_surname,
+      registration_end_date: vehicles.registration_end_date,
+      tax_paid_until: vehicles.tax_paid_until,
+      commercial_permit_end_date: vehicles.commercial_permit_end_date,
+      fitness_expiry_date: vehicles.fitness_expiry_date,
+      insurance_expiry_date: vehicles.insurance_expiry_date,
+      puc_expiry_date: vehicles.puc_expiry_date,
+      status: vehicles.status,
+      is_active: vehicles.is_active,
+      created_at: vehicles.created_at,
+      updated_at: vehicles.updated_at,
+      vehicle_type_id: vehicles.vehicle_type_id,
+      vehicle_type: {
+        id: vehicleTypes.id,
+        name: vehicleTypes.name,
+        description: vehicleTypes.description,
+        base_fare: vehicleTypes.base_fare,
+        per_km_rate: vehicleTypes.per_km_rate,
+        per_hour_rate: vehicleTypes.per_hour_rate,
+      },
+    })
     .from(vehicles)
+    .leftJoin(vehicleTypes, eq(vehicles.vehicle_type_id, vehicleTypes.id))
     .where(eq(vehicles.license_plate_number, licensePlate))
     .limit(1);
   return vehicle || null;
@@ -85,8 +115,37 @@ export const findVehicleByLicensePlate = async (
 // Find vehicle by ID
 export const findVehicleById = async (id: number): Promise<IVehicle | null> => {
   const [vehicle] = await db
-    .select()
+    .select({
+      id: vehicles.id,
+      license_plate_number: vehicles.license_plate_number,
+      color: vehicles.color,
+      model: vehicles.model,
+      year: vehicles.year,
+      date_of_purchase: vehicles.date_of_purchase,
+      owner_name: vehicles.owner_name,
+      owner_surname: vehicles.owner_surname,
+      registration_end_date: vehicles.registration_end_date,
+      tax_paid_until: vehicles.tax_paid_until,
+      commercial_permit_end_date: vehicles.commercial_permit_end_date,
+      fitness_expiry_date: vehicles.fitness_expiry_date,
+      insurance_expiry_date: vehicles.insurance_expiry_date,
+      puc_expiry_date: vehicles.puc_expiry_date,
+      status: vehicles.status,
+      is_active: vehicles.is_active,
+      created_at: vehicles.created_at,
+      updated_at: vehicles.updated_at,
+      vehicle_type_id: vehicles.vehicle_type_id,
+      vehicle_type: {
+        id: vehicleTypes.id,
+        name: vehicleTypes.name,
+        description: vehicleTypes.description,
+        base_fare: vehicleTypes.base_fare,
+        per_km_rate: vehicleTypes.per_km_rate,
+        per_hour_rate: vehicleTypes.per_hour_rate,
+      },
+    })
     .from(vehicles)
+    .leftJoin(vehicleTypes, eq(vehicles.vehicle_type_id, vehicleTypes.id))
     .where(eq(vehicles.id, Number(id)))
     .limit(1);
   return vehicle || null;
@@ -146,7 +205,39 @@ export const listVehicles = async ({
       )
     );
   }
-  const baseQuery = db.select().from(vehicles);
+  const baseQuery = db
+    .select({
+      id: vehicles.id,
+      license_plate_number: vehicles.license_plate_number,
+      color: vehicles.color,
+      model: vehicles.model,
+      year: vehicles.year,
+      date_of_purchase: vehicles.date_of_purchase,
+      owner_name: vehicles.owner_name,
+      owner_surname: vehicles.owner_surname,
+      registration_end_date: vehicles.registration_end_date,
+      tax_paid_until: vehicles.tax_paid_until,
+      commercial_permit_end_date: vehicles.commercial_permit_end_date,
+      fitness_expiry_date: vehicles.fitness_expiry_date,
+      insurance_expiry_date: vehicles.insurance_expiry_date,
+      puc_expiry_date: vehicles.puc_expiry_date,
+      status: vehicles.status,
+      is_active: vehicles.is_active,
+      created_at: vehicles.created_at,
+      updated_at: vehicles.updated_at,
+      vehicle_type_id: vehicles.vehicle_type_id,
+      vehicle_type: {
+        id: vehicleTypes.id,
+        name: vehicleTypes.name,
+        description: vehicleTypes.description,
+        base_fare: vehicleTypes.base_fare,
+        per_km_rate: vehicleTypes.per_km_rate,
+        per_hour_rate: vehicleTypes.per_hour_rate,
+      },
+    })
+    .from(vehicles)
+    .leftJoin(vehicleTypes, eq(vehicles.vehicle_type_id, vehicleTypes.id));
+
   const filteredQuery =
     conditions.length > 0 ? baseQuery.where(and(...conditions)) : baseQuery;
   const allResults = await filteredQuery;

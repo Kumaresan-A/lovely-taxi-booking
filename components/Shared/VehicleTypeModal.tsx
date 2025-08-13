@@ -8,7 +8,7 @@ import { cn } from "../../lib/uiClassMerge";
 import { VEHICLE_TYPES } from "../../lib/web/constants/booking.constants";
 import { IVehicleType } from "../../src/types/web/bookingPage.types";
 
-interface VehicleTypeProps {
+interface IVehicleTypeProps {
   handleVehicleSelectAction: (vehicle: string) => void;
   handleClosePopupAction: () => void;
 }
@@ -16,7 +16,7 @@ interface VehicleTypeProps {
 export const VehicleType = ({
   handleVehicleSelectAction,
   handleClosePopupAction,
-}: VehicleTypeProps) => {
+}: IVehicleTypeProps) => {
   const [selectedVehicle, setSelectedVehicle] = useState<IVehicleType | null>(
     null
   );

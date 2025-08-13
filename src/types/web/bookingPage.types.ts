@@ -33,7 +33,7 @@ export interface IVehicleTypeProps {
 }
 
 export interface IBookingRequest extends z.infer<typeof FORM_SCHEMA> {
-    price?: number
+  price?: number;
 }
 
 export interface IBookingResponse {
