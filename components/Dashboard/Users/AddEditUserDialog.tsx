@@ -1,10 +1,5 @@
+import { SharedModal } from "@/components/Shared/Modal/SharedModal";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
 import {
   Form,
   FormControl,
@@ -58,6 +53,7 @@ interface IAddEditUserDialogProps {
     userData: ICreateUserPayload | (IUpdateUserPayload & { id: string })
   ) => Promise<void>;
   isSaving: boolean;
+  errorMessage: string | null;
 }
 
 export const AddEditUserDialog: React.FC<IAddEditUserDialogProps> = ({
@@ -66,6 +62,7 @@ export const AddEditUserDialog: React.FC<IAddEditUserDialogProps> = ({
   onOpenChange,
   onSave,
   isSaving,
+  errorMessage,
 }) => {
   const isEditMode = !!user;
 
@@ -130,7 +127,6 @@ export const AddEditUserDialog: React.FC<IAddEditUserDialogProps> = ({
         });
       }
 
-      onOpenChange(false);
       form.reset();
     } catch (error) {
       console.error("Error saving user:", error);
@@ -169,163 +165,175 @@ export const AddEditUserDialog: React.FC<IAddEditUserDialogProps> = ({
     }
   };
 
+  const modalFooter = (
+    <>
+      {errorMessage && (
+        <div className="text-red-500 text-sm mb-4">{errorMessage}</div>
+      )}
+      <div className="flex justify-end space-x-2">
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() => onOpenChange(false)}
+          disabled={isSaving}
+        >
+          Cancel
+        </Button>
+        <Button type="submit" form="userForm" disabled={isSaving}>
+          {isSaving ? (
+            <>
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              {isEditMode ? "Updating..." : "Creating..."}
+            </>
+          ) : isEditMode ? (
+            "Update User"
+          ) : (
+            "Create User"
+          )}
+        </Button>
+      </div>
+    </>
+  );
+
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="sm:max-w-[425px]">
-        <DialogHeader>
-          <DialogTitle>{isEditMode ? "Edit User" : "Add New User"}</DialogTitle>
-        </DialogHeader>
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-            <FormField
-              control={form.control}
-              name="name"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Name</FormLabel>
+    <SharedModal
+      title={isEditMode ? "Edit User" : "Add New User"}
+      open={open}
+      onOpenChange={handleOpenChange}
+      preventClose={isSaving}
+      footer={modalFooter}
+    >
+      <Form {...form}>
+        <form
+          id="userForm"
+          onSubmit={form.handleSubmit(onSubmit)}
+          className="space-y-4"
+        >
+          <FormField
+            control={form.control}
+            name="name"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Name</FormLabel>
+                <FormControl>
+                  <Input placeholder="Name" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={form.control}
+            name="email"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Email</FormLabel>
+                <FormControl>
+                  <Input placeholder="Email" type="email" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={form.control}
+            name="phone"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Phone</FormLabel>
+                <FormControl>
+                  <Input placeholder="Phone" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={form.control}
+            name="role"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Role</FormLabel>
+                <Select
+                  onValueChange={(value: UserRole) => field.onChange(value)}
+                  value={field.value as UserRole}
+                >
                   <FormControl>
-                    <Input placeholder="Name" {...field} />
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select a role" />
+                    </SelectTrigger>
                   </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="email"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Email</FormLabel>
+                  <SelectContent>
+                    <SelectItem value={USER_ROLES.ADMIN}>Admin</SelectItem>
+                    <SelectItem value={USER_ROLES.CUSTOMER}>
+                      Customer
+                    </SelectItem>
+                    <SelectItem value={USER_ROLES.DRIVER}>Driver</SelectItem>
+                  </SelectContent>
+                </Select>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={form.control}
+            name="status"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Status</FormLabel>
+                <Select
+                  onValueChange={(value: UserStatus) => field.onChange(value)}
+                  value={field.value as UserStatus}
+                >
                   <FormControl>
-                    <Input placeholder="Email" type="email" {...field} />
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select status" />
+                    </SelectTrigger>
                   </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="phone"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Phone</FormLabel>
-                  <FormControl>
-                    <Input placeholder="Phone" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="role"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Role</FormLabel>
-                  <Select
-                    onValueChange={(value: UserRole) => field.onChange(value)}
-                    value={field.value as UserRole}
-                  >
-                    <FormControl>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select a role" />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      <SelectItem value={USER_ROLES.ADMIN}>Admin</SelectItem>
-                      <SelectItem value={USER_ROLES.CUSTOMER}>
-                        Customer
-                      </SelectItem>
-                      <SelectItem value={USER_ROLES.DRIVER}>Driver</SelectItem>
-                    </SelectContent>
-                  </Select>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="status"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Status</FormLabel>
-                  <Select
-                    onValueChange={(value: UserStatus) => field.onChange(value)}
-                    value={field.value as UserStatus}
-                  >
-                    <FormControl>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select status" />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      <SelectItem value={USER_STATUS.ACTIVE}>Active</SelectItem>
-                      <SelectItem value={USER_STATUS.IN_ACTIVE}>
-                        In Active
-                      </SelectItem>
-                      <SelectItem value={USER_STATUS.SUSPENDED}>
-                        Suspended
-                      </SelectItem>
-                    </SelectContent>
-                  </Select>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+                  <SelectContent>
+                    <SelectItem value={USER_STATUS.ACTIVE}>Active</SelectItem>
+                    <SelectItem value={USER_STATUS.IN_ACTIVE}>
+                      In Active
+                    </SelectItem>
+                    <SelectItem value={USER_STATUS.SUSPENDED}>
+                      Suspended
+                    </SelectItem>
+                  </SelectContent>
+                </Select>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
 
-            <FormField
-              control={form.control}
-              name="password"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>
-                    {isEditMode
-                      ? "New Password (Leave blank to keep current)"
-                      : "Password"}
-                  </FormLabel>
-                  <FormControl>
-                    <Input
-                      type="password"
-                      placeholder="password"
-                      {...field}
-                      value={field.value || ""}
-                      onChange={(e) => {
-                        // Convert empty string to undefined to match the optional field
-                        const value = e.target.value || undefined;
-                        field.onChange(value);
-                      }}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <div className="flex justify-end space-x-2 mt-6">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => onOpenChange(false)}
-                disabled={isSaving}
-              >
-                Cancel
-              </Button>
-              <Button type="submit" disabled={isSaving}>
-                {isSaving ? (
-                  <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    {isEditMode ? "Updating..." : "Creating..."}
-                  </>
-                ) : isEditMode ? (
-                  "Update User"
-                ) : (
-                  "Create User"
-                )}
-              </Button>
-            </div>
-          </form>
-        </Form>
-      </DialogContent>
-    </Dialog>
+          <FormField
+            control={form.control}
+            name="password"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>
+                  {isEditMode
+                    ? "New Password (Leave blank to keep current)"
+                    : "Password"}
+                </FormLabel>
+                <FormControl>
+                  <Input
+                    type="password"
+                    placeholder="password"
+                    {...field}
+                    value={field.value || ""}
+                    onChange={(e) => {
+                      // Convert empty string to undefined to match the optional field
+                      const value = e.target.value || undefined;
+                      field.onChange(value);
+                    }}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        </form>
+      </Form>
+    </SharedModal>
   );
 };
