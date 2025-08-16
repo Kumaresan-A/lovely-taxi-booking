@@ -11,13 +11,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { TableCell } from "@/components/ui/table";
+import { createVehicleType } from "@/lib/web/services/vehicleTypeService";
+import { IVehicleType } from "@/src/types/web/vehicleType.types";
 import { MoreHorizontal, Pencil, Plus, RefreshCw, Trash } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-import {
-  createVehicleType,
-  IVehicleType,
-} from "../../../../lib/api/vehicle-type/vehicle.model";
 import {
   formToApiData,
   IVehicleTypeFormValues,

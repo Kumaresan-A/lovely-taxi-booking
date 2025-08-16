@@ -17,11 +17,11 @@ import {
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
+import { IVehicleType } from "@/src/types/web/vehicleType.types";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2 } from "lucide-react";
 import React, { useEffect } from "react";
 import { useForm } from "react-hook-form";
-import { IVehicleType } from "../../../../lib/api/vehicle-type/vehicle.model";
 
 import {
   IVehicleTypeFormValues,
