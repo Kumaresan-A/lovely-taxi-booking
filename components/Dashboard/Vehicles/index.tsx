@@ -253,13 +253,15 @@ const VehiclesComponent: React.FC<IVehiclesComponentProps> = ({
         errorMessage={apiError?.message || "An unknown error occurred"}
       />
 
-      <AddEditVehicleDialog
-        open={isDialogOpen}
-        onSave={handleSaveVehicle}
-        onClose={() => setIsDialogOpen(false)}
-        isSaving={isSaving}
-        vehicle={selectedVehicle}
-      />
+      {isDialogOpen && (
+        <AddEditVehicleDialog
+          open={isDialogOpen}
+          onSave={handleSaveVehicle}
+          onClose={() => setIsDialogOpen(false)}
+          isSaving={isSaving}
+          vehicle={selectedVehicle}
+        />
+      )}
     </div>
   );
 };
