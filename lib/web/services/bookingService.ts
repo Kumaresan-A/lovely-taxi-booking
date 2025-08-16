@@ -1,21 +1,33 @@
-import { CustomCLogs } from '../../helpers/logs.helpers';
-import { API_ROUTES } from '../../web/constants/apiRoutes.constants';
-import { apiClient, ApiResponse } from '../apiClient';
+import { CustomCLogs } from "../../helpers/logs.helpers";
+import { API_ROUTES } from "../../web/constants/apiRoutes.constants";
+import { apiClient, ApiResponse } from "../apiClient";
 
-import type { IBookingRequest, IBookingResponse } from '../../../src/types/web/bookingPage.types';
+import type {
+  IBookingRequest,
+  IBookingResponse,
+} from "../../../src/types/web/bookingPage.types";
 
-export const createBooking = async (bookingData: IBookingRequest): Promise<ApiResponse<IBookingResponse>> => {
+export const createBooking = async (
+  bookingData: IBookingRequest
+): Promise<ApiResponse<IBookingResponse>> => {
   try {
-    return await apiClient.post<IBookingResponse>(API_ROUTES.bookings.create, bookingData);
+    return await apiClient.post<IBookingResponse>(
+      API_ROUTES.bookings.create,
+      bookingData
+    );
   } catch (error) {
-    CustomCLogs('Error creating booking:', error);
+    CustomCLogs("Error creating booking:", error);
     throw error;
   }
 };
 
-export const getBookingById = async (id: string): Promise<ApiResponse<IBookingResponse>> => {
+export const getBookingById = async (
+  id: string
+): Promise<ApiResponse<IBookingResponse>> => {
   try {
-    return await apiClient.get<IBookingResponse>(`${API_ROUTES.bookings.byId}/${id}`);
+    return await apiClient.get<IBookingResponse>(
+      `${API_ROUTES.bookings.byId}/${id}`
+    );
   } catch (error) {
     CustomCLogs(`Error fetching booking ${id}:`, error);
     throw error;
@@ -37,20 +49,24 @@ export const updateBooking = async (
   }
 };
 
-export const deleteBooking = async (id: string): Promise<ApiResponse<{ success: boolean; message?: string }>> => {
+export const deleteBooking = async (
+  id: string
+): Promise<ApiResponse<{ success: boolean; message?: string }>> => {
   try {
-    return await apiClient.delete(`${API_ROUTES.bookings.delete}/${id}`);
+    return await apiClient.delete(`${API_ROUTES.bookings.delete}?id=${id}`);
   } catch (error) {
     CustomCLogs(`Error deleting booking ${id}:`, error);
     throw error;
   }
 };
 
-export const getBookings = async (params?: Record<string, any>): Promise<ApiResponse<{ success: boolean; data: any[] }>> => {
+export const getBookings = async (
+  params?: Record<string, any>
+): Promise<ApiResponse<{ success: boolean; data: any[] }>> => {
   try {
     return await apiClient.get(API_ROUTES.bookings.list, { params });
   } catch (error) {
-    CustomCLogs('Error fetching bookings:', error);
+    CustomCLogs("Error fetching bookings:", error);
     throw error;
   }
 };
@@ -61,5 +77,5 @@ export const bookingService = {
   getBookingById,
   updateBooking,
   deleteBooking,
-  getBookings
+  getBookings,
 };
