@@ -45,15 +45,17 @@ const useVehicleList = (): IUseVehicleListReturn => {
 
       const response = await getVehicles(params);
 
-      if (response.data?.success) {
-        setVehicles(response.data.data);
+      console.log("response", response);
+
+      if (response.success) {
+        setVehicles(response.data);
         setPagination((prev) => ({
           ...prev,
-          total: response.data?.pagination?.total || 0,
-          totalPages: response.data?.pagination?.totalPages || 1,
+          total: response.pagination?.total || 0,
+          totalPages: response.pagination?.totalPages || 1,
         }));
       } else {
-        setError(response.data?.error || "Failed to load vehicles");
+        setError(response.error || "Failed to load vehicles");
       }
     } catch (err) {
       setError("An error occurred while fetching vehicles");
