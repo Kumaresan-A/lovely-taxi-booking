@@ -208,7 +208,7 @@ export default function VehicleTypesComponent() {
         </div>
       </div>
       <Table
-        data={vehicleTypes}
+        data={vehicleTypes || []}
         columns={[
           {
             key: "name",
