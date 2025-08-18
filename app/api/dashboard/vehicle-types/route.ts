@@ -13,11 +13,13 @@ export async function GET(request: Request) {
     const page = parseInt(searchParams.get("page") || "1", 10);
     const limit = parseInt(searchParams.get("limit") || "10", 10);
     const search = searchParams.get("search") || "";
+    const is_active = searchParams.get("is_active") === "true" ? 1 : 0;
 
     const { result, totalCount } = await listVehicleTypesController({
       search,
       page,
       limit,
+      is_active,
     });
 
     return NextResponse.json({

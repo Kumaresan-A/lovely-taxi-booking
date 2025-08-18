@@ -52,18 +52,20 @@ export function useVehicleTypes(): IUseVehicleTypesReturn {
       setIsLoading(true);
       setError(null);
 
-      const data = await getVehicleTypes({
+      const response = await getVehicleTypes({
         page: pagination.page,
         limit: pagination.limit,
         search: filters.search,
+        isActive: filters.isActive,
       });
 
-      setVehicleTypes(data.data.data);
-      if (data.data.pagination) {
+      setVehicleTypes(response.data);
+
+      if (response.pagination) {
         setPagination((prev) => ({
           ...prev,
-          total: data.data.pagination!.total,
-          totalPages: data.data.pagination!.totalPages,
+          total: response.pagination!.total,
+          totalPages: response.pagination!.totalPages,
         }));
       }
     } catch (err) {
@@ -71,15 +73,11 @@ export function useVehicleTypes(): IUseVehicleTypesReturn {
     } finally {
       setIsLoading(false);
     }
-  }, [pagination.page, pagination.limit, filters.search]);
+  }, [pagination.page, pagination.limit, filters]);
 
   useEffect(() => {
     fetchVehicleTypes();
-  }, [fetchVehicleTypes]);
-
-  useEffect(() => {
-    fetchVehicleTypes();
-  }, [pagination.page, pagination.limit, filters.search]);
+  }, [pagination.page, pagination.limit, filters]);
 
   const setPage = useCallback((page: number) => {
     setPagination((prev) => ({ ...prev, page }));

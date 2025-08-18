@@ -32,6 +32,8 @@ const useVehicleList = (): IUseVehicleListReturn => {
   const fetchVehicles = useCallback(async () => {
     try {
       setIsLoading(true);
+      setError(null);
+
       const params: IGetVehiclesParams = {
         page: pagination.page,
         limit: pagination.limit,
@@ -40,7 +42,9 @@ const useVehicleList = (): IUseVehicleListReturn => {
       if (filters.type) params.type = filters.type;
       if (filters.status) params.status = filters.status;
       if (filters.isActive !== null) params.isActive = filters.isActive;
+
       const response = await getVehicles(params);
+
       if (response.data?.success) {
         setVehicles(response.data.data);
         setPagination((prev) => ({
@@ -74,6 +78,7 @@ const useVehicleList = (): IUseVehicleListReturn => {
     setFilters((prev) => ({ ...prev, status }));
   const setIsActiveFilter = (isActive: boolean | null) =>
     setFilters((prev) => ({ ...prev, isActive }));
+
   const refreshVehicles = () => fetchVehicles();
 
   return {

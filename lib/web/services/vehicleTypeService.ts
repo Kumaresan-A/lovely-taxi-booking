@@ -1,5 +1,4 @@
 import { IVehicleType } from "@/src/types/web/vehicleType.types";
-import { ApiResponse } from "../apiClient";
 
 export const createVehicleType = async (
   data: Omit<IVehicleType, "id">
@@ -54,11 +53,13 @@ export const getVehicleTypes = async (params: {
   page: number;
   limit: number;
   search?: string;
-}): Promise<ApiResponse> => {
+  isActive?: boolean;
+}) => {
   const queryParams = new URLSearchParams({
     page: params.page.toString(),
     limit: params.limit.toString(),
     ...(params.search && { search: params.search }),
+    ...(params.isActive && { is_active: params.isActive.toString() }),
   });
 
   const response = await fetch(`/api/dashboard/vehicle-types?${queryParams}`);

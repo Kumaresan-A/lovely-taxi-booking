@@ -1,7 +1,6 @@
 import {
-  IVehicle,
-  IVehicleListResponse,
   IGetVehiclesParams,
+  IVehicle,
 } from "@/src/types/web/vehiclePage.types";
 
 const API_BASE = "/api/dashboard/vehicle-list";
@@ -15,8 +14,13 @@ export async function getVehicles(params: IGetVehiclesParams) {
     }
   });
   const res = await fetch(url.toString());
-  const data: IVehicleListResponse = await res.json();
-  return { data };
+  const data = await res.json();
+
+  if (!data.success) {
+    throw new Error(data.message || "Failed to fetch vehicle types");
+  }
+
+  return data;
 }
 
 // Create a new vehicle
