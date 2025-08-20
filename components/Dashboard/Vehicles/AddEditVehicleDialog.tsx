@@ -173,7 +173,7 @@ export const AddEditVehicleDialog: React.FC<IAddEditVehicleDialogProps> = ({
                           {vehicleTypes.map((type) => (
                             <SelectItem
                               key={type.id}
-                              value={type.id.toString()}
+                              value={type.id?.toString() || ""}
                             >
                               {type.name}
                             </SelectItem>
