@@ -1,9 +1,9 @@
 // Types for frontend (web)
 
+import { UseFormReturn } from "react-hook-form";
 import z from "zod";
 import { FORM_SCHEMA } from "../../../lib/web/Validations/bookingForm.validation";
 import { IBooking } from "../api/bookingApi.types";
-import { UseFormReturn } from "react-hook-form";
 
 export interface IVehicleType {
   id: string;
@@ -44,7 +44,7 @@ export interface IBookingResponse {
 }
 
 export interface IBookingFormNewProps {
-  form: UseFormReturn<any>;
+  form?: UseFormReturn<any>;
   isLoading: boolean;
   handleFormSubmit: (data: any) => void;
   resetTrigger?: boolean;
