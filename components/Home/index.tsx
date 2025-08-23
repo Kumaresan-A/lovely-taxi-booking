@@ -3,14 +3,13 @@
 import { Button } from "@/components/ui/button";
 
 import Link from "@/components/Common/Link";
-import Image from "next/image";
 
 import { HowItWorks } from "../Home1/HowItWorks";
 import BookingForm from "../Shared/BookingForm";
 
-import InnovaCar from "@/public/car/innova1.png";
 import { Features } from "../Home1/Features";
 import { Testimonials } from "../Home1/Testimonials";
+import ImageSlider from "../Shared/ImageSlider";
 
 const HomeComponent = () => {
   return (
@@ -36,15 +35,8 @@ const HomeComponent = () => {
                 </Link>
               </div>
             </div>
-            <div className="mx-auto lg:mr-0 relative">
-              <Image
-                src={InnovaCar}
-                alt="Taxi Service"
-                width={450}
-                height={550}
-                className="rounded-lg object-cover"
-                priority
-              />
+            <div className="mx-auto lg:mr-0">
+              <ImageSlider />
             </div>
           </div>
         </div>
