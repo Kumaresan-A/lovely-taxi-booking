@@ -1,7 +1,7 @@
 import type { InferInsertModel, InferSelectModel } from "drizzle-orm";
 import { and, eq, like, or } from "drizzle-orm";
 import { db } from "../db/connection";
-import { vehicleTypes } from "../db/tables/vehicle-type.model";
+import { vehicleTypes } from "../db/tables/vehicle-type.table";
 
 // Type for vehicle type row
 export type IVehicleType = InferSelectModel<typeof vehicleTypes>;

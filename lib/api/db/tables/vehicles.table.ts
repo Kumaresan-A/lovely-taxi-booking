@@ -7,7 +7,7 @@ import {
   timestamp,
   varchar,
 } from "drizzle-orm/mysql-core";
-import { vehicleTypes } from "./vehicle-type.model";
+import { vehicleTypes } from "./vehicle-type.table";
 
 export const vehicles = mysqlTable("vehicles", {
   id: serial("id").primaryKey(),

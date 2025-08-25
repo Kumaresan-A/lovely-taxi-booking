@@ -3,7 +3,7 @@ import {
   deleteVehicleTypeController,
   listVehicleTypesController,
   updateVehicleTypeController,
-} from "@/lib/api/vehicle-type/vehicle.controller";
+} from "@/lib/api/vehicle-type/vehicle-type.controller";
 import { NextResponse } from "next/server";
 
 // GET: List vehicle types with optional pagination and search

@@ -10,7 +10,7 @@ import {
   findVehicleTypeById,
   listVehicleTypes,
   updateVehicleType,
-} from "./vehicle.model";
+} from "./vehicle-type.model";
 
 export async function createVehicleTypeController(
   data: z.infer<typeof webVehicleTypeSchema>
