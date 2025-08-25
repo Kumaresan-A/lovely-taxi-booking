@@ -5,6 +5,8 @@ import z from "zod";
 import { FORM_SCHEMA } from "../../../lib/web/Validations/bookingForm.validation";
 import { IBooking } from "../api/bookingApi.types";
 
+export type ITripTypeEnum = "one_way" | "round_trip" | "local";
+
 export interface IVehicleType {
   id: string;
   make: string;
@@ -35,6 +37,7 @@ export interface IVehicleTypeProps {
 
 export interface IBookingRequest extends z.infer<typeof FORM_SCHEMA> {
   price?: number;
+  tripType: ITripTypeEnum;
 }
 
 export interface IBookingResponse {

@@ -7,13 +7,27 @@ import type {
   IBookingResponse,
 } from "../../../src/types/web/bookingPage.types";
 
-export const createBooking = async (
-  bookingData: IBookingRequest
-): Promise<ApiResponse<IBookingResponse>> => {
+export const createBooking = async (bookingData: IBookingRequest) => {
   try {
-    return await apiClient.post<IBookingResponse>(
+    const bookingDataPayload = {
+      trip_type: bookingData.tripType,
+      customer_name: bookingData.customerName,
+      customer_phone: bookingData.customerPhone,
+      pickup_location: bookingData.pickupLocation,
+      pickup_address: bookingData.pickupAddress,
+      dropoff_location: bookingData.dropoffLocation,
+      dropoff_address: bookingData.dropoffAddress,
+      pickup_datetime: bookingData.pickupDateTime,
+      status: bookingData.status,
+      vehicle_type: bookingData.vehicleType,
+      notes: bookingData.notes,
+      return_datetime: bookingData.returnDateTime,
+      local_hours: bookingData.localHours,
+    };
+
+    await apiClient.post<ApiResponse<IBookingResponse>>(
       API_ROUTES.bookings.create,
-      bookingData
+      bookingDataPayload
     );
   } catch (error) {
     CustomCLogs("Error creating booking:", error);

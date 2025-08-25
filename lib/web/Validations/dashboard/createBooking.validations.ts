@@ -36,15 +36,9 @@ export const CREATE_BOOKING_SCHEMA = z.object({
   dropoff_address: z.string().min(2, {
     message: "Dropoff address must be at least 2 characters.",
   }),
-  booking_date: z.string({
-    required_error: "Booking date is required.",
-  }),
-  booking_time_only: z.string({
-    required_error: "Booking time is required.",
-  }),
-  booking_time: z
+  pickup_datetime: z
     .string({
-      required_error: "Booking time is required.",
+      required_error: "Pickup datetime is required.",
     })
     .refine(
       (val) => {
@@ -62,7 +56,7 @@ export const CREATE_BOOKING_SCHEMA = z.object({
         return selectedDate > now;
       },
       {
-        message: "Booking time must be in the future",
+        message: "Pickup datetime must be in the future",
       }
     ),
   status: z
@@ -108,9 +102,7 @@ export const getCreateBookingFormInitialValue = () => {
     pickup_address: "",
     dropoff_location: { lat: 0, lng: 0 },
     dropoff_address: "",
-    booking_date: currentDate,
-    booking_time_only: currentTime,
-    booking_time:
+    pickup_datetime:
       currentDate && currentTime ? `${currentDate}T${currentTime}` : "",
     status: "pending",
     vehicle_type: "",

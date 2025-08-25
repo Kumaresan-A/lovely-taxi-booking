@@ -8,12 +8,12 @@ export const API_ROUTES = {
   },
   // Booking endpoints
   bookings: {
-    base: "/bookings",
+    base: "/dashboard/bookings",
     byId: (id: string) => `/bookings/${id}`,
-    list: "/bookings",
-    create: "/bookings",
-    update: "/bookings",
-    delete: "/bookings",
+    list: "/dashboard/bookings",
+    create: "/dashboard/bookings",
+    update: "/dashboard/bookings",
+    delete: "/dashboard/bookings",
   },
   // User endpoints
   users: {
