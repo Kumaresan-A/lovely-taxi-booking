@@ -33,21 +33,14 @@ export const BookingOperation = () => {
     return prices[vehicleType.toLowerCase()] || 500;
   };
 
-  const handleFormSubmit = (values: IBookingRequest) => {
-    setFormData(values);
-    setIsVehicleModalOpen(true);
-    onSubmitBooking(values);
-  };
-
   const onSubmitBooking = async (values: IBookingRequest) => {
-    setIsLoading(true);
-
     try {
-      const bookingDataPayload = {
-        ...values,
-      };
+      setIsLoading(true);
+      const bookingDataPayload = { ...values };
+      const response = await bookingService.createBooking(bookingDataPayload);
+      console.log("booking response", response);
 
-      await bookingService.createBooking(bookingDataPayload);
+      setIsBookingSuccess(true);
     } catch (error) {
       console.error("Error processing booking:", error);
     } finally {
@@ -55,15 +48,20 @@ export const BookingOperation = () => {
     }
   };
 
+  const handleFormSubmit = (values: IBookingRequest) => {
+    setFormData(values);
+    setIsVehicleModalOpen(true);
+  };
+
   // Using useCallback to memoize the function and prevent unnecessary re-renders
   const handleVehicleSelect = useCallback(
     (vehicleType: string) => {
       if (!vehicleType) return;
-      setIsLoading(true);
       setIsVehicleModalOpen(false);
       setSelectedVehicle(vehicleType);
+      onSubmitBooking({ ...formData, vehicleType: vehicleType });
     },
-    [formData]
+    [formData, onSubmitBooking]
   );
 
   // Memoize the close popup handler as well
@@ -89,10 +87,6 @@ export const BookingOperation = () => {
       if (timeoutId.current) {
         clearTimeout(timeoutId.current);
       }
-      timeoutId.current = setTimeout(() => {
-        setIsBookingSuccess(true);
-        setIsLoading(false);
-      }, 2000);
     }
 
     return () => {
