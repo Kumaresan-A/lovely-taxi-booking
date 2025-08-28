@@ -21,6 +21,11 @@ import {
   ITripTypeEnum,
 } from "@/src/types/web/bookingPage.types";
 import {
+  getCurrentLocationWithAddress,
+  getGeolocationErrorMessage,
+  isGeolocationSupported,
+} from "../../../lib/helpers/location.helpers";
+import {
   FORM_SCHEMA,
   getFormInitialValue,
 } from "../../../lib/web/Validations/bookingForm.validation";
@@ -34,6 +39,7 @@ const BookingFormNew = (props: IBookingFormNewProps) => {
   const [activeTab, setActiveTab] = useState<ITripTypeEnum>(
     TRIP_TYPES.one_way.id
   );
+  const [isGettingLocation, setIsGettingLocation] = useState(false);
 
   const form = useForm({
     resolver: zodResolver(FORM_SCHEMA),
@@ -54,6 +60,35 @@ const BookingFormNew = (props: IBookingFormNewProps) => {
     form.setValue("tripType", activeTab);
     // Don't trigger validation on tab change to avoid showing errors prematurely
   }, [activeTab, form]);
+
+  // Function to get current location and update form fields
+  const handleGetCurrentLocation = async (fieldType: "pickup" | "drop") => {
+    if (!isGeolocationSupported()) {
+      alert("Geolocation is not supported by this browser.");
+      return;
+    }
+
+    setIsGettingLocation(true);
+
+    try {
+      const locationResult = await getCurrentLocationWithAddress();
+
+      // Update the appropriate field
+      if (fieldType === "pickup") {
+        form.setValue("pickupAddress", locationResult.address);
+        form.setValue("pickupLocation", locationResult.coordinates);
+      } else {
+        form.setValue("dropoffAddress", locationResult.address);
+        form.setValue("dropoffLocation", locationResult.coordinates);
+      }
+    } catch (error) {
+      console.error("Error getting location:", error);
+      const errorMessage = getGeolocationErrorMessage(error);
+      alert(errorMessage);
+    } finally {
+      setIsGettingLocation(false);
+    }
+  };
 
   const onSubmit = async (data: any) => {
     // The form validation will be handled automatically by react-hook-form
@@ -176,8 +211,24 @@ const BookingFormNew = (props: IBookingFormNewProps) => {
                       render={({ field }) => (
                         <FormItem>
                           <FormLabel className="flex items-center gap-2 text-sm font-medium">
-                            <MapPin className="h-4 w-4" />
-                            Pickup Location *
+                            <div className="flex justify-between">
+                              <MapPin className="h-4 w-4" />
+                              Pickup Location *
+                              <div className="flex items-center gap-2 mb-2">
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    handleGetCurrentLocation("pickup")
+                                  }
+                                  disabled={isGettingLocation}
+                                  className="text-blue-600 hover:text-blue-800 text-sm font-medium cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                                >
+                                  {isGettingLocation
+                                    ? "Getting location..."
+                                    : "Current Location"}
+                                </button>
+                              </div>
+                            </div>
                           </FormLabel>
                           <FormControl>
                             <Input
@@ -199,9 +250,26 @@ const BookingFormNew = (props: IBookingFormNewProps) => {
                       render={({ field }) => (
                         <FormItem>
                           <FormLabel className="flex items-center gap-2 text-sm font-medium">
-                            <MapPin className="h-4 w-4" />
-                            Drop Location *
+                            <div className="flex justify-between">
+                              <MapPin className="h-4 w-4" />
+                              Drop Location *
+                              <div className="flex items-center gap-2 mb-2">
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    handleGetCurrentLocation("drop")
+                                  }
+                                  disabled={isGettingLocation}
+                                  className="text-blue-600 hover:text-blue-800 text-sm font-medium cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                                >
+                                  {isGettingLocation
+                                    ? "Getting location..."
+                                    : "Current Location"}
+                                </button>
+                              </div>
+                            </div>
                           </FormLabel>
+
                           <FormControl>
                             <Input
                               placeholder="Enter drop address"
