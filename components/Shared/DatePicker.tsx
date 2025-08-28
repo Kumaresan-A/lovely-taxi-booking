@@ -7,9 +7,16 @@ import "react-datepicker/dist/react-datepicker.css";
 interface IDatePickerProps {
   value: string | null;
   onChange: (date: string | null) => void;
+  disabled?: boolean;
+  minDate?: Date;
 }
 
-const CustomDatePicker = ({ value, onChange }: IDatePickerProps) => {
+const CustomDatePicker = ({
+  value,
+  onChange,
+  disabled,
+  minDate,
+}: IDatePickerProps) => {
   const [startDate, setStartDate] = useState<Date | null>(
     value ? new Date(value) : null
   );
@@ -26,9 +33,35 @@ const CustomDatePicker = ({ value, onChange }: IDatePickerProps) => {
     return () => window.removeEventListener("resize", checkMobile);
   }, []);
 
+  // Sync internal state with value prop
+  useEffect(() => {
+    if (value) {
+      // Handle timezone-safe date parsing
+      const [year, month, day] = value.split("-").map(Number);
+      if (year && month && day) {
+        // Create date in local timezone to avoid UTC conversion
+        const newDate = new Date(year, month - 1, day);
+        if (!isNaN(newDate.getTime())) {
+          setStartDate(newDate);
+        }
+      }
+    } else {
+      setStartDate(null);
+    }
+  }, [value]);
+
   const handleDateChange = (date: Date | null) => {
     setStartDate(date);
-    onChange(date ? date.toISOString() : null);
+    if (date) {
+      // Use timezone-safe date formatting to avoid UTC conversion issues
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const day = String(date.getDate()).padStart(2, "0");
+      const dateString = `${year}-${month}-${day}`;
+      onChange(dateString);
+    } else {
+      onChange(null);
+    }
     setIsOpen(false);
   };
 
@@ -60,6 +93,8 @@ const CustomDatePicker = ({ value, onChange }: IDatePickerProps) => {
         popperProps={{
           strategy: "fixed",
         }}
+        disabled={disabled}
+        minDate={minDate}
       />
     </div>
   );

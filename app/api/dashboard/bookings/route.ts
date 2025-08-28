@@ -8,7 +8,7 @@ import {
 import { NextResponse } from "next/server";
 
 // Type for error response
-interface ErrorResponse {
+interface IErrorResponse {
   success: boolean;
   message: string;
   error?: string;
@@ -40,7 +40,7 @@ export async function POST(request: Request) {
       { status: 201 }
     );
   } catch (error: unknown) {
-    const errorResponse: ErrorResponse = {
+    const errorResponse: IErrorResponse = {
       success: false,
       message: "Failed to create booking",
     };

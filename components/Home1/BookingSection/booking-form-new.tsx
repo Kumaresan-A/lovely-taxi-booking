@@ -2,10 +2,11 @@
 
 import { Input } from "@/components/ui/input";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Calendar, Clock, MapPin, Phone, User } from "lucide-react";
+import { Clock, MapPin, Phone, User } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 
+import DateTimePicker from "@/components/Shared/DateTimePicker";
 import { Button } from "@/components/ui/button";
 import {
   Form,
@@ -27,7 +28,6 @@ import {
   BOOKING_FORM_TABS,
   TRIP_TYPES,
 } from "../../../lib/web/constants/booking.constants";
-import TimePicker from "../../ui/time-picker";
 
 const BookingFormNew = (props: IBookingFormNewProps) => {
   const { isLoading, handleFormSubmit, resetTrigger = false } = props;
@@ -38,6 +38,7 @@ const BookingFormNew = (props: IBookingFormNewProps) => {
   const form = useForm({
     resolver: zodResolver(FORM_SCHEMA),
     defaultValues: getFormInitialValue(),
+    mode: "onChange", // Only validate on change, not on mount
   });
 
   // Reset form when resetTrigger changes
@@ -51,9 +52,12 @@ const BookingFormNew = (props: IBookingFormNewProps) => {
   // Update tripType when tab changes
   useEffect(() => {
     form.setValue("tripType", activeTab);
+    // Don't trigger validation on tab change to avoid showing errors prematurely
   }, [activeTab, form]);
 
-  const onSubmit = (data: any) => {
+  const onSubmit = async (data: any) => {
+    // The form validation will be handled automatically by react-hook-form
+    // No need to manually trigger validation here as it's already handled
     const formattedValues = {
       ...data,
       pickupLocation: data.pickupLocation || { lat: 0, lng: 0 },
@@ -211,107 +215,22 @@ const BookingFormNew = (props: IBookingFormNewProps) => {
                       )}
                     />
 
-                    {/* Date and Time Row */}
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      {/* Booking Date */}
-                      <FormField
-                        control={form.control}
-                        name="bookingDate"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel className="flex items-center gap-2 text-sm font-medium">
-                              <Calendar className="h-4 w-4" />
-                              Date *
-                            </FormLabel>
-                            <FormControl>
-                              <Input
-                                type="date"
-                                className="h-11"
-                                {...field}
-                                value={field.value || ""}
-                              />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-
-                      {/* Booking Time */}
-                      <FormField
-                        control={form.control}
-                        name="bookingTime"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel className="flex items-center gap-2 text-sm font-medium">
-                              <Clock className="h-4 w-4" />
-                              Time *
-                            </FormLabel>
-                            <FormControl>
-                              {/* <Input
-                                type="time"
-                                className="h-11"
-                                {...field}
-                                value={field.value || ""}
-                              /> */}
-                              <TimePicker
-                                className="h-11"
-                                {...field}
-                                value={field.value || ""}
-                              />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                    </div>
+                    {/* Pickup Date and Time */}
+                    <DateTimePicker
+                      name="pickupDateTime"
+                      label="Pickup Date & Time"
+                      required={true}
+                    />
 
                     {/* Conditional Fields based on Trip Type */}
                     {activeTab === "round_trip" && (
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        {/* Return Date */}
-                        <FormField
-                          control={form.control}
-                          name="returnDate"
-                          render={({ field }) => (
-                            <FormItem>
-                              <FormLabel className="flex items-center gap-2 text-sm font-medium">
-                                <Calendar className="h-4 w-4" />
-                                Return Date
-                              </FormLabel>
-                              <FormControl>
-                                <Input
-                                  type="date"
-                                  className="h-11"
-                                  {...field}
-                                  value={field.value || ""}
-                                />
-                              </FormControl>
-                              <FormMessage />
-                            </FormItem>
-                          )}
+                      <>
+                        <DateTimePicker
+                          name="returnDateTime"
+                          label="Return Date & Time"
+                          required={true}
                         />
-
-                        {/* Return Time */}
-                        <FormField
-                          control={form.control}
-                          name="returnTime"
-                          render={({ field }) => (
-                            <FormItem>
-                              <FormLabel className="flex items-center gap-2 text-sm font-medium">
-                                <Clock className="h-4 w-4" />
-                                Return Time
-                              </FormLabel>
-                              <FormControl>
-                                <TimePicker
-                                  {...field}
-                                  value={field.value || ""}
-                                />
-                              </FormControl>
-                              <FormMessage />
-                            </FormItem>
-                          )}
-                        />
-                      </div>
+                      </>
                     )}
 
                     {activeTab === "local" && (

@@ -25,7 +25,7 @@ export const createBooking = async (bookingData: IBookingRequest) => {
       local_hours: bookingData.localHours,
     };
 
-    await apiClient.post<ApiResponse<IBookingResponse>>(
+    return await apiClient.post<ApiResponse<IBookingResponse>>(
       API_ROUTES.bookings.create,
       bookingDataPayload
     );

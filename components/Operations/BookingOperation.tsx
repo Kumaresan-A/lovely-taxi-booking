@@ -2,10 +2,14 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { toast } from "sonner";
 import { bookingService } from "../../lib/web/services/bookingService";
 import { getFormInitialValue } from "../../lib/web/Validations/bookingForm.validation";
 import { whatsappService } from "../../lib/web/WhatsAppServices";
-import { IBookingRequest } from "../../src/types/web/bookingPage.types";
+import {
+  IBookingRequest,
+  IBookingResponse,
+} from "../../src/types/web/bookingPage.types";
 import BookingFormNew from "../Home1/BookingSection/booking-form-new";
 import { BookingSuccessModal } from "../Shared/BookingSuccessModal";
 import { VehicleType } from "../Shared/VehicleTypeModal";
@@ -38,9 +42,12 @@ export const BookingOperation = () => {
       setIsLoading(true);
       const bookingDataPayload = { ...values };
       const response = await bookingService.createBooking(bookingDataPayload);
-      console.log("booking response", response);
-
-      setIsBookingSuccess(true);
+      const responseData = response.data as unknown as IBookingResponse;
+      if (responseData?.success) {
+        setIsBookingSuccess(true);
+      } else {
+        toast.error(responseData?.message || "Booking creation failed");
+      }
     } catch (error) {
       console.error("Error processing booking:", error);
     } finally {
