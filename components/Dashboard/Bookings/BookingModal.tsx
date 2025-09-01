@@ -1,5 +1,6 @@
 "use client";
 
+import { BookingOperation } from "@/components/Operations/BookingOperation";
 import { Button } from "@/components/ui/button";
 import {
   Modal,
@@ -8,20 +9,8 @@ import {
   ModalHeader,
   ModalTitle,
 } from "@/components/ui/modal";
-import {
-  createBooking,
-  updateBooking,
-} from "@/lib/web/services/bookingService";
 import { IBookingListTypes } from "@/src/types/web/bookingPage.types";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useEffect, useState } from "react";
-import { useForm } from "react-hook-form";
-import { toast } from "sonner";
-import {
-  CREATE_BOOKING_SCHEMA,
-  getCreateBookingFormInitialValue,
-} from "../../../lib/web/Validations/dashboard/createBooking.validations";
-import BookingForm from "./BookingForm";
+import { useState } from "react";
 
 interface IBookingModalProps {
   isOpen: boolean;
@@ -38,53 +27,7 @@ const BookingModal = ({
   booking,
   mode,
 }: IBookingModalProps) => {
-  const form = useForm<any>({
-    resolver: zodResolver(CREATE_BOOKING_SCHEMA),
-    defaultValues: booking
-      ? {
-          ...booking,
-          booking_date: booking.booking_time.split("T")[0],
-          booking_time_only: booking.booking_time.split("T")[1].substring(0, 5),
-          pickup_location: booking.pickup_location || { lat: 0, lng: 0 },
-          dropoff_location: booking.dropoff_location || {
-            lat: 0,
-            lng: 0,
-          },
-        }
-      : getCreateBookingFormInitialValue(),
-  });
-
-  const [isLoading, setIsLoading] = useState(false);
-  const [resetTrigger, setResetTrigger] = useState(false);
-
-  const handleFormSubmit = async (formData: any) => {
-    setIsLoading(true);
-
-    try {
-      if (mode === "create") {
-        await createBooking(formData);
-        toast.success("Booking created successfully");
-      } else if (mode === "edit" && booking?.id) {
-        await updateBooking(formData, booking.id);
-        toast.success("Booking updated successfully");
-      }
-      onSuccess();
-      onClose();
-      setResetTrigger((prev) => !prev); // Reset form after successful submission
-    } catch (error: any) {
-      console.log("form submit error", error);
-      toast.error(error.message || "Something went wrong");
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  // Reset form when resetTrigger changes
-  useEffect(() => {
-    if (resetTrigger) {
-      form.reset(getCreateBookingFormInitialValue());
-    }
-  }, [resetTrigger, form]);
+  const [isLoading] = useState(false);
 
   const modalTitle = {
     create: "Create New Booking",
@@ -100,12 +43,7 @@ const BookingModal = ({
         </ModalHeader>
 
         <div className="py-4">
-          <BookingForm
-            form={form}
-            isLoading={isLoading}
-            handleFormSubmit={handleFormSubmit}
-            mode={mode}
-          />
+          <BookingOperation />
         </div>
 
         <ModalFooter>

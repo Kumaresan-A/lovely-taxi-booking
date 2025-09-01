@@ -179,7 +179,7 @@ const BookingsComponent: React.FC<IBookingsComponentProps> = ({
             key: "booking_time",
             header: "Booking Time",
             render: (booking: IBookingListTypes) => (
-              <span>{format(new Date(booking.booking_time), "PPp")}</span>
+              <span>{format(new Date(booking.pickup_datetime), "PPp")}</span>
             ),
           },
           {
