@@ -45,8 +45,6 @@ const useVehicleList = (): IUseVehicleListReturn => {
 
       const response = await getVehicles(params);
 
-      console.log("response", response);
-
       if (response.success) {
         setVehicles(response.data);
         setPagination((prev) => ({

@@ -38,6 +38,9 @@ export interface IVehicleTypeProps {
 export interface IBookingRequest extends z.infer<typeof FORM_SCHEMA> {
   price?: number;
   tripType: ITripTypeEnum;
+  fareAmount?: number | null;
+  distance?: number | null;
+  notes?: string | null;
 }
 
 export interface IBookingResponse {

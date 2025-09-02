@@ -76,9 +76,9 @@ const baseBookingSchema = z.object({
     ])
     .default("pending"),
   vehicleType: z.string().optional(),
-  distance: z.number().positive().optional(),
-  fareAmount: z.number().positive().optional(),
-  notes: z.string().optional(),
+  distance: z.number().positive().optional().nullable(),
+  fareAmount: z.number().positive().optional().nullable(),
+  notes: z.string().optional().nullable(),
 });
 
 // Conditional validation based on trip type

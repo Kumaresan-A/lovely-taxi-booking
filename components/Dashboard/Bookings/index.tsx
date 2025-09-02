@@ -22,8 +22,9 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
+import { TRIP_TYPES } from "../../../lib/web/constants/booking.constants";
+import BookingDetailModal from "../../Shared/BookingDetailModal";
 import ErrorModal from "../../Shared/ErrorModal";
-import BookingModal from "./BookingModal";
 import { DeleteBookingConfirmation } from "./DeleteBookingConfirmation";
 
 interface IBookingsComponentProps {
@@ -58,11 +59,12 @@ const BookingsComponent: React.FC<IBookingsComponentProps> = ({
   >();
   const [modalState, setModalState] = useState<{
     isOpen: boolean;
-    mode: "create" | "edit" | "view";
+    mode: "view" | "edit" | "add";
   }>({
     isOpen: false,
-    mode: "create",
+    mode: "view",
   });
+
   const [apiError, setApiError] = useState<{
     title: string;
     message: string;
@@ -75,6 +77,11 @@ const BookingsComponent: React.FC<IBookingsComponentProps> = ({
     isOpen: false,
     bookingId: null,
   });
+
+  const handleAddClick = () => {
+    setSelectedBooking(undefined);
+    setModalState({ isOpen: true, mode: "add" });
+  };
 
   const handleViewClick = (booking: IBookingListTypes) => {
     setSelectedBooking(booking);
@@ -142,14 +149,9 @@ const BookingsComponent: React.FC<IBookingsComponentProps> = ({
       <div className="flex justify-between items-center">
         <h2 className="text-2xl font-bold">Bookings</h2>
         <div className="flex gap-2">
-          <Button
-            onClick={() => {
-              setSelectedBooking(undefined);
-              setModalState({ isOpen: true, mode: "create" });
-            }}
-          >
+          <Button onClick={handleAddClick} variant="outline">
             <Plus className="h-4 w-4 mr-2" />
-            Create Booking
+            Add Booking
           </Button>
           <Button onClick={onRefresh} variant="outline">
             <RefreshCw className="h-4 w-4 mr-2" />
@@ -197,6 +199,28 @@ const BookingsComponent: React.FC<IBookingsComponentProps> = ({
             render: (booking: IBookingListTypes) => (
               <span className="truncate max-w-[200px] block">
                 {booking.dropoff_address}
+              </span>
+            ),
+          },
+          {
+            key: "trip_type",
+            header: "Trip Type",
+            render: (booking: IBookingListTypes) => (
+              <span
+                className="truncate max-w-[200px] block cursor-default"
+                title={
+                  booking.trip_type === TRIP_TYPES.one_way.id
+                    ? "One Way"
+                    : booking.trip_type === TRIP_TYPES.round_trip.id
+                      ? "Round Trip"
+                      : "Local"
+                }
+              >
+                {booking.trip_type === TRIP_TYPES.one_way.id
+                  ? "🚗"
+                  : booking.trip_type === TRIP_TYPES.round_trip.id
+                    ? "🔄"
+                    : "🏠"}
               </span>
             ),
           },
@@ -257,16 +281,18 @@ const BookingsComponent: React.FC<IBookingsComponentProps> = ({
         }}
       />
 
-      <BookingModal
-        isOpen={modalState.isOpen}
-        onClose={() => {
-          setModalState({ isOpen: false, mode: "create" });
-          setSelectedBooking(undefined);
-        }}
-        onSuccess={onRefresh}
-        booking={selectedBooking}
-        mode={modalState.mode}
-      />
+      {modalState.isOpen && (
+        <BookingDetailModal
+          isOpen={modalState.isOpen}
+          onClose={() => {
+            setModalState({ isOpen: false, mode: "view" });
+            setSelectedBooking(undefined);
+          }}
+          onSuccess={onRefresh}
+          booking={selectedBooking}
+          mode={modalState.mode}
+        />
+      )}
 
       <DeleteBookingConfirmation
         isOpen={deleteConfirmation.isOpen}

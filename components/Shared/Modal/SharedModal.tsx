@@ -6,7 +6,7 @@ import {
 } from "@/components/ui/dialog";
 import React from "react";
 
-interface SharedModalProps {
+interface ISharedModalProps {
   /**
    * Title of the modal
    */
@@ -63,7 +63,7 @@ interface SharedModalProps {
  * </SharedModal>
  * ```
  */
-export const SharedModal: React.FC<SharedModalProps> = ({
+export const SharedModal: React.FC<ISharedModalProps> = ({
   title,
   open,
   onOpenChange,

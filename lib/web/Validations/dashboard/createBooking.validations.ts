@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { TRIP_TYPES } from "../../constants/booking.constants";
 
 const locationSchema = z.object({
   lat: z
@@ -17,6 +18,12 @@ const locationSchema = z.object({
 
 export const CREATE_BOOKING_SCHEMA = z.object({
   id: z.number().optional(),
+  tripType: z.enum(
+    [TRIP_TYPES.one_way.id, TRIP_TYPES.round_trip.id, TRIP_TYPES.local.id],
+    {
+      required_error: "Please select a trip type",
+    }
+  ),
   customer_name: z.string().min(2, {
     message: "Full name must be at least 2 characters.",
   }),
@@ -59,6 +66,8 @@ export const CREATE_BOOKING_SCHEMA = z.object({
         message: "Pickup datetime must be in the future",
       }
     ),
+  return_datetime: z.string().optional(),
+  local_hours: z.number().min(1).max(24).optional().nullable(),
   status: z
     .enum([
       "pending",
@@ -66,10 +75,15 @@ export const CREATE_BOOKING_SCHEMA = z.object({
       "in_progress",
       "completed",
       "cancelled",
+      "rejected",
     ] as const)
     .optional()
     .default("pending"),
   vehicle_type: z.string().optional(),
+  fare_amount: z.number().positive().optional().nullable(),
+  price: z.number().positive().optional().nullable(),
+  distance: z.number().positive().optional().nullable(),
+  notes: z.string().optional().nullable(),
 });
 
 export const getCreateBookingFormInitialValue = () => {
@@ -96,6 +110,7 @@ export const getCreateBookingFormInitialValue = () => {
 
   return {
     id: 0,
+    tripType: TRIP_TYPES.one_way.id,
     customer_name: "",
     customer_phone: "",
     pickup_location: { lat: 0, lng: 0 },
@@ -104,7 +119,13 @@ export const getCreateBookingFormInitialValue = () => {
     dropoff_address: "",
     pickup_datetime:
       currentDate && currentTime ? `${currentDate}T${currentTime}` : "",
+    return_datetime: "",
+    local_hours: null,
     status: "pending",
     vehicle_type: "",
+    fare_amount: null,
+    price: null,
+    distance: null,
+    notes: "",
   };
 };
