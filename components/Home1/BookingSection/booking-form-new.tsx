@@ -190,9 +190,11 @@ const BookingFormNew = (props: IBookingFormNewProps) => {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel className="flex items-center gap-2 text-sm font-medium">
-                      <div className="flex justify-between">
-                        <MapPin className="h-4 w-4" />
-                        Pickup Location *
+                      <div className="w-full flex justify-between">
+                        <div className="flex items-center gap-2 text-sm font-medium">
+                          <MapPin className="h-4 w-4" />
+                          Pickup Location *
+                        </div>
                         <div className="flex items-center gap-2 mb-2">
                           <button
                             type="button"
@@ -227,9 +229,11 @@ const BookingFormNew = (props: IBookingFormNewProps) => {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel className="flex items-center gap-2 text-sm font-medium">
-                      <div className="flex justify-between">
-                        <MapPin className="h-4 w-4" />
-                        Drop Location *
+                      <div className="w-full flex justify-between">
+                        <div className="flex items-center gap-2 text-sm font-medium">
+                          <MapPin className="h-4 w-4" />
+                          Drop Location *
+                        </div>
                         <div className="flex items-center gap-2 mb-2">
                           <button
                             type="button"
