@@ -10,6 +10,7 @@ export const createUserSchema = z.object({
     USER_ROLES.ADMIN,
     USER_ROLES.DRIVER,
     USER_ROLES.CUSTOMER,
+    USER_ROLES.OWNER,
   ] as const),
   status: z.enum([
     USER_STATUS.ACTIVE,
@@ -28,6 +29,7 @@ export const updateUserSchema = z.object({
     USER_ROLES.ADMIN,
     USER_ROLES.DRIVER,
     USER_ROLES.CUSTOMER,
+    USER_ROLES.OWNER,
   ] as const),
   status: z.enum([
     USER_STATUS.ACTIVE,

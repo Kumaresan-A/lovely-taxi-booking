@@ -16,12 +16,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
+import type {
   ICreateUserPayload,
   IUpdateUserPayload,
+  IUserRole,
+  IUserStatus,
   IUserTypes,
-  UserRole,
-  UserStatus,
 } from "@/src/types/web/user.types";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2 } from "lucide-react";
@@ -41,9 +41,9 @@ import {
 type IUserRoleType = (typeof USER_ROLES)[keyof typeof USER_ROLES];
 type IUserStatusType = (typeof USER_STATUS)[keyof typeof USER_STATUS];
 
-type CreateUserFormValues = z.infer<typeof createUserSchema>;
-type UpdateUserFormValues = z.infer<typeof updateUserSchema>;
-type FormValues = CreateUserFormValues | UpdateUserFormValues;
+type ICreateUserFormValues = z.infer<typeof createUserSchema>;
+type IUpdateUserFormValues = z.infer<typeof updateUserSchema>;
+type IFormValues = ICreateUserFormValues | IUpdateUserFormValues;
 
 interface IAddEditUserDialogProps {
   user: IUserTypes | null;
@@ -66,7 +66,7 @@ export const AddEditUserDialog: React.FC<IAddEditUserDialogProps> = ({
 }) => {
   const isEditMode = !!user;
 
-  const form = useForm<FormValues>({
+  const form = useForm<IFormValues>({
     resolver: zodResolver(isEditMode ? updateUserSchema : createUserSchema),
     defaultValues: {
       name: "",
@@ -91,11 +91,11 @@ export const AddEditUserDialog: React.FC<IAddEditUserDialogProps> = ({
         status: user.status as IUserStatusType,
         // Set empty string for password in edit mode
         password: "",
-      } as FormValues);
+      } as IFormValues);
     }
   }, [user, form]);
 
-  const onSubmit = async (formData: FormValues) => {
+  const onSubmit = async (formData: IFormValues) => {
     try {
       if (isEditMode && user) {
         // For edit mode
@@ -104,8 +104,8 @@ export const AddEditUserDialog: React.FC<IAddEditUserDialogProps> = ({
           name: formData.name,
           email: formData.email,
           phone: formData.phone,
-          role: formData.role as UserRole,
-          status: formData.status as UserStatus,
+          role: formData.role as IUserRole,
+          status: formData.status as IUserStatus,
         };
 
         // Only include password if it was provided and not empty
@@ -116,13 +116,13 @@ export const AddEditUserDialog: React.FC<IAddEditUserDialogProps> = ({
         await onSave(updateData);
       } else if (!isEditMode) {
         // For create mode - we know password is required here
-        const createData = formData as CreateUserFormValues;
+        const createData = formData as ICreateUserFormValues;
         await onSave({
           name: createData.name,
           email: createData.email,
           phone: createData.phone,
-          role: createData.role as UserRole,
-          status: createData.status as UserStatus,
+          role: createData.role as IUserRole,
+          status: createData.status as IUserStatus,
           password: createData.password,
         });
       }
@@ -255,8 +255,8 @@ export const AddEditUserDialog: React.FC<IAddEditUserDialogProps> = ({
               <FormItem>
                 <FormLabel>Role</FormLabel>
                 <Select
-                  onValueChange={(value: UserRole) => field.onChange(value)}
-                  value={field.value as UserRole}
+                  onValueChange={(value: IUserRole) => field.onChange(value)}
+                  value={field.value as IUserRole}
                 >
                   <FormControl>
                     <SelectTrigger>
@@ -269,6 +269,7 @@ export const AddEditUserDialog: React.FC<IAddEditUserDialogProps> = ({
                       Customer
                     </SelectItem>
                     <SelectItem value={USER_ROLES.DRIVER}>Driver</SelectItem>
+                    <SelectItem value={USER_ROLES.OWNER}>Owner</SelectItem>
                   </SelectContent>
                 </Select>
                 <FormMessage />
@@ -282,8 +283,8 @@ export const AddEditUserDialog: React.FC<IAddEditUserDialogProps> = ({
               <FormItem>
                 <FormLabel>Status</FormLabel>
                 <Select
-                  onValueChange={(value: UserStatus) => field.onChange(value)}
-                  value={field.value as UserStatus}
+                  onValueChange={(value: IUserStatus) => field.onChange(value)}
+                  value={field.value as IUserStatus}
                 >
                   <FormControl>
                     <SelectTrigger>
