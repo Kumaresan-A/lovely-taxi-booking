@@ -12,6 +12,7 @@ import {
   deleteVehicle,
   updateVehicle,
 } from "@/lib/web/services/vehicleService";
+import { IVehicleType } from "@/src/types/web/vehicleType.types";
 import { MoreHorizontal, Pencil, Plus, RefreshCw, Trash } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -25,6 +26,8 @@ interface IVehiclesComponentProps {
   isLoading: boolean;
   error: string | null;
   pagination: IPaginationResponse;
+  vehicleTypes: IVehicleType[];
+  isLoadingVehicleTypes: boolean;
   onRefresh: () => void;
   onPageChange: (page: number) => void;
   onLimitChange: (limit: number) => void;
@@ -35,9 +38,11 @@ const VehiclesComponent: React.FC<IVehiclesComponentProps> = ({
   isLoading,
   error: initialError,
   pagination,
+  isLoadingVehicleTypes,
   onRefresh,
   onPageChange,
   onLimitChange,
+  vehicleTypes,
 }) => {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
@@ -260,6 +265,8 @@ const VehiclesComponent: React.FC<IVehiclesComponentProps> = ({
           onClose={() => setIsDialogOpen(false)}
           isSaving={isSaving}
           vehicle={selectedVehicle}
+          vehicleTypes={vehicleTypes}
+          isLoadingVehicleTypes={isLoadingVehicleTypes}
         />
       )}
     </div>

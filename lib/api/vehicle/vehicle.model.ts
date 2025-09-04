@@ -182,16 +182,25 @@ export const deleteVehicle = async (id: number): Promise<void> => {
 };
 
 // List vehicles with optional search, pagination
-export interface ListVehiclesParams {
-  search?: string;
+export interface IListVehiclesParams {
   page?: number;
   limit?: number;
+  search?: string;
+  model?: string;
+  status?: string;
+  isActive?: string;
 }
 export const listVehicles = async ({
-  search = "",
   page = 1,
   limit = 10,
-}: ListVehiclesParams): Promise<{ result: IVehicle[]; totalCount: number }> => {
+  search = "",
+  model = "",
+  status = "",
+  isActive = "",
+}: IListVehiclesParams): Promise<{
+  result: IVehicle[];
+  totalCount: number;
+}> => {
   const offset = (page - 1) * limit;
   const conditions = [];
   if (search) {
@@ -205,6 +214,16 @@ export const listVehicles = async ({
       )
     );
   }
+  if (model) {
+    conditions.push(or(eq(vehicles.model, model)));
+  }
+  if (status) {
+    conditions.push(or(eq(vehicles.status, status)));
+  }
+  if (isActive) {
+    conditions.push(or(eq(vehicles.is_active, isActive === "yes" ? 1 : 0)));
+  }
+
   const baseQuery = db
     .select({
       id: vehicles.id,

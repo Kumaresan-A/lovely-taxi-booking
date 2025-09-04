@@ -26,33 +26,36 @@ import {
   webVehicleInitialState,
   webVehicleSchema,
 } from "@/lib/web/Validations/dashboard/vehicle.validations";
+import { IVehicleType } from "@/src/types/web/vehicleType.types";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2 } from "lucide-react";
-import React, { useEffect } from "react";
+import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import * as z from "zod";
 import { IVehicle } from "../../../src/types/web/vehiclePage.types";
-import { useVehicleTypes } from "../../Operations/Dashboard/vehicleTypesOperation";
 
 type IVehicleFormValues = z.infer<typeof webVehicleSchema>;
 
 export interface IAddEditVehicleDialogProps {
   vehicle?: IVehicle | null; // Add vehicle prop for edit mode
   open: boolean;
+  vehicleTypes: IVehicleType[];
+  isLoadingVehicleTypes: boolean;
   onSave: (vehicleData: IVehicle) => Promise<void>;
   isSaving: boolean;
   onClose: () => void;
 }
 
-export const AddEditVehicleDialog: React.FC<IAddEditVehicleDialogProps> = ({
+export const AddEditVehicleDialog = ({
   vehicle,
   open,
+  vehicleTypes,
+  isLoadingVehicleTypes,
   onSave,
   isSaving,
   onClose,
-}) => {
+}: IAddEditVehicleDialogProps) => {
   const isEditMode = !!vehicle;
-  const { vehicleTypes, isLoading: isLoadingVehicleTypes } = useVehicleTypes();
 
   const form = useForm<IVehicleFormValues>({
     resolver: zodResolver(webVehicleSchema),
@@ -162,7 +165,11 @@ export const AddEditVehicleDialog: React.FC<IAddEditVehicleDialogProps> = ({
                       <Select
                         onValueChange={(value) => field.onChange(value)}
                         value={field.value?.toString()}
-                        disabled={isLoadingVehicleTypes}
+                        disabled={
+                          isLoadingVehicleTypes ||
+                          !vehicleTypes ||
+                          vehicleTypes.length === 0
+                        }
                       >
                         <FormControl>
                           <SelectTrigger>
@@ -170,7 +177,7 @@ export const AddEditVehicleDialog: React.FC<IAddEditVehicleDialogProps> = ({
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
-                          {vehicleTypes.map((type) => (
+                          {vehicleTypes.map((type: IVehicleType) => (
                             <SelectItem
                               key={type.id}
                               value={type.id?.toString() || ""}

@@ -42,9 +42,9 @@ export interface IGetVehiclesParams {
   page?: number;
   limit?: number;
   search?: string;
-  type?: string;
+  model?: string;
   status?: string;
-  isActive?: boolean;
+  isActive?: string;
 }
 
 // Return type for useVehicleList hook
@@ -60,16 +60,16 @@ export interface IUseVehicleListReturn {
   };
   filters: {
     search: string;
-    type: string;
+    model: string;
     status: string;
-    isActive: boolean | null;
+    isActive: string;
   };
   setPage: (page: number) => void;
   setLimit: (limit: number) => void;
   setSearch: (search: string) => void;
   setTypeFilter: (type: string) => void;
   setStatusFilter: (status: string) => void;
-  setIsActiveFilter: (isActive: boolean | null) => void;
+  setIsActiveFilter: (isActive: string) => void;
   refreshVehicles: () => void;
 }
 

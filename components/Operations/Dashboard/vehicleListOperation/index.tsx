@@ -24,9 +24,9 @@ const useVehicleList = (): IUseVehicleListReturn => {
   // Filters state
   const [filters, setFilters] = useState({
     search: "",
-    type: "",
+    model: "",
     status: "",
-    isActive: null as boolean | null,
+    isActive: "",
   });
 
   const fetchVehicles = useCallback(async () => {
@@ -39,9 +39,9 @@ const useVehicleList = (): IUseVehicleListReturn => {
         limit: pagination.limit,
       };
       if (filters.search) params.search = filters.search;
-      if (filters.type) params.type = filters.type;
+      if (filters.model) params.model = filters.model;
       if (filters.status) params.status = filters.status;
-      if (filters.isActive !== null) params.isActive = filters.isActive;
+      if (filters.isActive) params.isActive = filters.isActive;
 
       const response = await getVehicles(params);
 
@@ -72,11 +72,11 @@ const useVehicleList = (): IUseVehicleListReturn => {
     setPagination((prev) => ({ ...prev, limit }));
   const setSearch = (search: string) =>
     setFilters((prev) => ({ ...prev, search }));
-  const setTypeFilter = (type: string) =>
-    setFilters((prev) => ({ ...prev, type }));
+  const setTypeFilter = (model: string) =>
+    setFilters((prev) => ({ ...prev, model }));
   const setStatusFilter = (status: string) =>
     setFilters((prev) => ({ ...prev, status }));
-  const setIsActiveFilter = (isActive: boolean | null) =>
+  const setIsActiveFilter = (isActive: string) =>
     setFilters((prev) => ({ ...prev, isActive }));
 
   const refreshVehicles = () => fetchVehicles();
