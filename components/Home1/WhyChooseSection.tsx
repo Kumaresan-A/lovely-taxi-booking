@@ -1,9 +1,9 @@
-import { Clock, Star, Phone } from "lucide-react";
+import { Clock, Phone, Star } from "lucide-react";
 import { Card, CardContent } from "../ui/card";
 
 export const WhyChooseSection = () => {
   return (
-    <section className="py-16 bg-muted/30">
+    <section className="py-12 md:py-24 lg:py-32 bg-teal-50">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-12">
           <h2 className="text-3xl font-bold mb-4">Why Choose TaxiGo?</h2>

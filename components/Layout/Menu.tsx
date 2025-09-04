@@ -8,10 +8,6 @@ const Menu = () => {
         href: "/",
       },
       {
-        label: "Home1",
-        href: "/home1",
-      },
-      {
         label: "Services",
         href: "#services",
       },
