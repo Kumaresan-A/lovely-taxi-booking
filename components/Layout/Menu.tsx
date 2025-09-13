@@ -1,5 +1,6 @@
 import Link from "@/components/Common/Link";
 import { useMemo } from "react";
+import { PAGE_ROUTES } from "../../lib/web/constants/router.constants";
 const Menu = () => {
   const menuList = useMemo(() => {
     return [
@@ -9,16 +10,16 @@ const Menu = () => {
       },
       {
         label: "Services",
-        href: "#services",
+        href: PAGE_ROUTES.SERVICES,
       },
-      {
+      /* {
         label: "How It Works",
         href: "#how-it-works",
       },
       {
         label: "Testimonials",
         href: "#testimonials",
-      },
+      }, */
     ];
   }, []);
 

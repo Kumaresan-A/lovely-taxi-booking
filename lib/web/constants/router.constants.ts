@@ -8,6 +8,7 @@ export const PAGE_ROUTES = {
   LOGOUT: "/logout",
   SETTINGS: "/settings",
   NOT_FOUND: "/404",
+  SERVICES: "/services",
 
   // Auth routes
   AUTH: {
