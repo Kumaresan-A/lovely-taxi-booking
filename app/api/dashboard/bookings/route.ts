@@ -1,9 +1,14 @@
 /* eslint-disable no-undef */
-import { createBookingFromApi, deleteBookingFromApi, getBookingsFromApi, updateBookingFromApi } from '@/lib/api/booking/booking.controller';
-import { NextResponse } from 'next/server';
+import {
+  createBookingFromApi,
+  deleteBookingFromApi,
+  getBookingsFromApi,
+  updateBookingFromApi,
+} from "@/lib/api/booking/booking.controller";
+import { NextResponse } from "next/server";
 
 // Type for error response
-interface ErrorResponse {
+interface IErrorResponse {
   success: boolean;
   message: string;
   error?: string;
@@ -11,12 +16,14 @@ interface ErrorResponse {
 }
 
 // Type guard for error objects
-const isErrorWithMessage = (error: unknown): error is { message: string; stack?: string } => {
+const isErrorWithMessage = (
+  error: unknown
+): error is { message: string; stack?: string } => {
   return (
-    typeof error === 'object' &&
+    typeof error === "object" &&
     error !== null &&
-    'message' in error &&
-    typeof (error as { message: unknown }).message === 'string'
+    "message" in error &&
+    typeof (error as { message: unknown }).message === "string"
   );
 };
 
@@ -24,18 +31,21 @@ export async function POST(request: Request) {
   try {
     const requestData = await request.json();
     const newBooking = await createBookingFromApi(requestData);
-    return NextResponse.json({
-      success: true,
-      data: newBooking,
-      message: 'Booking created successfully!'
-    }, { status: 201 });
+    return NextResponse.json(
+      {
+        success: true,
+        data: newBooking,
+        message: "Booking created successfully!",
+      },
+      { status: 201 }
+    );
   } catch (error: unknown) {
-    const errorResponse: ErrorResponse = {
+    const errorResponse: IErrorResponse = {
       success: false,
-      message: 'Failed to create booking',
+      message: "Failed to create booking",
     };
     if (isErrorWithMessage(error)) {
-      if (process.env.NODE_ENV === 'development') {
+      if (process.env.NODE_ENV === "development") {
         errorResponse.error = error.message;
         errorResponse.stack = error.stack;
       }
@@ -47,14 +57,9 @@ export async function POST(request: Request) {
   }
 }
 
-
-
-
 export async function GET(request: Request) {
   try {
-    const { searchParams } = new URL(request.url);
-    const params = Object.fromEntries(searchParams.entries());
-    const bookings = await getBookingsFromApi(params);
+    const bookings = await getBookingsFromApi();
     return NextResponse.json({
       success: true,
       data: bookings,
@@ -62,19 +67,18 @@ export async function GET(request: Request) {
   } catch (error: any) {
     const status = (error as any).status || 500;
     return NextResponse.json(
-      { success: false, message: error.message || 'Failed to fetch bookings' },
+      { success: false, message: error.message || "Failed to fetch bookings" },
       { status }
     );
   }
 }
-
 
 export async function PUT(request: Request) {
   try {
     const { id, ...updateData } = await request.json();
     if (!id) {
       return NextResponse.json(
-        { success: false, message: 'Booking ID is required' },
+        { success: false, message: "Booking ID is required" },
         { status: 400 }
       );
     }
@@ -83,29 +87,31 @@ export async function PUT(request: Request) {
   } catch (error: any) {
     const status = (error as any).status || 500;
     return NextResponse.json(
-      { success: false, message: error.message || 'Failed to update booking' },
+      { success: false, message: error.message || "Failed to update booking" },
       { status }
     );
   }
 }
 
-
 export async function DELETE(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
-    const id = searchParams.get('id');
+    const id = searchParams.get("id");
     if (!id) {
       return NextResponse.json(
-        { success: false, message: 'Booking ID is required' },
+        { success: false, message: "Booking ID is required" },
         { status: 400 }
       );
     }
     await deleteBookingFromApi(Number(id));
-    return NextResponse.json({ success: true, message: 'Booking deleted successfully' });
+    return NextResponse.json({
+      success: true,
+      message: "Booking deleted successfully",
+    });
   } catch (error: any) {
     const status = (error as any).status || 500;
     return NextResponse.json(
-      { success: false, message: error.message || 'Failed to delete booking' },
+      { success: false, message: error.message || "Failed to delete booking" },
       { status }
     );
   }

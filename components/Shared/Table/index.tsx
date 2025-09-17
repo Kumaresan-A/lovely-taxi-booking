@@ -15,8 +15,8 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import {
-  ITableProps,
   ITableColumn,
+  ITableProps,
 } from "../../../src/types/shared/table.types";
 
 export function Table<T>({
@@ -32,7 +32,8 @@ export function Table<T>({
     if (column.render) {
       return column.render(item);
     }
-    return String(item[column.key as keyof T] || "");
+    const value = item[column.key as keyof T];
+    return value !== undefined && value !== null ? String(value) : "";
   };
 
   return (

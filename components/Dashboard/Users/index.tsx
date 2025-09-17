@@ -1,4 +1,3 @@
-import { ErrorModal } from "@/components/Shared/ErrorModal";
 import { Table } from "@/components/Shared/Table";
 import { Button } from "@/components/ui/button";
 import {
@@ -77,9 +76,7 @@ const UsersComponent: React.FC<UsersComponentProps> = ({
   const [selectedUser, setSelectedUser] = useState<IUserTypes | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const [error, setError] = useState<{ title: string; message: string } | null>(
-    null
-  );
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isDeleting, setIsDeleting] = useState<string | null>(null);
 
   const handleEditClick = (user: IUserTypes) => {
@@ -112,13 +109,24 @@ const UsersComponent: React.FC<UsersComponentProps> = ({
       setIsDialogOpen(false);
     } catch (error: any) {
       console.error("Error saving user:", error);
-      setError({
-        title: `Failed to ${"id" in userData ? "update" : "create"} user`,
-        message:
+      // Handle field validation errors
+      if (error.response?.data?.errors) {
+        const fieldErrors = error.response.data.errors;
+        const errorMessages = fieldErrors
+          .map(
+            (err: { field: string; message: string }) =>
+              `${err.field}: ${err.message}`
+          )
+          .join("\n");
+        setErrorMessage(errorMessages);
+      } else {
+        setErrorMessage(
           error.response?.data?.message ||
-          error.message ||
-          "An unknown error occurred",
-      });
+            error.message ||
+            "An unknown error occurred"
+        );
+      }
+      toast.error("User creation failed");
     } finally {
       setIsSaving(false);
     }
@@ -132,13 +140,23 @@ const UsersComponent: React.FC<UsersComponentProps> = ({
       onRefresh();
     } catch (error: any) {
       console.error("Error deleting user:", error);
-      setError({
-        title: "Failed to delete user",
-        message:
+      // Handle field validation errors
+      if (error.response?.data?.errors) {
+        const fieldErrors = error.response.data.errors;
+        const errorMessages = fieldErrors
+          .map(
+            (err: { field: string; message: string }) =>
+              `${err.field}: ${err.message}`
+          )
+          .join("\n");
+        setErrorMessage(errorMessages);
+      } else {
+        setErrorMessage(
           error.response?.data?.message ||
-          error.message ||
-          "An unknown error occurred",
-      });
+            error.message ||
+            "An unknown error occurred"
+        );
+      }
     } finally {
       setIsDeleting(null);
     }
@@ -278,20 +296,13 @@ const UsersComponent: React.FC<UsersComponentProps> = ({
         onRowClick={handleEditClick}
       />
 
-      {/* Error Modal */}
-      <ErrorModal
-        isOpen={!!error}
-        onClose={() => setError(null)}
-        title={error?.title || "Error"}
-        errorMessage={error?.message || "An unknown error occurred"}
-      />
-
       <AddEditUserDialog
         user={selectedUser}
         open={isDialogOpen}
         onOpenChange={setIsDialogOpen}
         onSave={handleSaveUser}
         isSaving={isSaving}
+        errorMessage={errorMessage}
       />
     </div>
   );

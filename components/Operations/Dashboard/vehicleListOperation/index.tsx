@@ -24,32 +24,36 @@ const useVehicleList = (): IUseVehicleListReturn => {
   // Filters state
   const [filters, setFilters] = useState({
     search: "",
-    type: "",
+    model: "",
     status: "",
-    isActive: null as boolean | null,
+    isActive: "",
   });
 
   const fetchVehicles = useCallback(async () => {
     try {
       setIsLoading(true);
+      setError(null);
+
       const params: IGetVehiclesParams = {
         page: pagination.page,
         limit: pagination.limit,
       };
       if (filters.search) params.search = filters.search;
-      if (filters.type) params.type = filters.type;
+      if (filters.model) params.model = filters.model;
       if (filters.status) params.status = filters.status;
-      if (filters.isActive !== null) params.isActive = filters.isActive;
+      if (filters.isActive) params.isActive = filters.isActive;
+
       const response = await getVehicles(params);
-      if (response.data?.success) {
-        setVehicles(response.data.data);
+
+      if (response.success) {
+        setVehicles(response.data);
         setPagination((prev) => ({
           ...prev,
-          total: response.data?.pagination?.total || 0,
-          totalPages: response.data?.pagination?.totalPages || 1,
+          total: response.pagination?.total || 0,
+          totalPages: response.pagination?.totalPages || 1,
         }));
       } else {
-        setError(response.data?.error || "Failed to load vehicles");
+        setError(response.error || "Failed to load vehicles");
       }
     } catch (err) {
       setError("An error occurred while fetching vehicles");
@@ -68,12 +72,13 @@ const useVehicleList = (): IUseVehicleListReturn => {
     setPagination((prev) => ({ ...prev, limit }));
   const setSearch = (search: string) =>
     setFilters((prev) => ({ ...prev, search }));
-  const setTypeFilter = (type: string) =>
-    setFilters((prev) => ({ ...prev, type }));
+  const setTypeFilter = (model: string) =>
+    setFilters((prev) => ({ ...prev, model }));
   const setStatusFilter = (status: string) =>
     setFilters((prev) => ({ ...prev, status }));
-  const setIsActiveFilter = (isActive: boolean | null) =>
+  const setIsActiveFilter = (isActive: string) =>
     setFilters((prev) => ({ ...prev, isActive }));
+
   const refreshVehicles = () => fetchVehicles();
 
   return {

@@ -5,10 +5,10 @@ import { Zap as LightningBoltIcon, X } from "lucide-react";
 import { useState } from "react";
 import { excludeUndefined } from "../../lib/helpers/common.helpers";
 import { cn } from "../../lib/uiClassMerge";
-import { VEHICLE_TYPES } from "../../lib/web/constants/booking.constants";
+import { VEHICLE_TYPES_LIST } from "../../lib/web/constants/booking.constants";
 import { IVehicleType } from "../../src/types/web/bookingPage.types";
 
-interface VehicleTypeProps {
+interface IVehicleTypeProps {
   handleVehicleSelectAction: (vehicle: string) => void;
   handleClosePopupAction: () => void;
 }
@@ -16,7 +16,7 @@ interface VehicleTypeProps {
 export const VehicleType = ({
   handleVehicleSelectAction,
   handleClosePopupAction,
-}: VehicleTypeProps) => {
+}: IVehicleTypeProps) => {
   const [selectedVehicle, setSelectedVehicle] = useState<IVehicleType | null>(
     null
   );
@@ -99,7 +99,7 @@ export const VehicleType = ({
 
   const renderMobileView = () => (
     <div className="space-y-4 md:hidden">
-      {VEHICLE_TYPES.map((vehicle: IVehicleType) => {
+      {VEHICLE_TYPES_LIST.map((vehicle: IVehicleType) => {
         const vehicleDetails = getVehicleDetails(vehicle);
         const totalFare = getVehicleFare(vehicle);
 
@@ -202,7 +202,7 @@ export const VehicleType = ({
   const renderDesktopView = () => (
     <div className="hidden md:block space-y-4">
       <div className="grid grid-cols-1 gap-4">
-        {VEHICLE_TYPES.map((vehicle: IVehicleType) => {
+        {VEHICLE_TYPES_LIST.map((vehicle: IVehicleType) => {
           const vehicleDetails = getVehicleDetails(vehicle);
           const totalFare = getVehicleFare(vehicle);
 
@@ -344,7 +344,7 @@ export const VehicleType = ({
           <div className="flex justify-between items-center">
             <div>
               <h2 className="text-2xl font-bold">
-                Available Vehicles ({VEHICLE_TYPES.length})
+                Available Vehicles ({VEHICLE_TYPES_LIST.length})
               </h2>
               <p className="text-gray-600">
                 Select your preferred vehicle and driver

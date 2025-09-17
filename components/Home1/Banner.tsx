@@ -1,8 +1,8 @@
-import Link from "@/components/Common/Link";
-import { BookingOperation } from "@/components/Operations/BookingOperation";
 import { Button } from "@/components/ui/button";
+import { Link } from "lucide-react";
+import ImageSlider from "../Shared/ImageSlider";
 
-const BookingSection = () => {
+export const Banner = () => {
   return (
     <section className="py-12 md:py-24 lg:py-32 bg-gradient-to-r from-rose-100 to-teal-100">
       <div className="container px-4 md:px-6">
@@ -23,23 +23,13 @@ const BookingSection = () => {
                   Book Now
                 </Button>
               </Link>
-              {/*                     <Link href="#download">
-                      <Button size="lg" variant="outline" className="px-8">
-                        Download App
-                      </Button>
-                    </Link> */}
             </div>
           </div>
-
-          <div className="flex flex-col space-y-4 justify-end">
-            <div className="w-[60%] mr-0">
-              <BookingOperation />
-            </div>
+          <div className="mx-auto lg:mr-0">
+            <ImageSlider />
           </div>
         </div>
       </div>
     </section>
   );
 };
-
-export default BookingSection;

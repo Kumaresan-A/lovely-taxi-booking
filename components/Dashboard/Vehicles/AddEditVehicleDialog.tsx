@@ -26,9 +26,10 @@ import {
   webVehicleInitialState,
   webVehicleSchema,
 } from "@/lib/web/Validations/dashboard/vehicle.validations";
+import { IVehicleType } from "@/src/types/web/vehicleType.types";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2 } from "lucide-react";
-import React, { useEffect } from "react";
+import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import * as z from "zod";
 import { IVehicle } from "../../../src/types/web/vehiclePage.types";
@@ -38,18 +39,22 @@ type IVehicleFormValues = z.infer<typeof webVehicleSchema>;
 export interface IAddEditVehicleDialogProps {
   vehicle?: IVehicle | null; // Add vehicle prop for edit mode
   open: boolean;
+  vehicleTypes: IVehicleType[];
+  isLoadingVehicleTypes: boolean;
   onSave: (vehicleData: IVehicle) => Promise<void>;
   isSaving: boolean;
   onClose: () => void;
 }
 
-export const AddEditVehicleDialog: React.FC<IAddEditVehicleDialogProps> = ({
+export const AddEditVehicleDialog = ({
   vehicle,
   open,
+  vehicleTypes,
+  isLoadingVehicleTypes,
   onSave,
   isSaving,
   onClose,
-}) => {
+}: IAddEditVehicleDialogProps) => {
   const isEditMode = !!vehicle;
 
   const form = useForm<IVehicleFormValues>({
@@ -85,7 +90,7 @@ export const AddEditVehicleDialog: React.FC<IAddEditVehicleDialogProps> = ({
         status: vehicle.status as (typeof webVehicleInitialState)["status"],
       });
     } else {
-      form.reset();
+      form.reset({ ...webVehicleInitialState });
     }
   }, [vehicle, form]);
 
@@ -102,7 +107,7 @@ export const AddEditVehicleDialog: React.FC<IAddEditVehicleDialogProps> = ({
             onSubmit={form.handleSubmit(onSubmit)}
             className="flex-1 flex flex-col h-40"
           >
-            <div className="flex-1 overflow-y-auto px-2">
+            <div className="flex-1 overflow-y-auto px-2 py-2">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <FormField
                   control={form.control}
@@ -147,6 +152,41 @@ export const AddEditVehicleDialog: React.FC<IAddEditVehicleDialogProps> = ({
                           value={field.value || ""}
                         />
                       </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="vehicle_type_id"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Vehicle Type</FormLabel>
+                      <Select
+                        onValueChange={(value) => field.onChange(value)}
+                        value={field.value?.toString()}
+                        disabled={
+                          isLoadingVehicleTypes ||
+                          !vehicleTypes ||
+                          vehicleTypes.length === 0
+                        }
+                      >
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select Vehicle Type" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          {vehicleTypes.map((type: IVehicleType) => (
+                            <SelectItem
+                              key={type.id}
+                              value={type.id?.toString() || ""}
+                            >
+                              {type.name}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
                       <FormMessage />
                     </FormItem>
                   )}

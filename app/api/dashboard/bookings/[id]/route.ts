@@ -1,0 +1,104 @@
+/* eslint-disable no-undef */
+import {
+  deleteBookingFromApi,
+  getBookingByIdFromApi,
+  updateBookingFromApi,
+} from "@/lib/api/booking/booking.controller";
+import { NextResponse } from "next/server";
+
+export async function GET(
+  _request: Request,
+  { params }: { params: { id: string } }
+) {
+  const id = Number(params.id);
+  if (Number.isNaN(id)) {
+    return NextResponse.json(
+      { success: false, message: "Invalid booking id" },
+      { status: 400 }
+    );
+  }
+
+  try {
+    const booking = await getBookingByIdFromApi(id);
+    if (!booking) {
+      return NextResponse.json(
+        { success: false, message: "The requested resource was not found" },
+        { status: 404 }
+      );
+    }
+    return NextResponse.json({ success: true, data: booking });
+  } catch (error: any) {
+    return NextResponse.json(
+      {
+        success: false,
+        message: error?.message || "Failed to fetch booking",
+      },
+      { status: error?.status || 500 }
+    );
+  }
+}
+
+export async function PUT(
+  request: Request,
+  { params }: { params: { id: string } }
+) {
+  const id = Number(params.id);
+  if (Number.isNaN(id)) {
+    return NextResponse.json(
+      { success: false, message: "Invalid booking id" },
+      { status: 400 }
+    );
+  }
+
+  try {
+    const updateData = await request.json();
+    const updated = await updateBookingFromApi(id, updateData);
+    if (!updated) {
+      return NextResponse.json(
+        { success: false, message: "The requested resource was not found" },
+        { status: 404 }
+      );
+    }
+    return NextResponse.json({ success: true, data: updated });
+  } catch (error: any) {
+    return NextResponse.json(
+      {
+        success: false,
+        message: error?.message || "Failed to update booking",
+      },
+      { status: error?.status || 500 }
+    );
+  }
+}
+
+export async function DELETE(
+  _request: Request,
+  { params }: { params: { id: string } }
+) {
+  const id = Number(params.id);
+  if (Number.isNaN(id)) {
+    return NextResponse.json(
+      { success: false, message: "Invalid booking id" },
+      { status: 400 }
+    );
+  }
+
+  try {
+    const deleted = await deleteBookingFromApi(id);
+    if (!deleted) {
+      return NextResponse.json(
+        { success: false, message: "The requested resource was not found" },
+        { status: 404 }
+      );
+    }
+    return NextResponse.json({ success: true, message: "Booking deleted" });
+  } catch (error: any) {
+    return NextResponse.json(
+      {
+        success: false,
+        message: error?.message || "Failed to delete booking",
+      },
+      { status: error?.status || 500 }
+    );
+  }
+}

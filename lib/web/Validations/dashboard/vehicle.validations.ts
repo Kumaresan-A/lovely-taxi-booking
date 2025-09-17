@@ -22,6 +22,7 @@ export const webVehicleSchema = z.object({
   puc_expiry_date: z.string().min(1, "Required").nullable(),
   status: z.enum(["active", "inactive", "suspended"]).nullable(),
   is_active: z.coerce.boolean().nullable(),
+  vehicle_type_id: z.coerce.number().int().positive("Vehicle type is required"),
 });
 
 export const webVehicleInitialState: IVehicleFormValues = {
@@ -40,4 +41,5 @@ export const webVehicleInitialState: IVehicleFormValues = {
   puc_expiry_date: "",
   status: "active",
   is_active: true,
+  vehicle_type_id: 0,
 };

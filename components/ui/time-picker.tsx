@@ -1,146 +1,172 @@
-'use client';
+import { useEffect, useRef, useState } from "react";
+import DatePicker from "react-datepicker";
+import "react-datepicker/dist/react-datepicker.css";
 
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
-import { cn } from '@/lib/uiClassMerge';
-import { useEffect, useState } from 'react';
-import { IS_BROWSER } from '../../lib/web/constants/common.constants';
+// Custom styles for the time picker (similar to DatePicker)
+const TIME_PICKER_CUSTOM_STYLE = `
+  .react-datepicker-wrapper {
+    width: 100%;
+  }
+  .react-datepicker__input-container {
+    width: 100%;
+  }
+  .react-datepicker-popper {
+    z-index: 50;
+  }
+  .react-datepicker {
+    font-family: inherit;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    background-color: white;
+  }
+  .react-datepicker__header {
+    background-color: #f8f9fa;
+    border-bottom: 1px solid #e2e8f0;
+    border-top-left-radius: 8px;
+    border-top-right-radius: 8px;
+    padding-top: 8px;
+  }
+  .react-datepicker__time-container {
+    border-left: 1px solid #e2e8f0;
+  }
+  .react-datepicker__time {
+    background-color: white;
+  }
+  .react-datepicker__time-box {
+    border: none;
+  }
+  .react-datepicker__time-list-item {
+    height: 2rem;
+    line-height: 2rem;
+    padding: 0 0.5rem;
+    color: #1e293b;
+  }
+  .react-datepicker__time-list-item:hover {
+    background-color: #f1f5f9;
+  }
+  .react-datepicker__time-list-item--selected {
+    background-color: #000 !important;
+    color: white !important;
+    font-weight: 600;
+  }
+  .react-datepicker__triangle {
+    display: none;
+  }
 
-interface ITimePickerProps {
+  @media (max-width: 639px) {
+    .react-datepicker-popper {
+      position: fixed !important;
+      top: 50% !important;
+      left: 50% !important;
+      transform: translate(-50%, -50%) !important;
+      z-index: 9999;
+    }
+    .mobile-time-picker {
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04) !important;
+    }
+    /* Mobile backdrop */
+    .mobile-time-picker-backdrop {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: rgba(0, 0, 0, 0.5);
+      z-index: 9998;
+    }
+  }
+`;
+
+interface ITimePicker12Hour {
   value: string;
-  onTimeChangeAction: (time24: string) => void;
+  onChange: (time: string) => void;
   className?: string;
+  disabled?: boolean;
 }
 
-// Format Date object to HH:mm string
-const formatTime24 = (date: Date): string => {
-  return `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
-};
+const TimePicker = ({
+  onChange,
+  value,
+  disabled,
+  className,
+}: ITimePicker12Hour) => {
+  const [selectedTime, setSelectedTime] = useState<Date | null>(null);
+  const [isMobile, setIsMobile] = useState(false);
+  const [isOpen, setIsOpen] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
 
-// Static time options in 30-minute intervals for 24 hours
-const TIME_OPTIONS = [
-  { value: '00:00', label: '12:00 AM' },
-  { value: '00:30', label: '12:30 AM' },
-  { value: '01:00', label: '1:00 AM' },
-  { value: '01:30', label: '1:30 AM' },
-  { value: '02:00', label: '2:00 AM' },
-  { value: '02:30', label: '2:30 AM' },
-  { value: '03:00', label: '3:00 AM' },
-  { value: '03:30', label: '3:30 AM' },
-  { value: '04:00', label: '4:00 AM' },
-  { value: '04:30', label: '4:30 AM' },
-  { value: '05:00', label: '5:00 AM' },
-  { value: '05:30', label: '5:30 AM' },
-  { value: '06:00', label: '6:00 AM' },
-  { value: '06:30', label: '6:30 AM' },
-  { value: '07:00', label: '7:00 AM' },
-  { value: '07:30', label: '7:30 AM' },
-  { value: '08:00', label: '8:00 AM' },
-  { value: '08:30', label: '8:30 AM' },
-  { value: '09:00', label: '9:00 AM' },
-  { value: '09:30', label: '9:30 AM' },
-  { value: '10:00', label: '10:00 AM' },
-  { value: '10:30', label: '10:30 AM' },
-  { value: '11:00', label: '11:00 AM' },
-  { value: '11:30', label: '11:30 AM' },
-  { value: '12:00', label: '12:00 PM' },
-  { value: '12:30', label: '12:30 PM' },
-  { value: '13:00', label: '1:00 PM' },
-  { value: '13:30', label: '1:30 PM' },
-  { value: '14:00', label: '2:00 PM' },
-  { value: '14:30', label: '2:30 PM' },
-  { value: '15:00', label: '3:00 PM' },
-  { value: '15:30', label: '3:30 PM' },
-  { value: '16:00', label: '4:00 PM' },
-  { value: '16:30', label: '4:30 PM' },
-  { value: '17:00', label: '5:00 PM' },
-  { value: '17:30', label: '5:30 PM' },
-  { value: '18:00', label: '6:00 PM' },
-  { value: '18:30', label: '6:30 PM' },
-  { value: '19:00', label: '7:00 PM' },
-  { value: '19:30', label: '7:30 PM' },
-  { value: '20:00', label: '8:00 PM' },
-  { value: '20:30', label: '8:30 PM' },
-  { value: '21:00', label: '9:00 PM' },
-  { value: '21:30', label: '9:30 PM' },
-  { value: '22:00', label: '10:00 PM' },
-  { value: '22:30', label: '10:30 PM' },
-  { value: '23:00', label: '11:00 PM' },
-  { value: '23:30', label: '11:30 PM' }
-];
+  // Convert string time to Date object for react-datepicker
+  const getDateFromTimeString = (timeString: string): Date | null => {
+    if (!timeString) return null;
 
-export function TimePicker({ value, onTimeChangeAction, className }: ITimePickerProps) {
-  const [selectedTime, setSelectedTime] = useState('');
-  const [timeOptions] = useState<Array<{value: string; label: string}>>(TIME_OPTIONS);
-
-  // Set initial time to current time on client side
-  useEffect(() => {
-    if (value) {
-      setSelectedTime(value);
-    } else {
-      const now = new Date();
-      const hours = String(now.getHours()).padStart(2, '0');
-      const minutes = String(Math.round(now.getMinutes() / 30) * 30).padStart(2, '0');
-      const currentTime = `${hours}:${minutes}`;
-      setSelectedTime(currentTime);
-      onTimeChangeAction(currentTime);
-    }
-  }, [value, onTimeChangeAction]);
-  // Update the selected time when the value prop changes
-  useEffect(() => {
-    if (IS_BROWSER && value && value !== selectedTime) {
-      setSelectedTime(value);
-    }
-  }, [value, selectedTime]);
-
-  const handleTimeChange = (time24: string) => {
-    if (time24 !== selectedTime) {
-      setSelectedTime(time24);
-      onTimeChangeAction(time24);
-    }
+    const [hours, minutes] = timeString.split(":").map(Number);
+    const date = new Date();
+    date.setHours(hours, minutes, 0, 0);
+    return date;
   };
 
-  // Format the display value to show in 12-hour format with AM/PM
-  const formatDisplayValue = (time24: string) => {
-    if (!time24) return 'Select time';
+  // Convert Date object back to 24-hour time string
+  const getTimeStringFromDate = (date: Date | null): string => {
+    if (!date) return "";
 
-    const [hours, minutes] = time24.split(':');
-    const hourNum = parseInt(hours, 10);
-    const period = hourNum >= 12 ? 'PM' : 'AM';
-    const displayHour = hourNum % 12 || 12;
-
-    return `${displayHour}:${minutes} ${period}`;
+    const hours = date.getHours().toString().padStart(2, "0");
+    const minutes = date.getMinutes().toString().padStart(2, "0");
+    return `${hours}:${minutes}`;
   };
 
+  useEffect(() => {
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth < 640);
+    };
+    checkMobile();
+    window.addEventListener("resize", checkMobile);
+    return () => window.removeEventListener("resize", checkMobile);
+  }, []);
+
+  useEffect(() => {
+    setSelectedTime(getDateFromTimeString(value));
+  }, [value]);
+
+  const handleTimeChange = (date: Date | null) => {
+    setSelectedTime(date);
+    const timeString = getTimeStringFromDate(date);
+    onChange(timeString);
+    setIsOpen(false);
+  };
 
   return (
-    <div className={cn("w-full", className)}>
-      <Select
-        value={selectedTime}
-        onValueChange={handleTimeChange}
-      >
-        <SelectTrigger className="w-full">
-          <SelectValue placeholder="Select time">
-            {formatDisplayValue(selectedTime)}
-          </SelectValue>
-        </SelectTrigger>
-        <SelectContent className="max-h-60 overflow-y-auto">
-          {timeOptions.map((time) => (
-            <SelectItem
-              key={time.value}
-              value={time.value}
-              className="cursor-pointer hover:bg-gray-100"
-            >
-              {time.label}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
+    <div className="relative w-full" ref={containerRef}>
+      <style>{TIME_PICKER_CUSTOM_STYLE}</style>
+      {isMobile && isOpen && (
+        <div
+          className="mobile-time-picker-backdrop"
+          onClick={() => setIsOpen(false)}
+        />
+      )}
+      <DatePicker
+        selected={selectedTime}
+        onChange={handleTimeChange}
+        showTimeSelect
+        showTimeSelectOnly
+        timeIntervals={15}
+        timeCaption="Time"
+        dateFormat="h:mm aa"
+        className={`flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 ${className || ""}`}
+        wrapperClassName="w-full"
+        placeholderText="Select time"
+        shouldCloseOnSelect
+        open={isOpen}
+        onInputClick={() => setIsOpen(true)}
+        onClickOutside={() => setIsOpen(false)}
+        calendarClassName={`shadow-lg !w-[200px] ${isMobile ? "mobile-time-picker" : ""}`}
+        popperPlacement="bottom-start"
+        popperProps={{
+          strategy: "fixed",
+        }}
+        disabled={disabled}
+      />
     </div>
   );
-}
+};
+
+export default TimePicker;

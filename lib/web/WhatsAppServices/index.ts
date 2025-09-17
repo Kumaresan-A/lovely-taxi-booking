@@ -1,21 +1,22 @@
 import { config } from "../../../config";
 import { IBookingRequest } from "../../../src/types/web/bookingPage.types";
+import { VEHICLE_TYPES } from "../constants/vehicleTypes.constants";
 
 /**
  * Formats booking data into a WhatsApp message
  */
 const formatBookingMessage = (data: IBookingRequest): string => {
   return [
-    'New Taxi Booking Request',
-    '',
-    `  Pickup: ${data.pickup_address || ''}`,
-    `  Dropoff: ${data.dropoff_address || ''}`,
-    `  Date & Time: ${data.booking_time}`,
-    `  Vehicle Type: ${data.vehicle_type || 'Standard'}`,
-    `  Estimated Price: ${data.price ? '₹' + Number(data.price).toFixed(2) : 'To be calculated'}`,
-    '',
-    'Please confirm the booking at your earliest convenience'
-  ].join('\n');
+    "New Taxi Booking Request",
+    "",
+    `  Pickup: ${data.pickupAddress || ""}`,
+    `  Dropoff: ${data.dropoffAddress || ""}`,
+    `  Date & Time: ${data.pickupDateTime}`,
+    `  Vehicle Type: ${data.vehicleType || VEHICLE_TYPES.SEDAN}`,
+    `  Estimated Price: ${data.price ? "₹" + Number(data.price).toFixed(2) : "To be calculated"}`,
+    "",
+    "Please confirm the booking at your earliest convenience",
+  ].join("\n");
 };
 
 /**
@@ -23,7 +24,7 @@ const formatBookingMessage = (data: IBookingRequest): string => {
  */
 const generateWhatsAppLink = (message: string): string => {
   // Format phone number (remove any non-digit characters and add country code if needed)
-  const formattedNumber = config.WHATSAPP_BUSINESS_NUMBER.replace(/\D/g, '');
+  const formattedNumber = config.WHATSAPP_BUSINESS_NUMBER.replace(/\D/g, "");
   // URL encode the message
   const encodedMessage = encodeURIComponent(message);
 
@@ -46,8 +47,7 @@ export const whatsappService = {
       const whatsappLink = generateWhatsAppLink(message);
 
       // Open WhatsApp in a new tab
-      window.open(whatsappLink, '_blank');
-
+      window.open(whatsappLink, "_blank");
     } catch (error) {
       throw error;
     }

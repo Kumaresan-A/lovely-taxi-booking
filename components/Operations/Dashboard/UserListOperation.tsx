@@ -31,6 +31,7 @@ const useUserList = (): IUseUserListReturn => {
 
   const fetchUsers = useCallback(async () => {
     try {
+      setError(null);
       setIsLoading(true);
 
       // Build query params

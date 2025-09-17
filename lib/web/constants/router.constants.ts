@@ -8,6 +8,7 @@ export const PAGE_ROUTES = {
   LOGOUT: "/logout",
   SETTINGS: "/settings",
   NOT_FOUND: "/404",
+  SERVICES: "/services",
 
   // Auth routes
   AUTH: {
@@ -17,6 +18,6 @@ export const PAGE_ROUTES = {
     USERS: "/users",
     DRIVER_LIST: "/drivers-list",
     PROFILE: "/profile",
-    VEHICLE_LIST: "/vehicles",
+    VEHICLES: "/vehicles",
   },
 };

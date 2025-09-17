@@ -1,5 +1,4 @@
 import {
-  boolean,
   date,
   int,
   mysqlTable,
@@ -7,6 +6,7 @@ import {
   timestamp,
   varchar,
 } from "drizzle-orm/mysql-core";
+import { vehicleTypes } from "./vehicle-type.table";
 
 export const vehicles = mysqlTable("vehicles", {
   id: serial("id").primaryKey(),
@@ -26,7 +26,8 @@ export const vehicles = mysqlTable("vehicles", {
   insurance_expiry_date: date("insurance_expiry_date"),
   puc_expiry_date: date("puc_expiry_date"),
   status: varchar("status", { length: 32 }).default("active"),
-  is_active: boolean("is_active").default(true),
+  is_active: int("is_active").default(1),
+  vehicle_type_id: int("vehicle_type_id").references(() => vehicleTypes.id),
   created_at: timestamp("created_at").defaultNow(),
   updated_at: timestamp("updated_at").defaultNow().onUpdateNow(),
 });
