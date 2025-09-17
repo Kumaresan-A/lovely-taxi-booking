@@ -220,6 +220,7 @@ export const listVehicles = async ({
   if (status) {
     conditions.push(or(eq(vehicles.status, status)));
   }
+
   if (isActive) {
     conditions.push(or(eq(vehicles.is_active, isActive === "yes" ? 1 : 0)));
   }

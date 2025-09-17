@@ -20,8 +20,6 @@ export async function GET(request: Request) {
     const status = searchParams.get("status") || "";
     const isActive = searchParams.get("isActive") || "";
 
-    console.log("isActive", isActive);
-
     const { result, totalCount } = await listVehicles({
       page,
       limit,

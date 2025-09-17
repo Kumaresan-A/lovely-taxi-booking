@@ -24,4 +24,8 @@ export const API_ROUTES = {
     delete: "/dashboard/user",
     byId: (id: string) => `/dashboard/user/${id}`,
   },
+  // Vehicle list
+  vehicleList: {
+    list: "/api/dashboard/vehicle-list",
+  },
 };

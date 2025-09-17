@@ -1,13 +1,37 @@
+import { config } from "@/config";
 import { IVehicleType } from "@/src/types/web/vehicleType.types";
+import { IS_SERVER, PAGE_REVALIDATE_TIME } from "../constants/common.constants";
+
+// Helper function to create fetch options with proper headers
+const createFetchOptions = (
+  method: string,
+  body?: any,
+  isServerSide = IS_SERVER
+) => {
+  const options: RequestInit = {
+    method,
+    headers: { "Content-Type": "application/json" },
+  };
+
+  if (body) {
+    options.body = JSON.stringify(body);
+  }
+
+  // Add Next.js cache control for server-side calls
+  if (isServerSide && IS_SERVER) {
+    options.next = { revalidate: PAGE_REVALIDATE_TIME };
+  }
+
+  return options;
+};
 
 export const createVehicleType = async (
   data: Omit<IVehicleType, "id">
 ): Promise<IVehicleType> => {
-  const response = await fetch("/api/dashboard/vehicle-types", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(data),
-  });
+  const response = await fetch(
+    `${config.apiBaseUrl}/api/dashboard/vehicle-types`,
+    createFetchOptions("POST", data)
+  );
 
   const result = await response.json();
 
@@ -22,11 +46,10 @@ export const updateVehicleType = async (
   id: number,
   data: Partial<IVehicleType>
 ): Promise<IVehicleType> => {
-  const response = await fetch("/api/dashboard/vehicle-types", {
-    method: "PUT",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ id, ...data }),
-  });
+  const response = await fetch(
+    `${config.apiBaseUrl}/api/dashboard/vehicle-types`,
+    createFetchOptions("PUT", { id, ...data })
+  );
 
   const result = await response.json();
 
@@ -38,9 +61,10 @@ export const updateVehicleType = async (
 };
 
 export const deleteVehicleType = async (id: number): Promise<void> => {
-  const response = await fetch(`/api/dashboard/vehicle-types?id=${id}`, {
-    method: "DELETE",
-  });
+  const response = await fetch(
+    `${config.apiBaseUrl}/api/dashboard/vehicle-types?id=${id}`,
+    createFetchOptions("DELETE", undefined)
+  );
 
   const result = await response.json();
 
@@ -62,7 +86,15 @@ export const getVehicleTypes = async (params: {
     ...(params.isActive && { is_active: params.isActive.toString() }),
   });
 
-  const response = await fetch(`/api/dashboard/vehicle-types?${queryParams}`);
+  const response = await fetch(
+    `${config.apiBaseUrl}/api/dashboard/vehicle-types?${queryParams}`,
+    createFetchOptions("GET", undefined)
+  );
+
+  if (!response.ok) {
+    throw new Error(`Failed to fetch vehicle types: ${response.statusText}`);
+  }
+
   const data = await response.json();
 
   if (!data.success) {
