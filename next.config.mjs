@@ -5,7 +5,6 @@ const nextConfig = {
 
   // Image optimization
   images: {
-    domains: ["localhost", "res.cloudinary.com"],
     remotePatterns: [
       {
         protocol: "https",
