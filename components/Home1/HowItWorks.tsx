@@ -6,7 +6,7 @@ export function HowItWorks() {
       id="how-it-works"
       className="py-12 md:py-24 lg:py-32 bg-slate-50 flex justify-center"
     >
-      <div className="container px-4 md:px-6 max-w-7xl">
+      <div className="container max-w-7xl">
         <div className="flex flex-col items-center justify-center space-y-4 text-center">
           <div className="space-y-2">
             <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl md:text-5xl">
