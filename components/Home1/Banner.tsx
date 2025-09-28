@@ -1,5 +1,3 @@
-import { Button } from "@/components/ui/button";
-import { Link } from "lucide-react";
 import ImageSlider from "../Shared/ImageSlider";
 
 export const Banner = () => {
@@ -16,13 +14,6 @@ export const Banner = () => {
                 Fast, reliable, and comfortable taxi service at your fingertips.
                 Download our app or book online now.
               </p>
-            </div>
-            <div className="flex flex-col gap-2 min-[400px]:flex-row">
-              <Link href="#booking">
-                <Button size="lg" className="px-8">
-                  Book Now
-                </Button>
-              </Link>
             </div>
           </div>
           <div className="mx-auto lg:mr-0">

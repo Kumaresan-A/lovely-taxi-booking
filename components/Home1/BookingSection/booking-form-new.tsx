@@ -91,8 +91,6 @@ const BookingFormNew = (props: IBookingFormNewProps) => {
   };
 
   const onSubmit = async (data: any) => {
-    // The form validation will be handled automatically by react-hook-form
-    // No need to manually trigger validation here as it's already handled
     const formattedValues = {
       ...data,
       pickupLocation: data.pickupLocation || { lat: 0, lng: 0 },
@@ -105,7 +103,6 @@ const BookingFormNew = (props: IBookingFormNewProps) => {
   return (
     <div className="flex-1 w-full max-w-md lg:max-w-lg order-1 lg:order-2">
       <div className="rounded-xl border bg-white text-card-foreground shadow-lg">
-        {/* Tab Navigation */}
         <div className="flex bg-gray-100 rounded-t-xl overflow-hidden">
           {BOOKING_FORM_TABS.map((tab) => (
             <button

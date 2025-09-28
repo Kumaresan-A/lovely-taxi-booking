@@ -60,7 +60,6 @@ export const BookingOperation = () => {
     setIsVehicleModalOpen(true);
   };
 
-  // Using useCallback to memoize the function and prevent unnecessary re-renders
   const handleVehicleSelect = useCallback(
     (vehicleType: string) => {
       if (!vehicleType) return;
@@ -71,17 +70,15 @@ export const BookingOperation = () => {
     [formData, onSubmitBooking]
   );
 
-  // Memoize the close popup handler as well
   const handleCloseModal = useCallback(() => {
     setIsVehicleModalOpen(false);
     if (isBookingSuccess) {
       setFormData(getFormInitialValue());
-      setSelectedVehicle(null);
     }
+    setSelectedVehicle(null);
     setIsBookingSuccess(false);
   }, [isBookingSuccess]);
 
-  // Handle the booking success flow after vehicle selection
   useEffect(() => {
     if (selectedVehicle) {
       const price = calculatePrice(selectedVehicle);

@@ -5,4 +5,5 @@ export const FEATURE_FLAGS = {
   ENABLE_PLACE_AUTOCOMPLETE: !!config.googleMapsApiKey,
   USE_JWT_TOKEN: !!config.JWT_SECRET,
   IS_SHOW_ESTIMATE_TIME: false,
+  IS_SHOW_VEHICLE_TYPES_WIDGET: false,
 };

@@ -16,11 +16,6 @@ export const BookingSection = () => {
                 <br className="hidden md:block" />
                 Download our app or book online now.
               </p>
-              <div className="flex flex-col sm:flex-row gap-3 justify-center lg:justify-start">
-                <button className="bg-black text-white px-6 py-3 rounded-lg hover:bg-gray-800 transition-colors">
-                  Book Now
-                </button>
-              </div>
             </div>
 
             <BookingOperation />
