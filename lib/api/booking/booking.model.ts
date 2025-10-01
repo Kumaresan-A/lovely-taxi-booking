@@ -7,12 +7,22 @@ import { bookings } from "../db/tables/bookings.table";
 const toPointText = (coords?: { lat: number; lng: number } | null) =>
   coords ? `POINT(${coords.lat} ${coords.lng})` : "";
 
-const fromPointText = (
-  text?: string | null
-): { lat: number; lng: number } | null => {
-  if (!text) return null;
-  // Expected format: "POINT(lat lng)"
-  const match = text.match(/POINT\(([-\d\.]+)\s+([\-\d\.]+)\)/i);
+const fromPointText = (text?: unknown): { lat: number; lng: number } | null => {
+  if (text == null) return null;
+  const str =
+    typeof text === "string"
+      ? text
+      : (() => {
+          try {
+            // Handle Buffer or other primitive-like values
+            return String(text);
+          } catch {
+            return "";
+          }
+        })();
+  if (!str) return null;
+  // Accept both whitespace and comma separators inside POINT()
+  const match = str.match(/POINT\s*\(\s*([-\d\.]+)[,\s]+([-\d\.]+)\s*\)/i);
   if (!match) return null;
   const lat = Number(match[1]);
   const lng = Number(match[2]);
@@ -42,6 +52,8 @@ export const createBooking = async (
     price: (bookingData.price as any) ?? null,
     distance: bookingData.distance ?? null,
     notes: bookingData.notes ?? null,
+    created_at: (bookingData as any).created_at ?? (new Date() as any),
+    updated_at: (bookingData as any).updated_at ?? (new Date() as any),
   };
   const insertedId = await db
     .insert(bookings)
@@ -116,6 +128,8 @@ export const updateBooking = async (
   if (bookingData.distance !== undefined)
     updateData.distance = bookingData.distance;
   if (bookingData.notes !== undefined) updateData.notes = bookingData.notes;
+  // always bump updated_at when updating
+  updateData.updated_at = new Date() as any;
 
   if (Object.keys(updateData).length === 0) return false;
 
