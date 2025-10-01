@@ -13,9 +13,24 @@ import {
 import BookingFormNew from "../Home1/BookingSection/booking-form-new";
 import { BookingSuccessModal } from "../Shared/BookingSuccessModal";
 import { VehicleType } from "../Shared/VehicleTypeModal";
+import { useVehicleTypesForWidget } from "./Dashboard/vehicleTypesOperation/useVehicleTypesForWidget";
 
 export const BookingOperation = () => {
   const timeoutId = useRef<NodeJS.Timeout | null>(null);
+
+  const {
+    vehicleTypes,
+    isLoading: vehicleTypesLoading,
+    error: vehicleTypesError,
+  } = useVehicleTypesForWidget();
+
+  console.log(
+    "vehicleTypesLoading",
+    vehicleTypesLoading,
+    "vehicleTypes",
+    vehicleTypes
+  );
+  console.log("vehicleTypesError", vehicleTypesError);
 
   const [isVehicleModalOpen, setIsVehicleModalOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -123,6 +138,9 @@ export const BookingOperation = () => {
         <VehicleType
           handleVehicleSelectAction={handleVehicleSelect}
           handleClosePopupAction={handleCloseModal}
+          vehicleTypes={vehicleTypes}
+          isLoading={vehicleTypesLoading}
+          error={vehicleTypesError}
         />
       )}
       {isBookingSuccess && (

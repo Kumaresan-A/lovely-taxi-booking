@@ -5,23 +5,31 @@ import { Zap as LightningBoltIcon, X } from "lucide-react";
 import { useState } from "react";
 import { excludeUndefined } from "../../lib/helpers/common.helpers";
 import { cn } from "../../lib/uiClassMerge";
+import { VEHICLE_TYPES_LIST } from "../../lib/web/constants/vehicleTypes.constants";
 import { IVehicleType } from "../../src/types/web/vehicleType.types";
-import { useVehicleTypesForWidget } from "../Operations/Dashboard/vehicleTypesOperation/useVehicleTypesForWidget";
 
 interface IVehicleTypeProps {
   handleVehicleSelectAction: (vehicle: string) => void;
   handleClosePopupAction: () => void;
+  vehicleTypes: IVehicleType[];
+  isLoading: boolean;
+  error: string | null;
 }
 
 export const VehicleType = ({
   handleVehicleSelectAction,
   handleClosePopupAction,
+  vehicleTypes,
+  isLoading,
+  error,
 }: IVehicleTypeProps) => {
-  const { vehicleTypes, isLoading, error } = useVehicleTypesForWidget();
-
   const [selectedVehicle, setSelectedVehicle] = useState<IVehicleType | null>(
     null
   );
+
+  const vehicleTypesList = vehicleTypes?.length
+    ? vehicleTypes
+    : VEHICLE_TYPES_LIST;
 
   const handleSelectVehicle = (vehicle: IVehicleType) => {
     setSelectedVehicle(vehicle);
@@ -110,7 +118,7 @@ export const VehicleType = ({
 
   const renderMobileView = () => (
     <div className="space-y-4 md:hidden">
-      {vehicleTypes.map((vehicle: IVehicleType) => {
+      {vehicleTypesList.map((vehicle: IVehicleType) => {
         const vehicleDetails = getVehicleDetails(vehicle);
         const totalFare = getVehicleFare(vehicle);
 
@@ -320,7 +328,7 @@ export const VehicleType = ({
           <div className="flex justify-between items-center">
             <div>
               <h2 className="text-2xl font-bold">
-                Available Vehicles ({vehicleTypes.length})
+                {`Available Vehicles ${vehicleTypes.length > 1 ? `(${vehicleTypes.length})` : ""}`}
               </h2>
               <p className="text-gray-600">Select your preferred vehicle</p>
             </div>
