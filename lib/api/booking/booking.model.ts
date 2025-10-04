@@ -1,65 +1,133 @@
-import { desc, eq } from "drizzle-orm";
+import { desc, eq, sql } from "drizzle-orm";
 import { IBooking } from "../../../src/types/api/bookingApi.types";
-import { TRIP_TYPES } from "../../web/constants/booking.constants";
 import { db } from "../db/connection";
 import { bookings } from "../db/tables/bookings.table";
 
-const toPointText = (coords?: { lat: number; lng: number } | null) =>
-  coords ? `POINT(${coords.lat} ${coords.lng})` : "";
+const toPointText = (coords?: { lat: number; lng: number } | null) => {
+  if (!coords) return null;
+  // Ensure coordinates are numbers and format as WKT POINT(lng lat)
+  const lng = Number(coords.lng);
+  const lat = Number(coords.lat);
+  if (isNaN(lat) || isNaN(lng)) return null;
+  return `POINT(${lng} ${lat})`;
+};
 
-const fromPointText = (text?: unknown): { lat: number; lng: number } | null => {
-  if (text == null) return null;
-  const str =
-    typeof text === "string"
-      ? text
-      : (() => {
-          try {
-            // Handle Buffer or other primitive-like values
-            return String(text);
-          } catch {
-            return "";
-          }
-        })();
-  if (!str) return null;
-  // Accept both whitespace and comma separators inside POINT()
-  const match = str.match(/POINT\s*\(\s*([-\d\.]+)[,\s]+([-\d\.]+)\s*\)/i);
-  if (!match) return null;
-  const lat = Number(match[1]);
-  const lng = Number(match[2]);
-  if (Number.isNaN(lat) || Number.isNaN(lng)) return null;
-  return { lat, lng };
+export const fromPointText = (
+  text?: unknown
+): { lat: number; lng: number } | null => {
+  if (!text) return null;
+
+  if (typeof text === "string") {
+    // Handle string format: POINT(lng lat)
+    const match = text.match(/POINT\(([^)]+)\)/);
+    if (match) {
+      const [lng, lat] = match[1].split(" ").map(Number);
+      if (!isNaN(lat) && !isNaN(lng)) {
+        return { lat, lng };
+      }
+    }
+
+    // Handle raw coordinates: lng,lat
+    const coords = text.split(",").map(Number);
+    if (coords.length === 2 && !coords.some(isNaN)) {
+      return { lat: coords[1], lng: coords[0] };
+    }
+  }
+
+  return null;
+};
+
+const parseDateTimeForInsert = (value: unknown): Date | null => {
+  if (!value) return null;
+  if (value instanceof Date) return value;
+  if (typeof value === "string") return new Date(value);
+  return null;
 };
 
 export const createBooking = async (
   bookingData: Omit<IBooking, "id" | "created_at" | "updated_at">
 ) => {
-  const insertData: typeof bookings.$inferInsert = {
-    customer_name: bookingData.customer_name ?? null,
-    customer_phone: bookingData.customer_phone ?? null,
-    customer_id: bookingData.customer_id ?? null,
+  const insertData = {
+    customer_name: bookingData.customer_name,
+    customer_phone: bookingData.customer_phone,
+    customer_id: bookingData.customer_id,
     pickup_location: toPointText(bookingData.pickup_location),
-    pickup_address: bookingData.pickup_address ?? "",
+    pickup_address: bookingData.pickup_address,
     dropoff_location: toPointText(bookingData.dropoff_location),
-    dropoff_address: bookingData.dropoff_address ?? "",
-    pickup_datetime: (bookingData.pickup_datetime as any) ?? null,
-    return_datetime: (bookingData.return_datetime as any) ?? null,
-    trip_type: (bookingData.trip_type as any) ?? TRIP_TYPES.one_way.id,
+    dropoff_address: bookingData.dropoff_address,
+    pickup_datetime:
+      parseDateTimeForInsert(bookingData.pickup_datetime) || new Date(),
+    return_datetime: parseDateTimeForInsert(bookingData.return_datetime),
+    trip_type: bookingData.trip_type
+      ? ["one_way", "round_trip", "hourly"].includes(bookingData.trip_type)
+        ? bookingData.trip_type
+        : "one_way"
+      : "one_way",
     local_hours: bookingData.local_hours ?? null,
-    status: (bookingData.status as any) ?? "pending",
+    status: [
+      "pending",
+      "assigned",
+      "in_progress",
+      "completed",
+      "cancelled",
+      "rejected",
+    ].includes(bookingData.status)
+      ? (bookingData.status as any)
+      : "pending",
     vehicle_type: bookingData.vehicle_type ?? null,
     fare_amount:
       (bookingData.fare_amount as any) ?? (bookingData.price as any) ?? null,
     price: (bookingData.price as any) ?? null,
     distance: bookingData.distance ?? null,
     notes: bookingData.notes ?? null,
-    created_at: (bookingData as any).created_at ?? (new Date() as any),
-    updated_at: (bookingData as any).updated_at ?? (new Date() as any),
+    created_at: new Date(),
+    updated_at: new Date(),
   };
-  const insertedId = await db
-    .insert(bookings)
-    .values(insertData)
-    .$returningId();
-  return { id: insertedId } as any;
+
+  try {
+    console.log("Inserting booking with data:", {
+      ...insertData,
+      // Don't log the full location data to keep logs clean
+      pickup_location: insertData.pickup_location ? "[POINT_DATA]" : null,
+      dropoff_location: insertData.dropoff_location ? "[POINT_DATA]" : null,
+    });
+
+    // Insert the booking using Drizzle's query builder with raw SQL for geometry fields
+    const [result] = await db.insert(bookings).values({
+      ...insertData,
+      // Use raw SQL for geometry fields
+      pickup_location: sql`ST_GeomFromText(${insertData.pickup_location})`,
+      dropoff_location: sql`ST_GeomFromText(${insertData.dropoff_location})`,
+    });
+
+    // For MySQL with Drizzle, the result should contain insertId
+    const insertedId = result ? (result as any).insertId : null;
+
+    if (!insertedId) {
+      throw new Error(
+        `Failed to create booking: No insert ID returned from database. Result: ${JSON.stringify(result)}`
+      );
+    }
+    return { id: insertedId };
+  } catch (error: any) {
+    console.error("Database insert error:", {
+      message: error.message,
+      code: error.code,
+      sql: error.sql,
+      sqlMessage: error.sqlMessage,
+      stack: error.stack,
+      error: error.toString(),
+      errorName: error.name,
+      errorStack: error.stack?.split("\n"),
+    });
+
+    // Re-throw with more context
+    const errorMessage =
+      error.sqlMessage || error.message || "Unknown database error";
+    throw new Error(`Database insert failed: ${errorMessage}`, {
+      cause: error,
+    });
+  }
 };
 
 export const getBookingById = async (id: number): Promise<IBooking | null> => {

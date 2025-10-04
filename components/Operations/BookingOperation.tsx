@@ -1,5 +1,6 @@
 "use client";
 
+import OtpModal from "@/components/Shared/OtpModal";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { toast } from "sonner";
@@ -24,19 +25,12 @@ export const BookingOperation = () => {
     error: vehicleTypesError,
   } = useVehicleTypesForWidget();
 
-  console.log(
-    "vehicleTypesLoading",
-    vehicleTypesLoading,
-    "vehicleTypes",
-    vehicleTypes
-  );
-  console.log("vehicleTypesError", vehicleTypesError);
-
   const [isVehicleModalOpen, setIsVehicleModalOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [formData, setFormData] = useState<any>(getFormInitialValue());
   const [isBookingSuccess, setIsBookingSuccess] = useState(false);
   const [selectedVehicle, setSelectedVehicle] = useState<string | null>(null);
+  const [otpOpen, setOtpOpen] = useState(false);
 
   const calculatePrice = (vehicleType: string): number => {
     // Base prices for different vehicle types
@@ -78,12 +72,33 @@ export const BookingOperation = () => {
   const handleVehicleSelect = useCallback(
     (vehicleType: string) => {
       if (!vehicleType) return;
+      const phone =
+        (formData as any)?.customer_phone || (formData as any)?.customerPhone;
+      if (!phone) {
+        toast.error("Please enter a valid phone number to continue.");
+        return;
+      }
       setIsVehicleModalOpen(false);
       setSelectedVehicle(vehicleType);
-      onSubmitBooking({ ...formData, vehicleType: vehicleType });
+      setOtpOpen(true);
     },
-    [formData, onSubmitBooking]
+    [formData]
   );
+
+  const handleOtpVerified = useCallback(() => {
+    const phone =
+      (formData as any)?.customer_phone || (formData as any)?.customerPhone;
+    const vehicleType = selectedVehicle;
+    if (!vehicleType) return;
+    // Send WhatsApp message only after OTP verification
+    const price = calculatePrice(vehicleType);
+    whatsappService.sendBookingRequest({
+      ...formData,
+      vehicle_type: vehicleType,
+      price,
+    });
+    onSubmitBooking({ ...formData, vehicleType, customer_phone: phone });
+  }, [formData, onSubmitBooking, selectedVehicle]);
 
   const handleCloseModal = useCallback(() => {
     setIsVehicleModalOpen(false);
@@ -95,25 +110,12 @@ export const BookingOperation = () => {
   }, [isBookingSuccess]);
 
   useEffect(() => {
-    if (selectedVehicle) {
-      const price = calculatePrice(selectedVehicle);
-      whatsappService.sendBookingRequest({
-        ...formData,
-        vehicle_type: selectedVehicle,
-        price,
-      });
-
-      if (timeoutId.current) {
-        clearTimeout(timeoutId.current);
-      }
-    }
-
     return () => {
       if (timeoutId.current) {
         clearTimeout(timeoutId.current);
       }
     };
-  }, [selectedVehicle, formData]);
+  }, []);
 
   // Disable body scroll when modal is open
   useEffect(() => {
@@ -146,6 +148,14 @@ export const BookingOperation = () => {
       {isBookingSuccess && (
         <BookingSuccessModal handleClosePopupAction={handleCloseModal} />
       )}
+      <OtpModal
+        phone={
+          (formData as any)?.customer_phone || (formData as any)?.customerPhone
+        }
+        isOpen={otpOpen}
+        onCloseAction={() => setOtpOpen(false)}
+        onVerifiedAction={handleOtpVerified}
+      />
     </>
   );
 };
