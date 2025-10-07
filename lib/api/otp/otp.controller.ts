@@ -1,10 +1,5 @@
-import { FEATURE_FLAGS } from '../../../config/featureFlag.constant';
-import {
-  storeOtp,
-  getOtp,
-  deleteOtp,
-  checkRateLimit
-} from './otp.model';
+import { FEATURE_FLAGS } from "../../../config/featureFlag.constant";
+import { checkRateLimit, deleteOtp, getOtp, storeOtp } from "./otp.model";
 
 const OTP_TTL_MS = 5 * 60 * 1000; // 5 minutes
 const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000; // 10 minutes window
@@ -12,7 +7,10 @@ const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000; // 10 minutes window
 // Simple SMS/WhatsApp sending function
 async function sendOTP(phone: string, code: string): Promise<boolean> {
   try {
-    if (process.env.NODE_ENV === 'development' || !FEATURE_FLAGS.ENABLE_SMS_OTP) {
+    if (
+      process.env.NODE_ENV === "development" ||
+      !FEATURE_FLAGS.ENABLE_SMS_OTP
+    ) {
       // In development or when SMS is disabled, just log the OTP
       console.log(`[DEV MODE] OTP for ${phone}: ${code}`);
       return true;
@@ -21,7 +19,9 @@ async function sendOTP(phone: string, code: string): Promise<boolean> {
     // In production, implement actual SMS/WhatsApp sending
     // For now, we'll use a simple console.log placeholder
     // TODO: Integrate with actual SMS provider (Twilio, AWS SNS, etc.)
-    console.log(`[PRODUCTION] Would send OTP ${code} to ${phone} via SMS/WhatsApp`);
+    console.log(
+      `[PRODUCTION] Would send OTP ${code} to ${phone} via SMS/WhatsApp`
+    );
 
     // Example WhatsApp integration (commented out for now)
     /*
@@ -56,7 +56,7 @@ async function sendOTP(phone: string, code: string): Promise<boolean> {
 
     return true;
   } catch (error) {
-    console.error('Failed to send OTP:', error);
+    console.error("Failed to send OTP:", error);
     return false;
   }
 }
@@ -86,22 +86,31 @@ export interface VerifyOtpResponse {
 }
 
 // Controller function for creating OTP
-export const createOtp = async (request: CreateOtpRequest): Promise<CreateOtpResponse> => {
+export const createOtp = async (
+  request: CreateOtpRequest
+): Promise<CreateOtpResponse> => {
   const { phone } = request;
 
   // Validation
   if (!phone || typeof phone !== "string") {
-    const error = new Error('Valid phone number is required');
+    const error = new Error("Valid phone number is required");
     (error as any).status = 400;
     throw error;
   }
 
   // Rate limiting check using database
-  const rateLimitOk = await checkRateLimit(phone);
-  if (!rateLimitOk) {
-    const error = new Error(`Too many OTP requests. Please try again after ${Math.ceil(RATE_LIMIT_WINDOW_MS / 60000)} minutes.`);
-    (error as any).status = 429;
-    throw error;
+  try {
+    const rateLimitOk = await checkRateLimit(phone);
+    if (!rateLimitOk) {
+      const error = new Error(
+        `Too many OTP requests. Please try again after ${Math.ceil(RATE_LIMIT_WINDOW_MS / 60000)} minutes.`
+      );
+      (error as any).status = 429;
+      throw error;
+    }
+  } catch (error) {
+    // If rate limit check fails (e.g., database issues), log the error but allow the request
+    console.warn("Rate limit check failed, allowing request:", error);
   }
 
   // Generate OTP
@@ -116,7 +125,7 @@ export const createOtp = async (request: CreateOtpRequest): Promise<CreateOtpRes
     const smsSent = await sendOTP(phone, code);
 
     if (!smsSent) {
-      const error = new Error('Failed to send OTP. Please try again.');
+      const error = new Error("Failed to send OTP. Please try again.");
       (error as any).status = 500;
       throw error;
     }
@@ -127,24 +136,31 @@ export const createOtp = async (request: CreateOtpRequest): Promise<CreateOtpRes
       data: {
         phone,
         expiresAt,
-        ...(process.env.NODE_ENV === 'development' && { code }) // Only include code in dev
+        ...(process.env.NODE_ENV === "development" && { code }), // Only include code in dev
       },
     };
   } catch (error) {
-    console.error('OTP creation error:', error);
-    const statusError = new Error('Failed to create OTP');
+    console.error("OTP creation error:", error);
+    const statusError = new Error("Failed to create OTP");
     (statusError as any).status = 500;
     throw statusError;
   }
 };
 
 // Controller function for verifying OTP
-export const verifyOtp = async (request: VerifyOtpRequest): Promise<VerifyOtpResponse> => {
+export const verifyOtp = async (
+  request: VerifyOtpRequest
+): Promise<VerifyOtpResponse> => {
   const { phone, code } = request;
 
   // Validation
-  if (!phone || typeof phone !== "string" || !code || typeof code !== "string") {
-    const error = new Error('Phone and code are required');
+  if (
+    !phone ||
+    typeof phone !== "string" ||
+    !code ||
+    typeof code !== "string"
+  ) {
+    const error = new Error("Phone and code are required");
     (error as any).status = 400;
     throw error;
   }
@@ -153,13 +169,13 @@ export const verifyOtp = async (request: VerifyOtpRequest): Promise<VerifyOtpRes
     // Get OTP from database
     const record = await getOtp(phone);
     if (!record) {
-      const error = new Error('OTP not found. Please request a new one.');
+      const error = new Error("OTP not found. Please request a new one.");
       (error as any).status = 400;
       throw error;
     }
 
     if (record.code !== code) {
-      const error = new Error('Invalid OTP code');
+      const error = new Error("Invalid OTP code");
       (error as any).status = 400;
       throw error;
     }
@@ -169,8 +185,8 @@ export const verifyOtp = async (request: VerifyOtpRequest): Promise<VerifyOtpRes
 
     return { success: true };
   } catch (error) {
-    console.error('OTP verification error:', error);
-    const statusError = new Error('Failed to verify OTP');
+    console.error("OTP verification error:", error);
+    const statusError = new Error("Failed to verify OTP");
     (statusError as any).status = 500;
     throw statusError;
   }

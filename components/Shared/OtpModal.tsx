@@ -12,6 +12,9 @@ import { useEffect, useState } from "react";
 interface OtpModalProps {
   phone: string;
   isOpen: boolean;
+  expiresAt: number | null;
+  isOtpLoading: boolean;
+  otpError: string | null;
   onCloseAction: () => void;
   onVerifiedAction: () => void;
 }
@@ -19,33 +22,19 @@ interface OtpModalProps {
 export const OtpModal = ({
   phone,
   isOpen,
+  expiresAt,
+  isOtpLoading,
+  otpError,
   onCloseAction,
   onVerifiedAction,
 }: OtpModalProps) => {
   const [code, setCode] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [expiresAt, setExpiresAt] = useState<number | null>(null);
 
   useEffect(() => {
     setCode("");
   }, []);
-
-  useEffect(() => {
-    if (!isOpen) return;
-    (async () => {
-      try {
-        setLoading(true);
-        setError(null);
-        const res = await otpServices.create(phone);
-        setExpiresAt(res.data?.data?.expiresAt ?? null);
-      } catch (e: any) {
-        setError(e?.response?.message || e?.message || "Failed to send OTP");
-      } finally {
-        setLoading(false);
-      }
-    })();
-  }, [isOpen, phone]);
 
   const handleVerify = async () => {
     if (!code || code.length < 6) {
@@ -74,11 +63,11 @@ export const OtpModal = ({
           <h3 className="text-lg font-semibold">Verify your phone</h3>
           <button
             onClick={() => {
-              if (loading) return;
+              if (loading || isOtpLoading) return;
               onCloseAction();
             }}
             className="text-sm text-gray-500 disabled:opacity-50"
-            disabled={loading}
+            disabled={loading || isOtpLoading}
           >
             Close
           </button>
@@ -99,6 +88,9 @@ export const OtpModal = ({
           </InputOTP>
         </div>
         {error && <div className="text-sm text-red-600 mb-2">{error}</div>}
+        {otpError && (
+          <div className="text-sm text-red-600 mb-2">{otpError}</div>
+        )}
         {expiresAt && (
           <div className="text-xs text-gray-500 mb-4">
             Code expires at {new Date(expiresAt).toLocaleTimeString()}
@@ -107,7 +99,7 @@ export const OtpModal = ({
         <Button
           className="w-full"
           onClick={handleVerify}
-          disabled={loading || code.length < 6}
+          disabled={loading || code.length < 6 || isOtpLoading}
         >
           {loading ? "Verifying..." : "Verify"}
         </Button>

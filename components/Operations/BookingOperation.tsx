@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { toast } from "sonner";
 import { bookingService } from "../../lib/web/services/bookingService";
+import { otpServices } from "../../lib/web/services/otpServices";
 import { getFormInitialValue } from "../../lib/web/Validations/bookingForm.validation";
 import { whatsappService } from "../../lib/web/WhatsAppServices";
 import {
@@ -31,6 +32,9 @@ export const BookingOperation = () => {
   const [isBookingSuccess, setIsBookingSuccess] = useState(false);
   const [selectedVehicle, setSelectedVehicle] = useState<string | null>(null);
   const [otpOpen, setOtpOpen] = useState(false);
+  const [expiresAt, setExpiresAt] = useState<number | null>(null);
+  const [isOtpLoading, setIsOtpLoading] = useState(false);
+  const [otpError, setOtpError] = useState<string | null>(null);
 
   const calculatePrice = (vehicleType: string): number => {
     // Base prices for different vehicle types
@@ -129,6 +133,25 @@ export const BookingOperation = () => {
     }
   }, [isVehicleModalOpen]);
 
+  useEffect(() => {
+    if (!otpOpen) return;
+    const phone =
+      (formData as any)?.customer_phone || (formData as any)?.customerPhone;
+
+    (async () => {
+      try {
+        setIsOtpLoading(true);
+        setOtpError(null);
+        const res = await otpServices.create(phone);
+        setExpiresAt(res.data?.data?.expiresAt ?? null);
+      } catch (e: any) {
+        setOtpError(e?.response?.message || e?.message || "Failed to send OTP");
+      } finally {
+        setIsOtpLoading(false);
+      }
+    })();
+  }, [otpOpen]);
+
   return (
     <>
       <BookingFormNew
@@ -155,6 +178,9 @@ export const BookingOperation = () => {
         isOpen={otpOpen}
         onCloseAction={() => setOtpOpen(false)}
         onVerifiedAction={handleOtpVerified}
+        expiresAt={expiresAt}
+        isOtpLoading={isOtpLoading}
+        otpError={otpError}
       />
     </>
   );
