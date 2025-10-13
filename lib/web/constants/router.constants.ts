@@ -9,6 +9,8 @@ export const PAGE_ROUTES = {
   SETTINGS: "/settings",
   NOT_FOUND: "/404",
   SERVICES: "/services",
+  TERMS_AND_CONDITIONS: "/terms-and-conditions",
+  PRIVACY_POLICY: "/privacy-policy",
 
   // Auth routes
   AUTH: {
