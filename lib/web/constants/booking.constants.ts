@@ -110,3 +110,12 @@ export const VEHICLE_TYPES_LIST = [
     image: "/car/sedan-prime.png",
   },
 ];
+
+export const BOOKING_STATUS = {
+  PENDING: "pending",
+  ASSIGNED: "assigned",
+  IN_PROGRESS: "in_progress",
+  COMPLETED: "completed",
+  CANCELLED: "cancelled",
+  REJECTED: "rejected",
+};

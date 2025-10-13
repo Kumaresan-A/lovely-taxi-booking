@@ -22,7 +22,10 @@ import { Textarea } from "@/components/ui/textarea";
 
 import useAddBooking from "@/components/Operations/Dashboard/addBookingOperation";
 import useEditBooking from "@/components/Operations/Dashboard/editBookingOperation";
-import { TRIP_TYPES } from "@/lib/web/constants/booking.constants";
+import {
+  BOOKING_STATUS,
+  TRIP_TYPES,
+} from "@/lib/web/constants/booking.constants";
 import {
   UNIFIED_BOOKING_SCHEMA,
   getUnifiedBookingFormInitialValue,
@@ -133,12 +136,12 @@ const BookingDetailModal = ({
 
   const getStatusColor = (status: string) => {
     const colors: Record<string, string> = {
-      pending: "bg-yellow-100 text-yellow-800",
-      assigned: "bg-blue-100 text-blue-800",
-      in_progress: "bg-orange-100 text-orange-800",
-      completed: "bg-green-100 text-green-800",
-      cancelled: "bg-red-100 text-red-800",
-      rejected: "bg-red-100 text-red-800",
+      [BOOKING_STATUS.PENDING]: "bg-yellow-100 text-yellow-800",
+      [BOOKING_STATUS.ASSIGNED]: "bg-blue-100 text-blue-800",
+      [BOOKING_STATUS.IN_PROGRESS]: "bg-orange-100 text-orange-800",
+      [BOOKING_STATUS.COMPLETED]: "bg-green-100 text-green-800",
+      [BOOKING_STATUS.CANCELLED]: "bg-red-100 text-red-800",
+      [BOOKING_STATUS.REJECTED]: "bg-red-100 text-red-800",
     };
     return colors[status] || "bg-gray-100 text-gray-800";
   };
@@ -391,12 +394,11 @@ const BookingDetailModal = ({
                       <SelectValue placeholder="Select status" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="pending">Pending</SelectItem>
-                      <SelectItem value="assigned">Assigned</SelectItem>
-                      <SelectItem value="in_progress">In Progress</SelectItem>
-                      <SelectItem value="completed">Completed</SelectItem>
-                      <SelectItem value="cancelled">Cancelled</SelectItem>
-                      <SelectItem value="rejected">Rejected</SelectItem>
+                      {Object.values(BOOKING_STATUS).map((status) => (
+                        <SelectItem key={status} value={status}>
+                          {status}
+                        </SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
                 )}
