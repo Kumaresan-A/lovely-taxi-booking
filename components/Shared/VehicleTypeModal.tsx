@@ -5,44 +5,59 @@ import { Zap as LightningBoltIcon, X } from "lucide-react";
 import { useState } from "react";
 import { excludeUndefined } from "../../lib/helpers/common.helpers";
 import { cn } from "../../lib/uiClassMerge";
-import { VEHICLE_TYPES_LIST } from "../../lib/web/constants/booking.constants";
-import { IVehicleType } from "../../src/types/web/bookingPage.types";
+import { VEHICLE_TYPES_LIST } from "../../lib/web/constants/vehicleTypes.constants";
+import { IVehicleType } from "../../src/types/web/vehicleType.types";
 
 interface IVehicleTypeProps {
   handleVehicleSelectAction: (vehicle: string) => void;
   handleClosePopupAction: () => void;
+  vehicleTypes: IVehicleType[];
+  isLoading: boolean;
+  error: string | null;
 }
 
 export const VehicleType = ({
   handleVehicleSelectAction,
   handleClosePopupAction,
+  vehicleTypes,
+  isLoading,
+  error,
 }: IVehicleTypeProps) => {
   const [selectedVehicle, setSelectedVehicle] = useState<IVehicleType | null>(
     null
   );
 
+  const vehicleTypesList = vehicleTypes?.length
+    ? vehicleTypes
+    : VEHICLE_TYPES_LIST;
+
   const handleSelectVehicle = (vehicle: IVehicleType) => {
     setSelectedVehicle(vehicle);
-    handleVehicleSelectAction(vehicle.id);
+    if (vehicle.id) {
+      handleVehicleSelectAction(vehicle.id.toString());
+    }
   };
 
   const getVehicleDetails = (vehicle: IVehicleType) => {
     if (!vehicle) return "";
 
-    const detailsArr = excludeUndefined([
-      vehicle.color,
-      vehicle.year,
-      vehicle.licensePlate,
-    ]);
+    const detailsArr = excludeUndefined([vehicle.description]);
     return detailsArr.join(" • ");
   };
 
   const getVehicleFare = (vehicle: IVehicleType) => {
     if (!vehicle) return 0;
-    return (
-      vehicle.baseFare +
-      Math.round(vehicle.distance ? vehicle.distance * vehicle.pricePerKm : 0) +
-      vehicle.timeSurcharge
+    const baseFare = parseFloat(vehicle.base_fare.toString());
+    const perKmRate = parseFloat(vehicle.per_km_rate.toString());
+    const perHourRate = parseFloat(vehicle.per_hour_rate.toString());
+
+    // For now, we'll use base fare + a default distance calculation
+    // You can adjust this based on your business logic
+    const defaultDistance = 5; // Default 5km for calculation
+    const defaultTime = 1; // Default 1 hour for calculation
+
+    return Math.round(
+      baseFare + defaultDistance * perKmRate + defaultTime * perHourRate
     );
   };
 
@@ -50,10 +65,16 @@ export const VehicleType = ({
   const renderFareBreakdown = (vehicle: IVehicleType) => {
     if (!vehicle) return null;
 
-    const distanceFare = vehicle.distance
-      ? Math.round(vehicle.distance * vehicle.pricePerKm)
-      : 0;
-    const totalFare = vehicle.baseFare + distanceFare + vehicle.timeSurcharge;
+    const baseFare = parseFloat(vehicle.base_fare.toString());
+    const perKmRate = parseFloat(vehicle.per_km_rate.toString());
+    const perHourRate = parseFloat(vehicle.per_hour_rate.toString());
+
+    const defaultDistance = 5; // Default 5km for calculation
+    const defaultTime = 1; // Default 1 hour for calculation
+
+    const distanceFare = Math.round(defaultDistance * perKmRate);
+    const timeFare = Math.round(defaultTime * perHourRate);
+    const totalFare = baseFare + distanceFare + timeFare;
 
     return (
       <div className="mt-6 bg-white/80 backdrop-blur-sm rounded-xl p-4 border border-gray-200">
@@ -63,25 +84,23 @@ export const VehicleType = ({
             <span className="text-gray-600">Base Fare</span>
             <span className="font-medium">
               <Rupee />
-              {vehicle.baseFare}
+              {baseFare}
             </span>
           </div>
           <div className="flex justify-between">
-            {vehicle.distance && (
-              <span className="text-gray-600">
-                Distance ({vehicle.distance?.toFixed(1)} km)
-              </span>
-            )}
+            <span className="text-gray-600">
+              Distance ({defaultDistance} km)
+            </span>
             <span className="font-medium">
               <Rupee />
               {distanceFare}
             </span>
           </div>
           <div className="flex justify-between">
-            <span className="text-gray-600">Time Surcharge</span>
+            <span className="text-gray-600">Time ({defaultTime} hour)</span>
             <span className="font-medium">
               <Rupee />
-              {vehicle.timeSurcharge}
+              {timeFare}
             </span>
           </div>
           <div className="border-t border-gray-200 my-2"></div>
@@ -99,7 +118,7 @@ export const VehicleType = ({
 
   const renderMobileView = () => (
     <div className="space-y-4 md:hidden">
-      {VEHICLE_TYPES_LIST.map((vehicle: IVehicleType) => {
+      {vehicleTypesList.map((vehicle: IVehicleType) => {
         const vehicleDetails = getVehicleDetails(vehicle);
         const totalFare = getVehicleFare(vehicle);
 
@@ -117,18 +136,16 @@ export const VehicleType = ({
               <div className="flex gap-4">
                 <div className="w-24 h-20 bg-gray-200 rounded-lg flex-shrink-0">
                   <img
-                    src={vehicle.image}
-                    alt={`${vehicle.make} ${vehicle.model}`}
+                    src="/car/sedan-prime.png"
+                    alt={vehicle.name}
                     className="w-full h-full object-cover"
                   />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <h3 className="font-medium text-gray-900">
-                    {vehicle.make} {vehicle.model}
-                  </h3>
+                  <h3 className="font-medium text-gray-900">{vehicle.name}</h3>
                   <p className="text-sm text-gray-500">{vehicleDetails}</p>
                   <div className="mt-1">
-                    {vehicle.driver ? (
+                    {/* {vehicle.driver ? (
                       <>
                         <p className="text-sm font-medium">
                           {vehicle.driver.name}
@@ -140,27 +157,28 @@ export const VehicleType = ({
                           <span>({vehicle.driver.trips} trips)</span>
                         </div>
                       </>
-                    ) : null}
-                    {vehicle.distance ? (
+                    ) : null} */}
+                    {/* {vehicle.distance ? (
                       <p className="text-sm text-gray-600">
                         {vehicle.distance.toFixed(1)} km away
                       </p>
-                    ) : null}
-                    {vehicle.eta ? (
-                      <p className="text-sm text-green-600 font-medium">
-                        {vehicle.eta} minutes
-                      </p>
-                    ) : null}
+                    ) : null} */}
+                    {/* {vehicle.eta ? ( */}
+                    <p className="text-sm text-green-600 font-medium">
+                      {/* {vehicle.eta} minutes */}
+                      Soon...!
+                    </p>
+                    {/* ) : null} */}
                   </div>
                   <div className="flex flex-wrap gap-1 mt-2">
-                    {vehicle.features.map((feature, index) => (
+                    {/* {vehicle.features.map((feature, index) => (
                       <span
                         key={index}
                         className="px-2 py-1 text-xs bg-gray-100 rounded-full"
                       >
                         {feature}
                       </span>
-                    ))}
+                    ))} */}
                   </div>
                 </div>
               </div>
@@ -202,7 +220,7 @@ export const VehicleType = ({
   const renderDesktopView = () => (
     <div className="hidden md:block space-y-4">
       <div className="grid grid-cols-1 gap-4">
-        {VEHICLE_TYPES_LIST.map((vehicle: IVehicleType) => {
+        {vehicleTypes.map((vehicle: IVehicleType) => {
           const vehicleDetails = getVehicleDetails(vehicle);
           const totalFare = getVehicleFare(vehicle);
 
@@ -220,50 +238,20 @@ export const VehicleType = ({
                 <div className="flex gap-6">
                   <div className="w-32 h-28 bg-gray-200 rounded-lg flex-shrink-0">
                     <img
-                      src={vehicle.image}
-                      alt={`${vehicle.make} ${vehicle.model}`}
+                      src="/car/sedan-prime.png"
+                      alt={vehicle.name}
                       className="w-full h-full object-cover"
                     />
                   </div>
                   <div className="flex-1 min-w-0">
                     <h3 className="text-lg font-semibold text-gray-900">
-                      {vehicle.make} {vehicle.model}
+                      {vehicle.name}
                     </h3>
                     <p className="text-sm text-gray-500">{vehicleDetails}</p>
                     <div className="mt-2">
-                      {vehicle.driver ? (
-                        <>
-                          <p className="font-medium">{vehicle.driver.name}</p>
-                          <div className="flex items-center text-sm text-gray-600">
-                            <span className="text-yellow-400">★</span>
-                            <span className="ml-1">
-                              {vehicle.driver.rating}
-                            </span>
-                            <span className="mx-1">•</span>
-                            <span>({vehicle.driver.trips} trips)</span>
-                          </div>
-                        </>
-                      ) : null}
-                      {vehicle.distance && (
-                        <p className="text-sm text-gray-600">
-                          {vehicle.distance.toFixed(1)} km away
-                        </p>
-                      )}
-                      {vehicle.eta && (
-                        <p className="text-sm text-green-600 font-medium">
-                          {vehicle.eta} minutes
-                        </p>
-                      )}
-                    </div>
-                    <div className="flex flex-wrap gap-2 mt-3">
-                      {vehicle.features.map((feature, index) => (
-                        <span
-                          key={index}
-                          className="px-2.5 py-1 text-xs bg-gray-100 rounded-full"
-                        >
-                          {feature}
-                        </span>
-                      ))}
+                      <p className="text-sm text-green-600 font-medium">
+                        Available
+                      </p>
                     </div>
                   </div>
                   <div className="text-right">
@@ -278,38 +266,34 @@ export const VehicleType = ({
                           <span className="text-gray-600">Base Fare</span>
                           <span className="font-medium">
                             <Rupee />
-                            {vehicle.baseFare}
+                            {parseFloat(vehicle.base_fare.toString())}
                           </span>
                         </div>
-                        {vehicle.distance && (
-                          <div className="flex justify-between">
-                            <span className="text-gray-600">
-                              Distance ({vehicle.distance.toFixed(1)} km)
-                            </span>
-                            <span className="font-medium">
-                              <Rupee />
-                              {Math.round(
-                                vehicle.distance * vehicle.pricePerKm
-                              )}
-                            </span>
-                          </div>
-                        )}
                         <div className="flex justify-between">
-                          <span className="text-gray-600">Time Surcharge</span>
+                          <span className="text-gray-600">Distance (5 km)</span>
                           <span className="font-medium">
                             <Rupee />
-                            {vehicle.timeSurcharge}
+                            {Math.round(
+                              5 * parseFloat(vehicle.per_km_rate.toString())
+                            )}
+                          </span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span className="text-gray-600">Time (1 hour)</span>
+                          <span className="font-medium">
+                            <Rupee />
+                            {Math.round(
+                              1 * parseFloat(vehicle.per_hour_rate.toString())
+                            )}
                           </span>
                         </div>
                         <div className="border-t border-gray-200 my-2"></div>
                         <div className="flex justify-between text-base font-semibold">
                           <span>Total:</span>
-                          {vehicle.distance && (
-                            <span>
-                              <Rupee />
-                              {totalFare}
-                            </span>
-                          )}
+                          <span>
+                            <Rupee />
+                            {totalFare}
+                          </span>
                         </div>
                       </div>
                     </div>
@@ -344,11 +328,9 @@ export const VehicleType = ({
           <div className="flex justify-between items-center">
             <div>
               <h2 className="text-2xl font-bold">
-                Available Vehicles ({VEHICLE_TYPES_LIST.length})
+                {`Available Vehicles ${vehicleTypes.length > 1 ? `(${vehicleTypes.length})` : ""}`}
               </h2>
-              <p className="text-gray-600">
-                Select your preferred vehicle and driver
-              </p>
+              <p className="text-gray-600">Select your preferred vehicle</p>
             </div>
             <button
               onClick={handleClosePopupAction}
@@ -360,8 +342,39 @@ export const VehicleType = ({
           </div>
         </div>
         <div className="p-6">
-          {renderMobileView()}
-          {renderDesktopView()}
+          {isLoading ? (
+            <div className="flex items-center justify-center py-12">
+              <div className="text-center">
+                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+                <p className="text-gray-600">Loading vehicles...</p>
+              </div>
+            </div>
+          ) : error ? (
+            <div className="flex items-center justify-center py-12">
+              <div className="text-center">
+                <div className="text-red-500 text-6xl mb-4">⚠️</div>
+                <p className="text-red-600 font-medium mb-2">
+                  Failed to load vehicles
+                </p>
+                <p className="text-gray-600 text-sm">{error}</p>
+              </div>
+            </div>
+          ) : vehicleTypes.length === 0 ? (
+            <div className="flex items-center justify-center py-12">
+              <div className="text-center">
+                <div className="text-gray-400 text-6xl mb-4">🚗</div>
+                <p className="text-gray-600 font-medium mb-2">
+                  No vehicles available
+                </p>
+                <p className="text-gray-500 text-sm">Please try again later</p>
+              </div>
+            </div>
+          ) : (
+            <>
+              {renderMobileView()}
+              {renderDesktopView()}
+            </>
+          )}
         </div>
       </div>
     </div>

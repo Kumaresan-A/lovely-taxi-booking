@@ -10,14 +10,10 @@ const HomeOne = () => {
     <div className="w-full">
       <Banner />
       <BookingSection />
-      <div className="w-full flex justify-center">
-        <div className="w-full">
-          <HowItWorks />
-          <WhyChooseSection />
-          <Features />
-          <Testimonials />
-        </div>
-      </div>
+      <HowItWorks />
+      <WhyChooseSection />
+      <Features />
+      <Testimonials />
     </div>
   );
 };

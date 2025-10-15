@@ -56,119 +56,131 @@ const locationSchema = z.object({
 });
 
 // Unified schema for both add and edit booking modes
-export const UNIFIED_BOOKING_SCHEMA = z.object({
-  id: z.number().optional(),
-  tripType: z.enum(
-    [TRIP_TYPES.one_way.id, TRIP_TYPES.round_trip.id, TRIP_TYPES.local.id],
-    {
-      required_error: "Please select a trip type",
-      invalid_type_error: "Please select a valid trip type",
-    }
-  ),
-  customerName: z.string().min(2, {
-    message: "Full name must be at least 2 characters.",
-  }),
-  customerPhone: z
-    .string()
-    .min(10, {
-      message: "Please enter a valid 10-digit mobile number.",
-    })
-    .max(15, {
-      message: "Mobile number is too long.",
-    }),
-  pickupLocation: locationSchema.optional(),
-  pickupAddress: z.string().min(2, {
-    message: "Pickup address must be at least 2 characters.",
-  }),
-  dropoffLocation: locationSchema.optional(),
-  dropoffAddress: z.string().min(2, {
-    message: "Dropoff address must be at least 2 characters.",
-  }),
-  pickupDateTime: z
-    .string({
-      required_error: "Pickup date and time is required.",
-      invalid_type_error: "Please enter a valid pickup date and time",
-    })
-    .refine(
-      (val) => {
-        const date = new Date(val);
-        return !isNaN(date.getTime());
-      },
+export const UNIFIED_BOOKING_SCHEMA = z
+  .object({
+    id: z.number().optional(),
+    tripType: z.enum(
+      [TRIP_TYPES.one_way.id, TRIP_TYPES.round_trip.id, TRIP_TYPES.local.id],
       {
-        message: "Please enter a valid date and time",
+        required_error: "Please select a trip type",
+        invalid_type_error: "Please select a valid trip type",
       }
     ),
-  returnDateTime: z.string().optional(),
-  localHours: z
-    .preprocess(preprocessNullToString, z.string())
-    .transform((val) => {
-      if (val === "") return null;
-      const num = parseFloat(val);
-      return isNaN(num) ? null : num;
-    })
-    .pipe(
-      z
-        .number()
-        .min(1, "Local hours must be at least 1 hour")
-        .max(24, "Local hours cannot exceed 24 hours")
-        .optional()
-        .nullable()
-    ),
-  status: z
-    .enum([
-      "pending",
-      "assigned",
-      "in_progress",
-      "completed",
-      "cancelled",
-      "rejected",
-    ])
-    .default("pending"),
-  vehicleType: z.string().optional(),
-  fareAmount: z
-    .preprocess(preprocessNullToString, z.string())
-    .transform((val) => {
-      if (val === "") return null;
-      const num = parseFloat(val);
-      return isNaN(num) ? null : num;
-    })
-    .pipe(
-      z
-        .number()
-        .positive("Fare amount must be a positive number")
-        .optional()
-        .nullable()
-    ),
-  price: z
-    .preprocess(preprocessNullToString, z.string())
-    .transform((val) => {
-      if (val === "") return null;
-      const num = parseFloat(val);
-      return isNaN(num) ? null : num;
-    })
-    .pipe(
-      z
-        .number()
-        .positive("Price must be a positive number")
-        .optional()
-        .nullable()
-    ),
-  distance: z
-    .preprocess(preprocessNullToString, z.string())
-    .transform((val) => {
-      if (val === "") return null;
-      const num = parseFloat(val);
-      return isNaN(num) ? null : num;
-    })
-    .pipe(
-      z
-        .number()
-        .positive("Distance must be a positive number")
-        .optional()
-        .nullable()
-    ),
-  notes: z.string().optional().nullable(),
-});
+    customerName: z.string().min(2, {
+      message: "Full name must be at least 2 characters.",
+    }),
+    customerPhone: z
+      .string()
+      .min(10, {
+        message: "Please enter a valid 10-digit mobile number.",
+      })
+      .max(15, {
+        message: "Mobile number is too long.",
+      }),
+    pickupLocation: locationSchema.optional(),
+    pickupAddress: z.string().min(2, {
+      message: "Pickup address must be at least 2 characters.",
+    }),
+    dropoffLocation: locationSchema.optional(),
+    dropoffAddress: z.string().min(2, {
+      message: "Dropoff address must be at least 2 characters.",
+    }),
+    pickupDateTime: z
+      .string({
+        required_error: "Pickup date and time is required.",
+        invalid_type_error: "Please enter a valid pickup date and time",
+      })
+      .refine(
+        (val) => {
+          const date = new Date(val);
+          return !isNaN(date.getTime());
+        },
+        {
+          message: "Please enter a valid date and time",
+        }
+      ),
+    returnDateTime: z.string().optional(),
+    localHours: z
+      .preprocess(preprocessNullToString, z.string())
+      .transform((val) => {
+        if (val === "") return null;
+        const num = parseFloat(val);
+        return isNaN(num) ? null : num;
+      })
+      .pipe(
+        z
+          .number()
+          .min(1, "Local hours must be between 1 and 24 for local trips")
+          .max(24, "Local hours must be between 1 and 24 for local trips")
+          .optional()
+          .nullable()
+      ),
+    status: z
+      .enum([
+        "pending",
+        "assigned",
+        "in_progress",
+        "completed",
+        "cancelled",
+        "rejected",
+      ])
+      .default("pending"),
+    vehicleType: z.string().optional(),
+    fareAmount: z
+      .preprocess(preprocessNullToString, z.string())
+      .transform((val) => {
+        if (val === "") return null;
+        const num = parseFloat(val);
+        return isNaN(num) ? null : num;
+      })
+      .pipe(
+        z
+          .number()
+          .positive("Fare amount must be a positive number")
+          .optional()
+          .nullable()
+      ),
+    price: z
+      .preprocess(preprocessNullToString, z.string())
+      .transform((val) => {
+        if (val === "") return null;
+        const num = parseFloat(val);
+        return isNaN(num) ? null : num;
+      })
+      .pipe(
+        z
+          .number()
+          .positive("Price must be a positive number")
+          .optional()
+          .nullable()
+      ),
+    distance: z
+      .preprocess(preprocessNullToString, z.string())
+      .transform((val) => {
+        if (val === "") return null;
+        const num = parseFloat(val);
+        return isNaN(num) ? null : num;
+      })
+      .pipe(
+        z
+          .number()
+          .positive("Distance must be a positive number")
+          .optional()
+          .nullable()
+      ),
+    notes: z.string().optional().nullable(),
+  })
+  .superRefine((data, ctx) => {
+    if (data.tripType === TRIP_TYPES.local.id) {
+      if (data.localHours === null || data.localHours === undefined) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "Local hours must be between 1 and 24 for local trips",
+          path: ["localHours"],
+        });
+      }
+    }
+  });
 
 export const getUnifiedBookingFormInitialValue = () => {
   // Get current date in YYYY-MM-DD format

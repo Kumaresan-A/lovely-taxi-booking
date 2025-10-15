@@ -9,10 +9,10 @@ const SHOW_ARROW = false;
 
 // List of car images
 const carImages = [
-  { src: "/car/innova1.png", alt: "Innova Car" },
+  // { src: "/car/innova1.png", alt: "Innova Car" },
   // { src: "/car/sedan-prime.png", alt: "Sedan Prime" },
   // { src: "/car/suv-prime.png", alt: "SUV Prime" },
-  { src: "/car/fortuner-car.png", alt: "Fortuner" },
+  // { src: "/car/fortuner-car.png", alt: "Fortuner" },
   { src: "/car/sedan-lovely-taxi.png", alt: "Sedan Lovely Taxi" },
   { src: "/car/green-car.png", alt: "Green Car" },
   { src: "/car/swift-car.png", alt: "Swift Car" },

@@ -70,7 +70,7 @@ export async function createBookingFromApi(
 
   try {
     const result = await createBooking(bookingData);
-    const insertId = (result as any).insertId;
+    const insertId = result?.id;
 
     if (insertId) {
       const createdBooking = await getBookingById(insertId);
