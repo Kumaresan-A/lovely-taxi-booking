@@ -75,14 +75,14 @@ export interface ListVehicleTypesParams {
   search?: string;
   page?: number;
   limit?: number;
-  is_active?: number;
+  is_active?: boolean;
 }
 
 export const listVehicleTypes = async ({
   search = "",
   page = 1,
   limit = 10,
-  is_active = 0,
+  is_active,
 }: ListVehicleTypesParams = {}): Promise<{
   result: IVehicleType[];
   totalCount: number;
@@ -100,8 +100,8 @@ export const listVehicleTypes = async ({
     );
   }
 
-  if (is_active) {
-    conditions.push(eq(vehicleTypes.is_active, Boolean(is_active)));
+  if (typeof is_active === "boolean") {
+    conditions.push(eq(vehicleTypes.is_active, is_active));
   }
 
   const baseQuery = db.select().from(vehicleTypes);
