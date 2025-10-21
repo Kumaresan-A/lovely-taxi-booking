@@ -22,7 +22,10 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-import { TRIP_TYPES } from "../../../lib/web/constants/booking.constants";
+import {
+  BOOKING_STATUS,
+  TRIP_TYPES,
+} from "../../../lib/web/constants/booking.constants";
 import BookingDetailModal from "../../Shared/BookingDetailModal";
 import ErrorModal from "../../Shared/ErrorModal";
 import { DeleteBookingConfirmation } from "./DeleteBookingConfirmation";
@@ -38,11 +41,11 @@ interface IBookingsComponentProps {
 }
 
 const statusColors: Record<string, string> = {
-  pending: "bg-yellow-100 text-yellow-800",
-  assigned: "bg-blue-100 text-blue-800",
-  in_progress: "bg-purple-100 text-purple-800",
-  completed: "bg-green-100 text-green-800",
-  cancelled: "bg-red-100 text-red-800",
+  [BOOKING_STATUS.PENDING]: "bg-yellow-100 text-yellow-800",
+  [BOOKING_STATUS.ASSIGNED]: "bg-blue-100 text-blue-800",
+  [BOOKING_STATUS.IN_PROGRESS]: "bg-purple-100 text-purple-800",
+  [BOOKING_STATUS.COMPLETED]: "bg-green-100 text-green-800",
+  [BOOKING_STATUS.CANCELLED]: "bg-red-100 text-red-800",
 };
 
 const BookingsComponent: React.FC<IBookingsComponentProps> = ({

@@ -1,4 +1,5 @@
 import Link from "@/components/Common/Link";
+import { PAGE_ROUTES } from "@/lib/web/constants/router.constants";
 import { Facebook, Instagram, Twitter } from "lucide-react";
 import Image from "next/image";
 
@@ -107,13 +108,23 @@ export function Footer() {
                   </Link>
                 </li>
                 <li>
-                  <Link href="#" className="text-gray-500 hover:text-primary">
+                  <Link
+                    href={PAGE_ROUTES.PRIVACY_POLICY}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-gray-500 hover:text-primary"
+                  >
                     Privacy Policy
                   </Link>
                 </li>
                 <li>
-                  <Link href="#" className="text-gray-500 hover:text-primary">
-                    Terms of Service
+                  <Link
+                    href={PAGE_ROUTES.TERMS_AND_CONDITIONS}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-gray-500 hover:text-primary"
+                  >
+                    Terms and Conditions
                   </Link>
                 </li>
               </ul>

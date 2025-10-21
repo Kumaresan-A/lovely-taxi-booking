@@ -13,7 +13,9 @@ export async function GET(request: Request) {
     const page = parseInt(searchParams.get("page") || "1", 10);
     const limit = parseInt(searchParams.get("limit") || "10", 10);
     const search = searchParams.get("search") || "";
-    const is_active = searchParams.get("is_active") === "true" ? 1 : 0;
+    const is_activeParam = searchParams.get("is_active");
+    const is_active =
+      is_activeParam === null ? undefined : is_activeParam === "true";
 
     const { result, totalCount } = await listVehicleTypesController({
       search,

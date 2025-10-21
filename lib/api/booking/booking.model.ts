@@ -1,5 +1,6 @@
 import { desc, eq, sql } from "drizzle-orm";
 import { IBooking } from "../../../src/types/api/bookingApi.types";
+import { BOOKING_STATUS } from "../../web/constants/booking.constants";
 import { db } from "../db/connection";
 import { bookings } from "../db/tables/bookings.table";
 
@@ -64,16 +65,9 @@ export const createBooking = async (
         : "one_way"
       : "one_way",
     local_hours: bookingData.local_hours ?? null,
-    status: [
-      "pending",
-      "assigned",
-      "in_progress",
-      "completed",
-      "cancelled",
-      "rejected",
-    ].includes(bookingData.status)
+    status: Object.values(BOOKING_STATUS).includes(bookingData.status)
       ? (bookingData.status as any)
-      : "pending",
+      : BOOKING_STATUS.PENDING,
     vehicle_type: bookingData.vehicle_type ?? null,
     fare_amount:
       (bookingData.fare_amount as any) ?? (bookingData.price as any) ?? null,

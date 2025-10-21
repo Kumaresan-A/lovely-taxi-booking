@@ -104,7 +104,7 @@ const useBookingList = (): IUseBookingListReturn => {
   const setDateRange = (fromDate: string, toDate: string) =>
     setFilters((prev) => ({ ...prev, fromDate, toDate }));
   const setVehicleTypeFilter = (vehicleType: string) =>
-    setFilters((prev) => ({ ...prev, vehicleType }));
+    setFilters((prev) => ({ ...prev, vehicleType: vehicleType.toLowerCase() }));
 
   const refreshBookings = () => fetchBookings();
 

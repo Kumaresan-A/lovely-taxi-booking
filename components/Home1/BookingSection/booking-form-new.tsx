@@ -31,6 +31,7 @@ import {
 } from "../../../lib/web/Validations/bookingForm.validation";
 import {
   BOOKING_FORM_TABS,
+  BOOKING_STATUS,
   TRIP_TYPES,
 } from "../../../lib/web/constants/booking.constants";
 
@@ -95,7 +96,7 @@ const BookingFormNew = (props: IBookingFormNewProps) => {
       ...data,
       pickupLocation: data.pickupLocation || { lat: 0, lng: 0 },
       dropoffLocation: data.dropoffLocation || { lat: 0, lng: 0 },
-      status: data.status || "pending",
+      status: data.status || BOOKING_STATUS.PENDING,
     };
     handleFormSubmit(formattedValues);
   };

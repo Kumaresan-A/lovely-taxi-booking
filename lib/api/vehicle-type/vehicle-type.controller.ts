@@ -77,7 +77,7 @@ export async function listVehicleTypesController(options: {
   search?: string;
   page?: number;
   limit?: number;
-  is_active?: number;
+  is_active?: boolean;
 }) {
   return await listVehicleTypes(options);
 }
