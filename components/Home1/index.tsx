@@ -1,3 +1,4 @@
+import Services from "../ui/Services";
 import { Banner } from "./Banner";
 import { BookingSection } from "./BookingSection";
 import { Features } from "./Features";
@@ -14,6 +15,7 @@ const HomeOne = () => {
       <WhyChooseSection />
       <Features />
       <Testimonials />
+      <Services />
     </div>
   );
 };
