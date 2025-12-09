@@ -2,7 +2,7 @@ import ImageSlider from "../Shared/ImageSlider";
 
 export const Banner = () => {
   return (
-    <section className="py-12 flex justify-center items-center bg-gradient-to-r from-rose-100 to-teal-100">
+    <section className="py-12 px-4 flex justify-center items-center bg-gradient-to-r from-rose-100 to-teal-100">
       <div className="max-w-7xl w-full">
         <div className="grid gap-6 lg:grid-cols-2 lg:gap-12 items-center">
           <div className="flex flex-col justify-center space-y-4">

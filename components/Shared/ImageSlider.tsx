@@ -54,14 +54,14 @@ const ImageSlider = ({ className = "" }: IImageSliderProps) => {
   };
 
   return (
-    <div className={`relative ${className}`}>
-      <div className="w-[550px] h-[550px] md:w-[550px] md:h-[550px] relative overflow-hidden rounded-lg">
+    <div className={`relative flex w-full justify-center ${className}`}>
+      <div className="relative w-full max-w-[550px] overflow-hidden rounded-2xl bg-gradient-to-br from-[#ffe3ec] via-white to-[#d7f5ff] shadow-sm aspect-[4/3] sm:aspect-[5/3] md:aspect-square">
         <Image
           src={carImages[currentIndex].src}
           alt={carImages[currentIndex].alt}
           fill
-          className="transition-all duration-500"
-          sizes="(max-width: 768px) 100vw, 450px"
+          className="object-contain transition-all duration-500"
+          sizes="(max-width: 640px) 90vw, (max-width: 1024px) 60vw, 450px"
           priority
         />
       </div>
