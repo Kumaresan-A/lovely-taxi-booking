@@ -196,7 +196,7 @@ const Services = () => {
   return (
     <section
       id="city-services"
-      className="bg-gradient-to-b from-white via-amber-50/50 to-white py-16 md:py-24"
+      className="bg-gradient-to-b from-background via-secondary/50 to-background py-16 md:py-24"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="text-center space-y-3">
@@ -223,7 +223,7 @@ const Services = () => {
             <AccordionItem
               key={service.title}
               value={`service-${index}`}
-              className="overflow-hidden rounded-2xl border border-amber-200 bg-card shadow-[0_10px_35px_-25px_rgba(249,115,22,0.8)]"
+              className="overflow-hidden rounded-2xl border border-border bg-card shadow-[0_10px_35px_-25px_rgba(0,0,0,0.18)]"
             >
               <AccordionTrigger className="px-5 text-left text-base font-semibold uppercase tracking-wide text-primary">
                 {service.title}
@@ -233,7 +233,7 @@ const Services = () => {
                   {service.routes.map((route) => (
                     <li
                       key={route}
-                      className="flex items-start gap-3 rounded-xl border border-amber-100 bg-white/70 p-3 text-sm text-muted-foreground shadow-sm"
+                      className="flex items-start gap-3 rounded-xl border border-border bg-secondary/70 p-3 text-sm text-muted-foreground shadow-sm"
                     >
                       <span className="flex h-7 w-7 items-center justify-center rounded-full bg-primary/15 text-primary">
                         <Car className="h-4 w-4" />
