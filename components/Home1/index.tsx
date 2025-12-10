@@ -1,3 +1,4 @@
+import PopularCities from "../ui/PopularCities";
 import Services from "../ui/Services";
 import { Banner } from "./Banner";
 import { BookingSection } from "./BookingSection";
@@ -16,6 +17,7 @@ const HomeOne = () => {
       <Features />
       <Testimonials />
       <Services />
+      <PopularCities />
     </div>
   );
 };
