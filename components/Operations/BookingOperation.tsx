@@ -1,112 +1,156 @@
-"use client"
+"use client";
 
-import { useCallback, useEffect, useRef, useState } from "react"
+import OtpModal from "@/components/Shared/OtpModal";
+import { useCallback, useEffect, useRef, useState } from "react";
 
-import { bookingService } from "../../lib/web/services/bookingService"
-import { getFormInitialValue } from "../../lib/web/Validations/bookingForm.validation"
-import { whatsappService } from "../../lib/web/WhatsAppServices"
-import { IBookingRequest } from "../../src/types/web/bookingPage.types"
-import BookingFormNew from '../Home1/BookingSection/booking-form-new'
-import { BookingSuccessModal } from "../Shared/BookingSuccessModal"
-import { VehicleType } from '../Shared/VehicleTypeModal'
+import { toast } from "sonner";
+import { bookingService } from "../../lib/web/services/bookingService";
+import { otpServices } from "../../lib/web/services/otpServices";
+import { getFormInitialValue } from "../../lib/web/Validations/bookingForm.validation";
+import { whatsappService } from "../../lib/web/WhatsAppServices";
+import {
+  IBookingRequest,
+  IBookingResponse,
+} from "../../src/types/web/bookingPage.types";
+import BookingFormNew from "../Home1/BookingSection/booking-form-new";
+import { BookingSuccessModal } from "../Shared/BookingSuccessModal";
+import { VehicleType } from "../Shared/VehicleTypeModal";
+import { useVehicleTypesForWidget } from "./Dashboard/vehicleTypesOperation/useVehicleTypesForWidget";
 
 export const BookingOperation = () => {
   const timeoutId = useRef<NodeJS.Timeout | null>(null);
+
+  const {
+    vehicleTypes,
+    isLoading: vehicleTypesLoading,
+    error: vehicleTypesError,
+  } = useVehicleTypesForWidget();
 
   const [isVehicleModalOpen, setIsVehicleModalOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [formData, setFormData] = useState<any>(getFormInitialValue());
   const [isBookingSuccess, setIsBookingSuccess] = useState(false);
   const [selectedVehicle, setSelectedVehicle] = useState<string | null>(null);
+  const [otpOpen, setOtpOpen] = useState(false);
+  const [expiresAt, setExpiresAt] = useState<number | null>(null);
+  const [isOtpLoading, setIsOtpLoading] = useState(false);
+  const [otpError, setOtpError] = useState<string | null>(null);
 
   const calculatePrice = (vehicleType: string): number => {
     // Base prices for different vehicle types
     const prices: Record<string, number> = {
-      'economy': 500,
-      'comfort': 800,
-      'premium': 1200,
-      'suv': 1000,
-      'van': 1500,
+      economy: 500,
+      comfort: 800,
+      premium: 1200,
+      suv: 1000,
+      van: 1500,
     };
 
     // Default to economy price if vehicle type not found
     return prices[vehicleType.toLowerCase()] || 500;
   };
 
-  const handleFormSubmit = (values: IBookingRequest) => {
-    setFormData(values);
-    setIsVehicleModalOpen(true);
-    onSubmitBooking(values);
-  }
-
   const onSubmitBooking = async (values: IBookingRequest) => {
-    setIsLoading(true);
-
     try {
-      const bookingDataPayload = {
-        ...values
-      };
-
-      await bookingService.createBooking(bookingDataPayload);
-
+      setIsLoading(true);
+      const bookingDataPayload = { ...values };
+      const response = await bookingService.createBooking(bookingDataPayload);
+      const responseData = response.data as unknown as IBookingResponse;
+      if (responseData?.success) {
+        setIsBookingSuccess(true);
+      } else {
+        toast.error(responseData?.message || "Booking creation failed");
+      }
     } catch (error) {
-      console.error('Error processing booking:', error);
+      console.error("Error processing booking:", error);
     } finally {
       setIsLoading(false);
     }
-  }
+  };
 
-  // Using useCallback to memoize the function and prevent unnecessary re-renders
-  const handleVehicleSelect = useCallback((vehicleType: string) => {
+  const handleFormSubmit = (values: IBookingRequest) => {
+    setFormData(values);
+    setIsVehicleModalOpen(true);
+  };
+
+  const handleVehicleSelect = useCallback(
+    (vehicleType: string) => {
+      if (!vehicleType) return;
+      const phone =
+        (formData as any)?.customer_phone || (formData as any)?.customerPhone;
+      if (!phone) {
+        toast.error("Please enter a valid phone number to continue.");
+        return;
+      }
+      setIsVehicleModalOpen(false);
+      setSelectedVehicle(vehicleType);
+      setOtpOpen(true);
+    },
+    [formData]
+  );
+
+  const handleOtpVerified = useCallback(() => {
+    const phone =
+      (formData as any)?.customer_phone || (formData as any)?.customerPhone;
+    const vehicleType = selectedVehicle;
     if (!vehicleType) return;
-    setIsLoading(true);
-    setIsVehicleModalOpen(false);
-    setSelectedVehicle(vehicleType);
-  }, [formData]);
+    // Send WhatsApp message only after OTP verification
+    const price = calculatePrice(vehicleType);
+    whatsappService.sendBookingRequest({
+      ...formData,
+      vehicle_type: vehicleType,
+      price,
+    });
+    onSubmitBooking({ ...formData, vehicleType, customer_phone: phone });
+  }, [formData, onSubmitBooking, selectedVehicle]);
 
-  // Memoize the close popup handler as well
   const handleCloseModal = useCallback(() => {
     setIsVehicleModalOpen(false);
     if (isBookingSuccess) {
       setFormData(getFormInitialValue());
-      setSelectedVehicle(null);
     }
+    setSelectedVehicle(null);
     setIsBookingSuccess(false);
   }, [isBookingSuccess]);
 
-  // Handle the booking success flow after vehicle selection
   useEffect(() => {
-    if (selectedVehicle) {
-      const price = calculatePrice(selectedVehicle);
-      whatsappService.sendBookingRequest({ ...formData, vehicle_type: selectedVehicle, price });
-
-      if (timeoutId.current) {
-        clearTimeout(timeoutId.current);
-      }
-      timeoutId.current = setTimeout(() => {
-        setIsBookingSuccess(true);
-        setIsLoading(false);
-      }, 2000);
-    }
-
     return () => {
       if (timeoutId.current) {
         clearTimeout(timeoutId.current);
       }
     };
-  }, [selectedVehicle, formData]);
+  }, []);
 
   // Disable body scroll when modal is open
   useEffect(() => {
-    if (typeof document !== 'undefined') {
-      document.body.style.overflow = isVehicleModalOpen ? 'hidden' : 'unset';
+    if (typeof document !== "undefined") {
+      document.body.style.overflow = isVehicleModalOpen ? "hidden" : "unset";
 
       // Cleanup function to re-enable scrolling when component unmounts
       return () => {
-        document.body.style.overflow = 'unset';
+        document.body.style.overflow = "unset";
       };
     }
   }, [isVehicleModalOpen]);
+
+  useEffect(() => {
+    if (!otpOpen) return;
+    const phone =
+      (formData as any)?.customer_phone || (formData as any)?.customerPhone;
+
+    (async () => {
+      try {
+        setIsOtpLoading(true);
+        setOtpError(null);
+        const res = await otpServices.create(phone);
+        setExpiresAt(res.data?.data?.expiresAt ?? null);
+      } catch (e: any) {
+        setOtpError(e?.response?.message || e?.message || "Failed to send OTP");
+      } finally {
+        setIsOtpLoading(false);
+      }
+    })();
+  }, [otpOpen]);
 
   return (
     <>
@@ -119,13 +163,25 @@ export const BookingOperation = () => {
         <VehicleType
           handleVehicleSelectAction={handleVehicleSelect}
           handleClosePopupAction={handleCloseModal}
+          vehicleTypes={vehicleTypes}
+          isLoading={vehicleTypesLoading}
+          error={vehicleTypesError}
         />
       )}
       {isBookingSuccess && (
-        <BookingSuccessModal
-          handleClosePopupAction={handleCloseModal}
-        />
+        <BookingSuccessModal handleClosePopupAction={handleCloseModal} />
       )}
+      <OtpModal
+        phone={
+          (formData as any)?.customer_phone || (formData as any)?.customerPhone
+        }
+        isOpen={otpOpen}
+        onCloseAction={() => setOtpOpen(false)}
+        onVerifiedAction={handleOtpVerified}
+        expiresAt={expiresAt}
+        isOtpLoading={isOtpLoading}
+        otpError={otpError}
+      />
     </>
-  )
-}
+  );
+};

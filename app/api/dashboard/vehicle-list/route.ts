@@ -1,21 +1,32 @@
-import { createVehicleController } from '@/lib/api/vehicle/vehicle.controller';
-import { deleteVehicle, findVehicleById, listVehicles, updateVehicle } from '@/lib/api/vehicle/vehicle.model';
-import { webVehicleSchema } from '@/lib/web/Validations/dashboard/vehicle.validations';
-import { NextResponse } from 'next/server';
+import { createVehicleController } from "@/lib/api/vehicle/vehicle.controller";
+import {
+  deleteVehicle,
+  findVehicleById,
+  listVehicles,
+  updateVehicle,
+} from "@/lib/api/vehicle/vehicle.model";
+import { webVehicleSchema } from "@/lib/web/Validations/dashboard/vehicle.validations";
+import { NextResponse } from "next/server";
 
 // GET: List vehicles with optional pagination and search
 export async function GET(request: Request) {
   try {
     // Parse query parameters
     const { searchParams } = new URL(request.url);
-    const page = parseInt(searchParams.get('page') || '1', 10);
-    const limit = parseInt(searchParams.get('limit') || '10', 10);
-    const search = searchParams.get('search') || '';
+    const page = parseInt(searchParams.get("page") || "1", 10);
+    const limit = parseInt(searchParams.get("limit") || "10", 10);
+    const search = searchParams.get("search") || "";
+    const model = searchParams.get("model") || "";
+    const status = searchParams.get("status") || "";
+    const isActive = searchParams.get("isActive") || "";
 
     const { result, totalCount } = await listVehicles({
-      search,
       page,
-      limit
+      limit,
+      search,
+      model,
+      status,
+      isActive,
     });
     return NextResponse.json({
       success: true,
@@ -28,11 +39,19 @@ export async function GET(request: Request) {
       },
     });
   } catch (error) {
-    return NextResponse.json({
-      success: false,
-      message: 'Failed to fetch vehicles',
-      error: process.env.NODE_ENV === 'development' ? (error instanceof Error ? error.message : error) : undefined,
-    }, { status: 500 });
+    return NextResponse.json(
+      {
+        success: false,
+        message: "Failed to fetch vehicles",
+        error:
+          process.env.NODE_ENV === "development"
+            ? error instanceof Error
+              ? error.message
+              : error
+            : undefined,
+      },
+      { status: 500 }
+    );
   }
 }
 
@@ -47,45 +66,54 @@ export async function POST(request: Request) {
     // Pass validated data to controller
     const newVehicle = await createVehicleController(validatedData);
 
-    return NextResponse.json({
-      success: true,
-      data: newVehicle,
-      message: 'Vehicle created successfully!'
-    }, {
-      status: 201,
-      headers: {
-        'Content-Type': 'application/json',
+    return NextResponse.json(
+      {
+        success: true,
+        data: newVehicle,
+        message: "Vehicle created successfully!",
+      },
+      {
+        status: 201,
+        headers: {
+          "Content-Type": "application/json",
+        },
       }
-    });
+    );
   } catch (error: any) {
-    console.error('Error creating vehicle:', error);
+    console.error("Error creating vehicle:", error);
 
     // Handle validation errors from Zod
-    if (error.name === 'ZodError') {
-      return NextResponse.json({
-        success: false,
-        message: 'Validation failed',
-        errors: error.errors.map((e: any) => ({
-          path: e.path.join('.'),
-          message: e.message
-        }))
-      }, { status: 400 });
+    if (error.name === "ZodError") {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Validation failed",
+          errors: error.errors.map((e: any) => ({
+            path: e.path.join("."),
+            message: e.message,
+          })),
+        },
+        { status: 400 }
+      );
     }
 
     // Handle other errors
-    return NextResponse.json({
-      success: false,
-      message: error.message || 'Internal server error',
-      ...(process.env.NODE_ENV === 'development' && {
-        error: error.message,
-        ...(error.stack && { stack: error.stack })
-      })
-    }, {
-      status: error.status || 500,
-      headers: {
-        'Content-Type': 'application/json',
+    return NextResponse.json(
+      {
+        success: false,
+        message: error.message || "Internal server error",
+        ...(process.env.NODE_ENV === "development" && {
+          error: error.message,
+          ...(error.stack && { stack: error.stack }),
+        }),
+      },
+      {
+        status: error.status || 500,
+        headers: {
+          "Content-Type": "application/json",
+        },
       }
-    });
+    );
   }
 }
 
@@ -94,12 +122,18 @@ export async function PUT(request: Request) {
   try {
     const { id, ...vehicleData } = await request.json();
     if (!id) {
-      return NextResponse.json({ success: false, message: 'Vehicle ID is required' }, { status: 400 });
+      return NextResponse.json(
+        { success: false, message: "Vehicle ID is required" },
+        { status: 400 }
+      );
     }
     // Check if vehicle exists
     const existingVehicle = await findVehicleById(Number(id));
     if (!existingVehicle) {
-      return NextResponse.json({ success: false, message: 'Vehicle not found' }, { status: 404 });
+      return NextResponse.json(
+        { success: false, message: "Vehicle not found" },
+        { status: 404 }
+      );
     }
     // Validate update data (ignore created_at, updated_at)
     const { created_at, updated_at, ...updateData } = vehicleData;
@@ -108,15 +142,21 @@ export async function PUT(request: Request) {
     return NextResponse.json({
       success: true,
       data: updatedVehicle,
-      message: 'Vehicle updated successfully!'
+      message: "Vehicle updated successfully!",
     });
   } catch (error: any) {
-    return NextResponse.json({
-      success: false,
-      message: error.message || 'Failed to update vehicle',
-      ...(process.env.NODE_ENV === 'development' && { error: error.message, stack: error.stack }),
-      ...(error.errors && { errors: error.errors })
-    }, { status: error.status || 500 });
+    return NextResponse.json(
+      {
+        success: false,
+        message: error.message || "Failed to update vehicle",
+        ...(process.env.NODE_ENV === "development" && {
+          error: error.message,
+          stack: error.stack,
+        }),
+        ...(error.errors && { errors: error.errors }),
+      },
+      { status: error.status || 500 }
+    );
   }
 }
 
@@ -124,25 +164,39 @@ export async function PUT(request: Request) {
 export async function DELETE(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
-    const id = searchParams.get('id');
+    const id = searchParams.get("id");
     if (!id) {
-      return NextResponse.json({ success: false, message: 'Vehicle ID is required' }, { status: 400 });
+      return NextResponse.json(
+        { success: false, message: "Vehicle ID is required" },
+        { status: 400 }
+      );
     }
     // Check if vehicle exists
     const existingVehicle = await findVehicleById(Number(id));
     if (!existingVehicle) {
-      return NextResponse.json({ success: false, message: 'Vehicle not found' }, { status: 404 });
+      return NextResponse.json(
+        { success: false, message: "Vehicle not found" },
+        { status: 404 }
+      );
     }
     await deleteVehicle(Number(id));
     return NextResponse.json({
       success: true,
-      message: 'Vehicle deleted successfully',
+      message: "Vehicle deleted successfully",
     });
   } catch (error) {
-    return NextResponse.json({
-      success: false,
-      message: 'Failed to delete vehicle',
-      error: process.env.NODE_ENV === 'development' ? (error instanceof Error ? error.message : error) : undefined,
-    }, { status: 500 });
+    return NextResponse.json(
+      {
+        success: false,
+        message: "Failed to delete vehicle",
+        error:
+          process.env.NODE_ENV === "development"
+            ? error instanceof Error
+              ? error.message
+              : error
+            : undefined,
+      },
+      { status: 500 }
+    );
   }
 }

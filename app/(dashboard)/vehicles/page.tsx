@@ -11,7 +11,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Switch } from "@/components/ui/switch";
+import { IVehicleType } from "@/src/types/web/vehicleType.types";
+import { useVehicleTypes } from "../../../components/Operations/Dashboard/vehicleTypesOperation";
 
 const VehicleListPage = () => {
   const {
@@ -29,6 +30,8 @@ const VehicleListPage = () => {
     refreshVehicles,
   } = useVehicleList();
 
+  const { vehicleTypes, isLoading: isLoadingVehicleTypes } = useVehicleTypes();
+
   return (
     <div className="space-y-4">
       {/* Filters */}
@@ -44,9 +47,9 @@ const VehicleListPage = () => {
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="type">Type</Label>
+          <Label htmlFor="type">Model</Label>
           <Select
-            value={filters.type || "all"}
+            value={filters.model || "all"}
             onValueChange={(value) =>
               setTypeFilter(value === "all" ? "" : value)
             }
@@ -56,10 +59,16 @@ const VehicleListPage = () => {
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All</SelectItem>
-              <SelectItem value="sedan">Sedan</SelectItem>
-              <SelectItem value="suv">SUV</SelectItem>
-              <SelectItem value="hatchback">Hatchback</SelectItem>
-              {/* Add more types as needed */}
+              {vehicleTypes.map((vehicleType: IVehicleType) => {
+                return (
+                  <SelectItem
+                    key={vehicleType.name}
+                    value={vehicleType.id ? vehicleType.id.toString() : "all"}
+                  >
+                    {vehicleType.name}
+                  </SelectItem>
+                );
+              })}
             </SelectContent>
           </Select>
         </div>
@@ -86,14 +95,23 @@ const VehicleListPage = () => {
         </div>
 
         <div className="space-y-2 flex flex-col gap-2">
-          <Label htmlFor="status">Active Only</Label>
-          <div className="flex items-center h-full content-end">
-            <Switch
-              id="active-filter"
-              checked={filters.isActive ?? false}
-              onCheckedChange={(checked) => setIsActiveFilter(checked)}
-            />
-          </div>
+          <Label htmlFor="status">Active</Label>
+          <Select
+            value={filters.isActive?.toString() || "all"}
+            onValueChange={(value) =>
+              setIsActiveFilter(value === "all" ? "" : value)
+            }
+          >
+            <SelectTrigger>
+              <SelectValue placeholder="Filter by status" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All</SelectItem>
+              <SelectItem value="yes">Active</SelectItem>
+              <SelectItem value="no">Inactive</SelectItem>
+              {/* Add more statuses as needed */}
+            </SelectContent>
+          </Select>
         </div>
       </div>
 
@@ -103,6 +121,8 @@ const VehicleListPage = () => {
         isLoading={isLoading}
         error={error}
         pagination={pagination}
+        vehicleTypes={vehicleTypes}
+        isLoadingVehicleTypes={isLoadingVehicleTypes}
         onRefresh={refreshVehicles}
         onPageChange={setPage}
         onLimitChange={setLimit}

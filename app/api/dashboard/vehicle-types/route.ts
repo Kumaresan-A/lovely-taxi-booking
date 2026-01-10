@@ -3,7 +3,7 @@ import {
   deleteVehicleTypeController,
   listVehicleTypesController,
   updateVehicleTypeController,
-} from "@/lib/api/vehicle-type/vehicle.controller";
+} from "@/lib/api/vehicle-type/vehicle-type.controller";
 import { NextResponse } from "next/server";
 
 // GET: List vehicle types with optional pagination and search
@@ -13,11 +13,15 @@ export async function GET(request: Request) {
     const page = parseInt(searchParams.get("page") || "1", 10);
     const limit = parseInt(searchParams.get("limit") || "10", 10);
     const search = searchParams.get("search") || "";
+    const is_activeParam = searchParams.get("is_active");
+    const is_active =
+      is_activeParam === null ? undefined : is_activeParam === "true";
 
     const { result, totalCount } = await listVehicleTypesController({
       search,
       page,
       limit,
+      is_active,
     });
 
     return NextResponse.json({

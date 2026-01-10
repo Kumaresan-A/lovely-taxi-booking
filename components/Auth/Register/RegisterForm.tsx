@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "@/components/Common/Link";
+import { PAGE_ROUTES } from "@/lib/web/constants/router.constants";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -203,11 +204,21 @@ export const RegisterForm = ({
             <div className="ml-3 text-sm">
               <Label htmlFor="terms" className="font-medium text-gray-700">
                 I agree to the{" "}
-                <Link href="#" className="text-blue-600 hover:underline">
+                <Link
+                  href={PAGE_ROUTES.TERMS_AND_CONDITIONS}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-blue-600 hover:underline"
+                >
                   Terms of Service
                 </Link>{" "}
                 and{" "}
-                <Link href="#" className="text-blue-600 hover:underline">
+                <Link
+                  href={PAGE_ROUTES.PRIVACY_POLICY}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-blue-600 hover:underline"
+                >
                   Privacy Policy
                 </Link>
               </Label>

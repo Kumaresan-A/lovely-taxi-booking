@@ -12,6 +12,7 @@ import {
   deleteVehicle,
   updateVehicle,
 } from "@/lib/web/services/vehicleService";
+import { IVehicleType } from "@/src/types/web/vehicleType.types";
 import { MoreHorizontal, Pencil, Plus, RefreshCw, Trash } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -25,6 +26,8 @@ interface IVehiclesComponentProps {
   isLoading: boolean;
   error: string | null;
   pagination: IPaginationResponse;
+  vehicleTypes: IVehicleType[];
+  isLoadingVehicleTypes: boolean;
   onRefresh: () => void;
   onPageChange: (page: number) => void;
   onLimitChange: (limit: number) => void;
@@ -35,9 +38,11 @@ const VehiclesComponent: React.FC<IVehiclesComponentProps> = ({
   isLoading,
   error: initialError,
   pagination,
+  isLoadingVehicleTypes,
   onRefresh,
   onPageChange,
   onLimitChange,
+  vehicleTypes,
 }) => {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
@@ -70,7 +75,6 @@ const VehiclesComponent: React.FC<IVehiclesComponentProps> = ({
         await createVehicle(vehicleData);
         toast.success("Vehicle created successfully");
       }
-
       onRefresh();
       setIsDialogOpen(false);
     } catch (error) {
@@ -162,7 +166,11 @@ const VehiclesComponent: React.FC<IVehiclesComponentProps> = ({
             className: "font-medium",
           },
           { key: "model", header: "Model" },
-          { key: "type", header: "Type" },
+          {
+            key: "vehicle_type",
+            header: "Type",
+            render: (v: IVehicle) => <span>{v.vehicle_type?.name || "-"}</span>,
+          },
           {
             key: "status",
             header: "Status",
@@ -250,13 +258,17 @@ const VehiclesComponent: React.FC<IVehiclesComponentProps> = ({
         errorMessage={apiError?.message || "An unknown error occurred"}
       />
 
-      <AddEditVehicleDialog
-        open={isDialogOpen}
-        onSave={handleSaveVehicle}
-        onClose={() => setIsDialogOpen(false)}
-        isSaving={isSaving}
-        vehicle={selectedVehicle}
-      />
+      {isDialogOpen && (
+        <AddEditVehicleDialog
+          open={isDialogOpen}
+          onSave={handleSaveVehicle}
+          onClose={() => setIsDialogOpen(false)}
+          isSaving={isSaving}
+          vehicle={selectedVehicle}
+          vehicleTypes={vehicleTypes}
+          isLoadingVehicleTypes={isLoadingVehicleTypes}
+        />
+      )}
     </div>
   );
 };

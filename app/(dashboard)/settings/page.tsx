@@ -1,26 +1,9 @@
 "use client";
 
 import VehicleTypesComponent from "@/components/Dashboard/settings/VehicleTypes";
-import { useVehicleTypes } from "@/components/Operations/Dashboard/vehicleTypesOperation";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 const SettingsPage = () => {
-  const {
-    vehicleTypes,
-    isLoading,
-    error,
-    pagination,
-    filters,
-    setPage,
-    setLimit,
-    setSearch,
-    setIsActiveFilter,
-    refreshVehicleTypes,
-    createVehicleType,
-    updateVehicleType,
-    deleteVehicleType,
-  } = useVehicleTypes();
-
   return (
     <div className="space-y-6 p-4">
       <div>
@@ -46,18 +29,7 @@ const SettingsPage = () => {
             </p>
           </div>
 
-          <VehicleTypesComponent
-            vehicleTypes={vehicleTypes}
-            isLoading={isLoading}
-            error={error}
-            pagination={pagination}
-            onRefresh={refreshVehicleTypes}
-            onPageChange={setPage}
-            onLimitChange={setLimit}
-            onUpdate={updateVehicleType}
-            onCreate={createVehicleType}
-            onDelete={deleteVehicleType}
-          />
+          <VehicleTypesComponent />
         </TabsContent>
 
         <TabsContent value="vehicle-fares" className="space-y-4">

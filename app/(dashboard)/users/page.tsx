@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { IUserTypes } from "@/src/types/web/user.types";
+import { USER_ROLES } from "../../../lib/web/constants/rolesAndPermissions";
 
 const UsersPage = () => {
   const {
@@ -57,9 +58,10 @@ const UsersPage = () => {
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All</SelectItem>
-              <SelectItem value="admin">Admin</SelectItem>
-              <SelectItem value="driver">Driver</SelectItem>
-              <SelectItem value="customer">Customer</SelectItem>
+              <SelectItem value={USER_ROLES.ADMIN}>Admin</SelectItem>
+              <SelectItem value={USER_ROLES.DRIVER}>Driver</SelectItem>
+              <SelectItem value={USER_ROLES.CUSTOMER}>Customer</SelectItem>
+              <SelectItem value={USER_ROLES.OWNER}>Owner</SelectItem>
             </SelectContent>
           </Select>
         </div>

@@ -1,5 +1,11 @@
+import {
+  createVehicleType,
+  deleteVehicleType,
+  getVehicleTypes,
+  updateVehicleType,
+} from "@/lib/web/services/vehicleTypeService";
+import { IVehicleType } from "@/src/types/web/vehicleType.types";
 import { useCallback, useEffect, useState } from "react";
-import { IVehicleType } from "../../../../lib/api/vehicle-type/vehicle.model";
 import { IPagination } from "../../../../src/types/web/common.types";
 
 interface IFilters {
@@ -46,37 +52,32 @@ export function useVehicleTypes(): IUseVehicleTypesReturn {
       setIsLoading(true);
       setError(null);
 
-      const queryParams = new URLSearchParams({
-        page: pagination.page.toString(),
-        limit: pagination.limit.toString(),
-        ...(filters.search && { search: filters.search }),
+      const response = await getVehicleTypes({
+        page: pagination.page,
+        limit: pagination.limit,
+        search: filters.search,
+        isActive: filters.isActive,
       });
 
-      const response = await fetch(
-        `/api/dashboard/vehicle-types?${queryParams}`
-      );
-      const data = await response.json();
+      setVehicleTypes(response.data);
 
-      if (!data.success) {
-        throw new Error(data.message || "Failed to fetch vehicle types");
+      if (response.pagination) {
+        setPagination((prev) => ({
+          ...prev,
+          total: response.pagination!.total,
+          totalPages: response.pagination!.totalPages,
+        }));
       }
-
-      setVehicleTypes(data.data);
-      setPagination((prev) => ({
-        ...prev,
-        total: data.pagination.total,
-        totalPages: data.pagination.totalPages,
-      }));
     } catch (err) {
       setError(err instanceof Error ? err.message : "An error occurred");
     } finally {
       setIsLoading(false);
     }
-  }, [pagination.page, pagination.limit, filters.search]);
+  }, [pagination.page, pagination.limit, filters]);
 
   useEffect(() => {
     fetchVehicleTypes();
-  }, [fetchVehicleTypes]);
+  }, [pagination.page, pagination.limit, filters]);
 
   const setPage = useCallback((page: number) => {
     setPagination((prev) => ({ ...prev, page }));
@@ -96,56 +97,25 @@ export function useVehicleTypes(): IUseVehicleTypesReturn {
     setPagination((prev) => ({ ...prev, page: 1 }));
   }, []);
 
-  const createVehicleType = async (
+  const handleCreateVehicleType = async (
     data: Omit<IVehicleType, "id">
   ): Promise<IVehicleType> => {
-    const response = await fetch("/api/dashboard/vehicle-types", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(data),
-    });
-
-    const result = await response.json();
-
-    if (!result.success) {
-      throw new Error(result.message || "Failed to create vehicle type");
-    }
-
+    const result = await createVehicleType(data);
     await fetchVehicleTypes();
-    return result.data;
+    return result;
   };
 
-  const updateVehicleType = async (
+  const handleUpdateVehicleType = async (
     id: number,
     data: Partial<IVehicleType>
   ): Promise<IVehicleType> => {
-    const response = await fetch("/api/dashboard/vehicle-types", {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id, ...data }),
-    });
-
-    const result = await response.json();
-
-    if (!result.success) {
-      throw new Error(result.message || "Failed to update vehicle type");
-    }
-
+    const result = await updateVehicleType(id, data);
     await fetchVehicleTypes();
-    return result.data;
+    return result;
   };
 
-  const deleteVehicleType = async (id: number): Promise<void> => {
-    const response = await fetch(`/api/dashboard/vehicle-types?id=${id}`, {
-      method: "DELETE",
-    });
-
-    const result = await response.json();
-
-    if (!result.success) {
-      throw new Error(result.message || "Failed to delete vehicle type");
-    }
-
+  const handleDeleteVehicleType = async (id: number): Promise<void> => {
+    await deleteVehicleType(id);
     await fetchVehicleTypes();
   };
 
@@ -160,8 +130,8 @@ export function useVehicleTypes(): IUseVehicleTypesReturn {
     setSearch,
     setIsActiveFilter,
     refreshVehicleTypes: fetchVehicleTypes,
-    createVehicleType,
-    updateVehicleType,
-    deleteVehicleType,
+    createVehicleType: handleCreateVehicleType,
+    updateVehicleType: handleUpdateVehicleType,
+    deleteVehicleType: handleDeleteVehicleType,
   };
 }

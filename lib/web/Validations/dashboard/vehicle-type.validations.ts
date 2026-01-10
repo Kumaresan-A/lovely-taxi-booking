@@ -1,11 +1,11 @@
+import { IVehicleType } from "@/src/types/web/vehicleType.types";
 import * as z from "zod";
-import { IVehicleType } from "../../../api/vehicle-type/vehicle.model";
 
 // Base schema with common fields
 const baseVehicleTypeSchema = {
   id: z.number().optional(),
   name: z.string().min(1, "Name is required"),
-  description: z.string().nullable(),
+  description: z.string().optional(),
   is_active: z.boolean().default(true),
 };
 
@@ -25,10 +25,13 @@ export const dbVehicleTypeSchema = z.object({
   per_hour_rate: z.string(),
 });
 
+// Schema for partial updates
+export const partialDbVehicleTypeSchema = dbVehicleTypeSchema.partial();
+
 // Initial state for the form
 export const vehicleTypeInitialState: z.infer<typeof webVehicleTypeSchema> = {
   name: "",
-  description: null,
+  description: "",
   base_fare: 0,
   per_km_rate: 0,
   per_hour_rate: 0,
@@ -45,20 +48,22 @@ export type IVehicleTypeDBValues = z.infer<typeof dbVehicleTypeSchema>;
 export const formToApiData = (
   formData: IVehicleTypeFormValues
 ): Omit<IVehicleType, "id" | "created_at" | "updated_at"> => ({
-  ...formData,
-  base_fare: formData.base_fare.toString(),
-  per_km_rate: formData.per_km_rate.toString(),
-  per_hour_rate: formData.per_hour_rate.toString(),
+  name: formData.name,
+  description: formData.description,
+  base_fare: formData.base_fare,
+  per_km_rate: formData.per_km_rate,
+  per_hour_rate: formData.per_hour_rate,
   is_active: formData.is_active,
 });
 
 export const apiToFormData = (
   apiData: IVehicleType
 ): IVehicleTypeFormValues => ({
+  id: apiData.id,
   name: apiData.name,
   description: apiData.description,
-  base_fare: parseFloat(apiData.base_fare),
-  per_km_rate: parseFloat(apiData.per_km_rate),
-  per_hour_rate: parseFloat(apiData.per_hour_rate),
+  base_fare: apiData.base_fare,
+  per_km_rate: apiData.per_km_rate,
+  per_hour_rate: apiData.per_hour_rate,
   is_active: apiData.is_active ?? true,
 });

@@ -1,99 +1,240 @@
+import { desc, eq, sql } from "drizzle-orm";
+import { IBooking } from "../../../src/types/api/bookingApi.types";
+import { BOOKING_STATUS } from "../../web/constants/booking.constants";
+import { db } from "../db/connection";
+import { bookings } from "../db/tables/bookings.table";
 
-import type { IBooking } from '../../../src/types/api/bookingApi.types';
-import { pool } from '../db/connection';
-
-export const createBooking = async (bookingData: Omit<IBooking, 'id' | 'created_at' | 'updated_at'>) => {
-  const [result] = await pool.execute(
-    `INSERT INTO bookings (
-      customer_name, customer_phone, pickup_location, pickup_address,
-      dropoff_location, dropoff_address, booking_time, status,
-      vehicle_type, fare_amount, price, distance, notes
-    ) VALUES (?, ?, ST_GeomFromText(?), ?, ST_GeomFromText(?), ?, ?, ?, ?, ?, ?, ?, ?)`,
-    [
-      bookingData.customer_name ?? null,
-      bookingData.customer_phone ?? null,
-      `POINT(${bookingData.pickup_location?.lat} ${bookingData.pickup_location?.lng})`,
-      bookingData.pickup_address ?? null,
-      `POINT(${bookingData.dropoff_location?.lat} ${bookingData.dropoff_location?.lng})`,
-      bookingData.dropoff_address ?? null,
-      bookingData.booking_time ?? null,
-      bookingData.status ?? null,
-      bookingData.vehicle_type ?? null,
-      bookingData.fare_amount ?? null,
-      bookingData.price ?? null,
-      bookingData.distance ?? null,
-      bookingData.notes ?? null
-    ]
-  );
-
-  const [rows] = await pool.query('SELECT * FROM bookings WHERE id = ?', [(result as any).insertId]);
-  return (rows as IBooking[])[0];
+const toPointText = (coords?: { lat: number; lng: number } | null) => {
+  if (!coords) return null;
+  // Ensure coordinates are numbers and format as WKT POINT(lng lat)
+  const lng = Number(coords.lng);
+  const lat = Number(coords.lat);
+  if (isNaN(lat) || isNaN(lng)) return null;
+  return `POINT(${lng} ${lat})`;
 };
 
-export const getBookings = async (params: Record<string, any> = {}) => {
-  let query = 'SELECT * FROM bookings WHERE 1=1';
-  const queryParams: any[] = [];
+export const fromPointText = (
+  text?: unknown
+): { lat: number; lng: number } | null => {
+  if (!text) return null;
 
-  if (params.status) {
-    query += ' AND status = ?';
-    queryParams.push(params.status);
-  }
+  if (typeof text === "string") {
+    // Handle string format: POINT(lng lat)
+    const match = text.match(/POINT\(([^)]+)\)/);
+    if (match) {
+      const [lng, lat] = match[1].split(" ").map(Number);
+      if (!isNaN(lat) && !isNaN(lng)) {
+        return { lat, lng };
+      }
+    }
 
-  if (params.customer_phone) {
-    query += ' AND customer_phone = ?';
-    queryParams.push(params.customer_phone);
-  }
-
-  if (params.id) {
-    query += ' AND id = ?';
-    queryParams.push(Number(params.id));
-  }
-
-  query += ' ORDER BY booking_time DESC';
-
-  const [rows] = await pool.query(query, queryParams);
-  return rows;
-};
-
-export const updateBooking = async (id: number, bookingData: Partial<IBooking>) => {
-  const fieldsToUpdate = [];
-  const values = [];
-
-  // Handle location updates if present
-  if (bookingData.pickup_location) {
-    fieldsToUpdate.push('pickup_location = ST_GeomFromText(?)');
-    values.push(`POINT(${bookingData.pickup_location?.lat} ${bookingData.pickup_location?.lng})`);
-  }
-
-  if (bookingData.dropoff_location) {
-    fieldsToUpdate.push('dropoff_location = ST_GeomFromText(?)');
-    values.push(`POINT(${bookingData.dropoff_location?.lat} ${bookingData.dropoff_location?.lng})`);
-  }
-
-  // Handle other fields
-  for (const [key, value] of Object.entries(bookingData)) {
-    if (value !== undefined && !['pickup_location', 'dropoff_location'].includes(key)) {
-      fieldsToUpdate.push(`${key} = ?`);
-      values.push(value);
+    // Handle raw coordinates: lng,lat
+    const coords = text.split(",").map(Number);
+    if (coords.length === 2 && !coords.some(isNaN)) {
+      return { lat: coords[1], lng: coords[0] };
     }
   }
 
-  if (fieldsToUpdate.length === 0) {
-    throw new Error('No valid fields to update');
-  }
-
-  values.push(id);
-
-  await pool.execute(
-    `UPDATE bookings SET ${fieldsToUpdate.join(', ')} WHERE id = ?`,
-    values
-  );
-
-  const [rows] = await pool.query('SELECT * FROM bookings WHERE id = ?', [id]);
-  return (rows as IBooking[])[0];
+  return null;
 };
 
-export const deleteBooking = async (id: number) => {
-  await pool.execute('DELETE FROM bookings WHERE id = ?', [id]);
-  return true;
+const parseDateTimeForInsert = (value: unknown): Date | null => {
+  if (!value) return null;
+  if (value instanceof Date) return value;
+  if (typeof value === "string") return new Date(value);
+  return null;
+};
+
+export const createBooking = async (
+  bookingData: Omit<IBooking, "id" | "created_at" | "updated_at">
+) => {
+  const insertData = {
+    customer_name: bookingData.customer_name,
+    customer_phone: bookingData.customer_phone,
+    customer_id: bookingData.customer_id,
+    pickup_location: toPointText(bookingData.pickup_location),
+    pickup_address: bookingData.pickup_address,
+    dropoff_location: toPointText(bookingData.dropoff_location),
+    dropoff_address: bookingData.dropoff_address,
+    pickup_datetime:
+      parseDateTimeForInsert(bookingData.pickup_datetime) || new Date(),
+    return_datetime: parseDateTimeForInsert(bookingData.return_datetime),
+    trip_type: bookingData.trip_type
+      ? ["one_way", "round_trip", "hourly"].includes(bookingData.trip_type)
+        ? bookingData.trip_type
+        : "one_way"
+      : "one_way",
+    local_hours: bookingData.local_hours ?? null,
+    status: Object.values(BOOKING_STATUS).includes(bookingData.status)
+      ? (bookingData.status as any)
+      : BOOKING_STATUS.PENDING,
+    vehicle_type: bookingData.vehicle_type ?? null,
+    fare_amount:
+      (bookingData.fare_amount as any) ?? (bookingData.price as any) ?? null,
+    price: (bookingData.price as any) ?? null,
+    distance: bookingData.distance ?? null,
+    notes: bookingData.notes ?? null,
+    created_at: new Date(),
+    updated_at: new Date(),
+  };
+
+  try {
+    console.log("Inserting booking with data:", {
+      ...insertData,
+      // Don't log the full location data to keep logs clean
+      pickup_location: insertData.pickup_location ? "[POINT_DATA]" : null,
+      dropoff_location: insertData.dropoff_location ? "[POINT_DATA]" : null,
+    });
+
+    // Insert the booking using Drizzle's query builder with raw SQL for geometry fields
+    const [result] = await db.insert(bookings).values({
+      ...insertData,
+      // Use raw SQL for geometry fields
+      pickup_location: sql`ST_GeomFromText(${insertData.pickup_location})`,
+      dropoff_location: sql`ST_GeomFromText(${insertData.dropoff_location})`,
+    });
+
+    // For MySQL with Drizzle, the result should contain insertId
+    const insertedId = result ? (result as any).insertId : null;
+
+    if (!insertedId) {
+      throw new Error(
+        `Failed to create booking: No insert ID returned from database. Result: ${JSON.stringify(result)}`
+      );
+    }
+    return { id: insertedId };
+  } catch (error: any) {
+    console.error("Database insert error:", {
+      message: error.message,
+      code: error.code,
+      sql: error.sql,
+      sqlMessage: error.sqlMessage,
+      stack: error.stack,
+      error: error.toString(),
+      errorName: error.name,
+      errorStack: error.stack?.split("\n"),
+    });
+
+    // Re-throw with more context
+    const errorMessage =
+      error.sqlMessage || error.message || "Unknown database error";
+    throw new Error(`Database insert failed: ${errorMessage}`, {
+      cause: error,
+    });
+  }
+};
+
+export const getBookingById = async (id: number): Promise<IBooking | null> => {
+  const row = await db.query.bookings.findFirst({ where: eq(bookings.id, id) });
+  if (!row) return null;
+  return {
+    id: row.id,
+    customer_id: row.customer_id ?? undefined,
+    customer_name: row.customer_name ?? "",
+    customer_phone: row.customer_phone ?? "",
+    pickup_location: fromPointText(row.pickup_location),
+    pickup_address: row.pickup_address ?? "",
+    dropoff_location: fromPointText(row.dropoff_location),
+    dropoff_address: row.dropoff_address ?? "",
+    trip_type: row.trip_type as any,
+    pickup_datetime: (row.pickup_datetime as any) ?? undefined,
+    return_datetime: (row.return_datetime as any) ?? undefined,
+    local_hours: row.local_hours ?? undefined,
+    status: row.status as any,
+    vehicle_type: row.vehicle_type ?? undefined,
+    fare_amount: row.fare_amount ? Number(row.fare_amount) : undefined,
+    price: row.price ? Number(row.price) : undefined,
+    distance: row.distance ?? undefined,
+    notes: row.notes ?? undefined,
+    created_at: (row.created_at as any) ?? undefined,
+    updated_at: (row.updated_at as any) ?? undefined,
+  };
+};
+
+export const updateBooking = async (
+  id: number,
+  bookingData: Partial<IBooking>
+): Promise<boolean> => {
+  const updateData: Record<string, any> = {};
+
+  if (bookingData.customer_name !== undefined)
+    updateData.customer_name = bookingData.customer_name;
+  if (bookingData.customer_phone !== undefined)
+    updateData.customer_phone = bookingData.customer_phone;
+  if (bookingData.customer_id !== undefined)
+    updateData.customer_id = bookingData.customer_id;
+  if (bookingData.pickup_location !== undefined)
+    updateData.pickup_location = toPointText(bookingData.pickup_location);
+  if (bookingData.pickup_address !== undefined)
+    updateData.pickup_address = bookingData.pickup_address;
+  if (bookingData.dropoff_location !== undefined)
+    updateData.dropoff_location = toPointText(bookingData.dropoff_location);
+  if (bookingData.dropoff_address !== undefined)
+    updateData.dropoff_address = bookingData.dropoff_address;
+  if (bookingData.trip_type !== undefined)
+    updateData.trip_type = bookingData.trip_type as any;
+  if (bookingData.pickup_datetime !== undefined)
+    updateData.pickup_datetime = bookingData.pickup_datetime as any;
+  if (bookingData.return_datetime !== undefined)
+    updateData.return_datetime = bookingData.return_datetime as any;
+  if (bookingData.local_hours !== undefined)
+    updateData.local_hours = bookingData.local_hours;
+  if (bookingData.status !== undefined)
+    updateData.status = bookingData.status as any;
+  if (bookingData.vehicle_type !== undefined)
+    updateData.vehicle_type = bookingData.vehicle_type;
+  if (bookingData.fare_amount !== undefined)
+    updateData.fare_amount = bookingData.fare_amount as any;
+  if (bookingData.price !== undefined)
+    updateData.price = bookingData.price as any;
+  if (bookingData.distance !== undefined)
+    updateData.distance = bookingData.distance;
+  if (bookingData.notes !== undefined) updateData.notes = bookingData.notes;
+  // always bump updated_at when updating
+  updateData.updated_at = new Date() as any;
+
+  if (Object.keys(updateData).length === 0) return false;
+
+  const result = await db
+    .update(bookings)
+    .set(updateData)
+    .where(eq(bookings.id, id));
+  // drizzle returns { rowsAffected } in mysql2 driver
+  // @ts-expect-error driver specific
+  return Boolean(result?.rowsAffected ?? result);
+};
+
+export const deleteBooking = async (id: number): Promise<boolean> => {
+  const result = await db.delete(bookings).where(eq(bookings.id, id));
+  // @ts-expect-error driver specific
+  return Boolean(result?.rowsAffected ?? result);
+};
+
+export const getBookings = async (): Promise<IBooking[]> => {
+  const rows = await db
+    .select()
+    .from(bookings)
+    .orderBy(desc(bookings.created_at));
+  return rows.map((row) => ({
+    id: row.id,
+    customer_id: row.customer_id ?? undefined,
+    customer_name: row.customer_name ?? "",
+    customer_phone: row.customer_phone ?? "",
+    pickup_location: fromPointText(row.pickup_location),
+    pickup_address: row.pickup_address ?? "",
+    dropoff_location: fromPointText(row.dropoff_location),
+    dropoff_address: row.dropoff_address ?? "",
+    trip_type: row.trip_type as any,
+    pickup_datetime: (row.pickup_datetime as any) ?? undefined,
+    return_datetime: (row.return_datetime as any) ?? undefined,
+    local_hours: row.local_hours ?? undefined,
+    status: row.status as any,
+    vehicle_type: row.vehicle_type ?? undefined,
+    fare_amount: row.fare_amount ? Number(row.fare_amount) : undefined,
+    price: row.price ? Number(row.price) : undefined,
+    distance: row.distance ?? undefined,
+    notes: row.notes ?? undefined,
+    created_at: (row.created_at as any) ?? undefined,
+    updated_at: (row.updated_at as any) ?? undefined,
+  }));
 };

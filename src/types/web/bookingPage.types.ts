@@ -1,24 +1,22 @@
 // Types for frontend (web)
 
+import { UseFormReturn } from "react-hook-form";
 import z from "zod";
 import { FORM_SCHEMA } from "../../../lib/web/Validations/bookingForm.validation";
 import { IBooking } from "../api/bookingApi.types";
 
+export type ITripTypeEnum = "one_way" | "round_trip" | "local";
+
 export interface IVehicleType {
-  id: string;
-  make: string;
-  model: string;
-  year: number;
-  color: string;
-  licensePlate: string;
-  driver: IDriver | null;
-  distance: number | null;
-  eta: number | null;
-  features: string[];
-  baseFare: number;
-  pricePerKm: number;
-  timeSurcharge: number;
-  image: string;
+  id: number;
+  name: string;
+  description: string;
+  base_fare: string; // using string since API gives "60.00"
+  per_km_rate: string; // same here
+  per_hour_rate: string;
+  is_active: boolean;
+  created_at: string; // ISO datetime string
+  updated_at: string; // ISO datetime string
 }
 
 export interface IDriver {
@@ -33,7 +31,11 @@ export interface IVehicleTypeProps {
 }
 
 export interface IBookingRequest extends z.infer<typeof FORM_SCHEMA> {
-    price?: number
+  price?: number;
+  tripType: ITripTypeEnum;
+  fareAmount?: number | null;
+  distance?: number | null;
+  notes?: string | null;
 }
 
 export interface IBookingResponse {
@@ -43,9 +45,12 @@ export interface IBookingResponse {
 }
 
 export interface IBookingFormNewProps {
+  form?: UseFormReturn<any>;
   isLoading: boolean;
   handleFormSubmit: (data: any) => void;
   resetTrigger?: boolean;
+  initialValues?: IBookingListTypes;
+  mode?: "create" | "edit" | "view";
 }
 
 export type IBookingListTypes = Required<IBooking>;

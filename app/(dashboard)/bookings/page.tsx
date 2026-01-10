@@ -1,20 +1,27 @@
-"use client";
+import BookingsPageClient from "@/components/Dashboard/Bookings/BookingsPageClient";
+import { VEHICLE_TYPES_LIST } from "@/lib/web/constants/vehicleTypes.constants";
+import { getVehicleTypes } from "@/lib/web/services/vehicleTypeService";
 
-import BookingsComponent from '@/components/Dashboard/Bookings';
-import useBookingList from '@/components/Operations/Dashboard/BookingListOperation';
-import { IBookingListTypes } from '@/src/types/web/bookingPage.types';
+const VEHICLE_TYPES_PAGE_LIMIT = 50;
 
-const BookingsPage = () => {
-  const { bookings, isLoading, error, refreshBookings } = useBookingList();
+const BookingsPage = async () => {
+  let vehicleTypes = VEHICLE_TYPES_LIST;
 
-  return (
-    <BookingsComponent
-      bookings={bookings as IBookingListTypes[]}
-      isLoading={isLoading}
-      error={error}
-      onRefresh={refreshBookings}
-    />
-  );
+  try {
+    const response = await getVehicleTypes({
+      page: 1,
+      limit: VEHICLE_TYPES_PAGE_LIMIT,
+      isActive: true,
+    });
+
+    if (Array.isArray(response.data) && response.data.length > 0) {
+      vehicleTypes = response.data;
+    }
+  } catch (error) {
+    console.error("Failed to fetch vehicle types for bookings page:", error);
+  }
+
+  return <BookingsPageClient vehicleTypes={vehicleTypes} />;
 };
 
 export default BookingsPage;

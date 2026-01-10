@@ -1,11 +1,13 @@
-import { IRegisterRequest } from '@/src/types/api/authApi.types';
-import bcrypt from 'bcryptjs';
-import { eq } from 'drizzle-orm';
-import { db } from '../db/connection';
-import { users } from '../db/schema';
-import type { User } from '../db/tables/users';
+import { IRegisterRequest } from "@/src/types/api/authApi.types";
+import bcrypt from "bcryptjs";
+import { eq } from "drizzle-orm";
+import { db } from "../db/connection";
+import { users } from "../db/schema";
+import type { User } from "../db/tables/users.table";
 
-export const createUser = async (userData: Omit<IRegisterRequest, 'confirmPassword'>): Promise<User> => {
+export const createUser = async (
+  userData: Omit<IRegisterRequest, "confirmPassword">
+): Promise<User> => {
   const { name, email, password, phone, role } = userData;
 
   try {
@@ -21,14 +23,16 @@ export const createUser = async (userData: Omit<IRegisterRequest, 'confirmPasswo
       password: hashedPassword,
       role,
       created_at: new Date(),
-      updated_at: new Date()
+      updated_at: new Date(),
     });
 
     // Fetch the newly created user
     const newUser = await findUserByEmail(email);
 
     if (!newUser) {
-      throw new Error('Failed to create user: Could not retrieve user after creation');
+      throw new Error(
+        "Failed to create user: Could not retrieve user after creation"
+      );
     }
 
     return newUser;
@@ -38,7 +42,8 @@ export const createUser = async (userData: Omit<IRegisterRequest, 'confirmPasswo
 };
 
 export const findUserByEmail = async (email: string): Promise<User | null> => {
-  const [user] = await db.select()
+  const [user] = await db
+    .select()
     .from(users)
     .where(eq(users.email, email))
     .limit(1);
@@ -46,26 +51,34 @@ export const findUserByEmail = async (email: string): Promise<User | null> => {
 };
 
 export const findUserByPhone = async (phone: string): Promise<User | null> => {
-  const [user] = await db.select()
+  const [user] = await db
+    .select()
     .from(users)
     .where(eq(users.phone, phone))
     .limit(1);
   return user || null;
 };
 
-export const verifyPassword = async (password: string, hashedPassword: string): Promise<boolean> => {
+export const verifyPassword = async (
+  password: string,
+  hashedPassword: string
+): Promise<boolean> => {
   return await bcrypt.compare(password, hashedPassword);
 };
 
-export const updatePassword = async (userId: number, newPassword: string): Promise<void> => {
+export const updatePassword = async (
+  userId: number,
+  newPassword: string
+): Promise<void> => {
   try {
     const saltRounds = 10;
     const hashedPassword = await bcrypt.hash(newPassword, saltRounds);
 
-    await db.update(users)
+    await db
+      .update(users)
       .set({
         password: hashedPassword,
-        updated_at: new Date()
+        updated_at: new Date(),
       })
       .where(eq(users.id, userId));
   } catch (error) {
@@ -76,8 +89,10 @@ export const updatePassword = async (userId: number, newPassword: string): Promi
 // Note: Password reset functionality needs to be reimplemented
 // as the database schema doesn't have resetToken and resetTokenExpiry fields
 // You'll need to add these fields to the database or implement an alternative solution
-export const setPasswordResetToken = async (userId: number): Promise<{ token: string }> => {
-  throw new Error('Password reset functionality not implemented');
+export const setPasswordResetToken = async (
+  userId: number
+): Promise<{ token: string }> => {
+  throw new Error("Password reset functionality not implemented");
 
   // Implementation example (commented out until database schema is updated):
   /*
