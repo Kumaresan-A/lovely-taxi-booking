@@ -54,8 +54,11 @@ const ImageSlider = ({ className = "" }: IImageSliderProps) => {
   };
 
   return (
-    <div className={`relative flex w-full justify-center ${className}`}>
-      <div className="relative w-full max-w-[550px] overflow-hidden rounded-2xl bg-gradient-to-br from-[#ffe3ec] via-white to-[#d7f5ff] shadow-sm aspect-[4/3] sm:aspect-[5/3] md:aspect-square">
+    <div
+      className={`relative flex w-full justify-center ${className}`}
+      aria-live="polite"
+    >
+      <div className="relative w-full min-w-[260px] sm:min-w-[340px] md:w-[420px] lg:w-[520px] max-w-[550px] overflow-hidden h-[220px] sm:h-[260px] md:h-[300px] lg:h-[340px]">
         <Image
           src={carImages[currentIndex].src}
           alt={carImages[currentIndex].alt}
