@@ -117,7 +117,7 @@ const BookingFormNew = (props: IBookingFormNewProps) => {
             >
               <div className="flex flex-col items-center gap-1">
                 <span className="text-lg">{tab.icon}</span>
-                <span className="hidden sm:block">{tab.label}</span>
+                <span className="block">{tab.label}</span>
               </div>
             </button>
           ))}

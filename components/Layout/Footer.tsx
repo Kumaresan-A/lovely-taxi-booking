@@ -1,5 +1,4 @@
 import Link from "@/components/Common/Link";
-import { PAGE_ROUTES } from "@/lib/web/constants/router.constants";
 import { Facebook, Instagram, Twitter } from "lucide-react";
 import Image from "next/image";
 
@@ -7,8 +6,8 @@ export function Footer() {
   return (
     <footer className="bg-gray-100">
       <div className="w-full flex justify-center">
-        <div className="w-full max-w-7xl py-12">
-          <div className="grid gap-8 lg:grid-cols-4 space-x-4">
+        <div className="w-full max-w-7xl py-12 px-4">
+          <div className="grid gap-8 lg:grid-cols-3 space-x-4">
             <div className="space-y-4">
               <div className="flex items-center gap-2">
                 <Image
@@ -47,7 +46,7 @@ export function Footer() {
                     About Us
                   </Link>
                 </li>
-                <li>
+                {/* <li>
                   <Link href="#" className="text-gray-500 hover:text-primary">
                     Careers
                   </Link>
@@ -61,7 +60,7 @@ export function Footer() {
                   <Link href="#" className="text-gray-500 hover:text-primary">
                     Blog
                   </Link>
-                </li>
+                </li> */}
               </ul>
             </div>
             <div className="space-y-4">
@@ -89,7 +88,7 @@ export function Footer() {
                 </li>
               </ul>
             </div>
-            <div className="space-y-4">
+            {/* <div className="space-y-4">
               <h3 className="text-sm font-medium">Support</h3>
               <ul className="space-y-2 text-sm">
                 <li>
@@ -128,7 +127,7 @@ export function Footer() {
                   </Link>
                 </li>
               </ul>
-            </div>
+            </div> */}
           </div>
           <div className="mt-12 pt-8 border-t border-gray-200 text-center text-sm text-gray-500">
             <p>
