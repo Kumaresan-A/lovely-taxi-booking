@@ -1,7 +1,8 @@
-import { PasswordResetEmail } from '@/src/emails/templates/PasswordResetEmail';
 import { render } from '@react-email/render';
 import nodemailer from 'nodemailer';
 import * as React from 'react';
+
+import { PasswordResetEmail } from '@/src/emails/templates/PasswordResetEmail';
 
 interface SendPasswordResetEmailParams {
   to: string;

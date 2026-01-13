@@ -1,5 +1,6 @@
 import { desc, eq, sql } from "drizzle-orm";
-import { IBooking } from "../../../src/types/api/bookingApi.types";
+
+import type { IBooking } from "../../../src/types/api/bookingApi.types";
 import { BOOKING_STATUS } from "../../web/constants/booking.constants";
 import { db } from "../db/connection";
 import { bookings } from "../db/tables/bookings.table";

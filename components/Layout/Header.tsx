@@ -1,5 +1,17 @@
 "use client";
 
+import {
+  LayoutDashboard,
+  LogOut,
+  Phone,
+  Settings,
+  Table2,
+  User as UserIcon,
+} from "lucide-react";
+import Image from "next/image";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+
 import Link from "@/components/Common/Link";
 import {
   AlertDialog,
@@ -22,18 +34,9 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { config } from "@/config";
 import { handleGetUserData, handleLogout } from "@/lib/helpers/user.helpers";
-import {
-  LayoutDashboard,
-  LogOut,
-  Phone,
-  Settings,
-  Table2,
-  User as UserIcon,
-} from "lucide-react";
-import Image from "next/image";
-import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+
 import { PAGE_ROUTES } from "../../lib/web/constants/router.constants";
+
 import Menu from "./Menu";
 
 const Header = () => {

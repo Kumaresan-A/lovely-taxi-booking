@@ -1,17 +1,18 @@
 "use client";
 
+import { zodResolver } from "@hookform/resolvers/zod";
+import { ArrowLeft, Loader2 } from "lucide-react";
+import { useEffect } from "react";
+import { useForm } from "react-hook-form";
+import { toast } from "sonner";
+
 import Link from "@/components/Common/Link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowLeft, Loader2 } from "lucide-react";
-import { useForm } from "react-hook-form";
-import { toast } from "sonner";
-
 import { PAGE_ROUTES } from "@/lib/web/constants/router.constants";
 import { forgotPasswordSchema } from "@/lib/web/Validations/authForm.validation";
-import { useEffect } from "react";
+
 
 interface IForgotPasswordFormProps {
   onSubmit: (data: { email: string }) => Promise<void>;

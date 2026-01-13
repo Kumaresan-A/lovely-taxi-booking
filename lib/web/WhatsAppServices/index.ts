@@ -1,5 +1,5 @@
 import { config } from "../../../config";
-import { IBookingRequest } from "../../../src/types/web/bookingPage.types";
+import type { IBookingRequest } from "../../../src/types/web/bookingPage.types";
 import { VEHICLE_TYPES } from "../constants/vehicleTypes.constants";
 
 /**

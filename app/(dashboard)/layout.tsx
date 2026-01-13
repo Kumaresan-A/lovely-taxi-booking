@@ -1,9 +1,11 @@
 "use client";
 
-import SideMenu from "@/components/Dashboard/SideMenu";
-import { isLoggedIn } from "@/lib/helpers/user.helpers";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
+
+import SideMenu from "@/components/Dashboard/SideMenu";
+import { isLoggedIn } from "@/lib/helpers/user.helpers";
+
 import { hasUserLoggedIn } from "../../lib/helpers/auth.helpers";
 import { PAGE_ROUTES } from "../../lib/web/constants/router.constants";
 
@@ -17,7 +19,7 @@ const AuthLayout = ({ children }: { children: React.ReactNode }) => {
     if (!isAuth || !hasUserLogIn) {
       router.push(PAGE_ROUTES.LOGIN);
     }
-  }, []);
+  }, [hasUserLogIn, isAuth, router]);
 
   return (
     <div className="flex h-screen w-full overflow-hidden">

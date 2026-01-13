@@ -1,5 +1,10 @@
 "use client";
 
+import { format } from "date-fns";
+import { CalendarIcon } from "lucide-react";
+import { useMemo, useState } from "react";
+import type { DateRange as IDateRangeType } from "react-day-picker";
+
 import BookingsComponent from "@/components/Dashboard/Bookings";
 import useBookingList from "@/components/Operations/Dashboard/bookingListOperation";
 import { Button } from "@/components/ui/button";
@@ -18,12 +23,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { IUseBookingListReturn } from "@/src/types/web/bookingOperation.types";
-import { IVehicleType } from "@/src/types/web/vehicleType.types";
-import { format } from "date-fns";
-import { CalendarIcon } from "lucide-react";
-import { useMemo, useState } from "react";
-import { DateRange as IDateRangeType } from "react-day-picker";
+import type { IUseBookingListReturn } from "@/src/types/web/bookingOperation.types";
+import type { IVehicleType } from "@/src/types/web/vehicleType.types";
+
 import { BOOKING_STATUS } from "../../../lib/web/constants/booking.constants";
 
 interface BookingsPageClientProps {

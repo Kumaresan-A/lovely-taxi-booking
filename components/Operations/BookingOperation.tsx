@@ -1,20 +1,22 @@
 "use client";
 
-import OtpModal from "@/components/Shared/OtpModal";
 import { useCallback, useEffect, useRef, useState } from "react";
-
 import { toast } from "sonner";
+
+import OtpModal from "@/components/Shared/OtpModal";
+
 import { bookingService } from "../../lib/web/services/bookingService";
 import { otpServices } from "../../lib/web/services/otpServices";
 import { getFormInitialValue } from "../../lib/web/Validations/bookingForm.validation";
 import { whatsappService } from "../../lib/web/WhatsAppServices";
-import {
+import type {
   IBookingRequest,
   IBookingResponse,
 } from "../../src/types/web/bookingPage.types";
 import BookingFormNew from "../Home1/BookingSection/booking-form-new";
 import { BookingSuccessModal } from "../Shared/BookingSuccessModal";
 import { VehicleType } from "../Shared/VehicleTypeModal";
+
 import { useVehicleTypesForWidget } from "./Dashboard/vehicleTypesOperation/useVehicleTypesForWidget";
 
 export const BookingOperation = () => {

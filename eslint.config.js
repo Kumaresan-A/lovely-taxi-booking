@@ -1,8 +1,10 @@
 import js from '@eslint/js';
 import nextPlugin from '@next/eslint-plugin-next';
+import tseslint from '@typescript-eslint/eslint-plugin';
 import typescriptParser from '@typescript-eslint/parser';
 import importPlugin from 'eslint-plugin-import';
-import reactRecommended from 'eslint-plugin-react/configs/recommended.js';
+import reactPlugin from 'eslint-plugin-react';
+import reactHooks from 'eslint-plugin-react-hooks';
 import unusedImports from 'eslint-plugin-unused-imports';
 import globals from 'globals';
 
@@ -20,6 +22,17 @@ export default [
       '*.config.js',
       '*.config.mjs',
       '*.config.cjs',
+      'out/**',
+      '.vscode/**',
+      '.idea/**',
+      '.env*',
+      '*.log',
+      'npm-debug.log*',
+      'yarn-debug.log*',
+      'yarn-error.log*',
+      '.DS_Store',
+      '*.pem',
+      'global.d.ts',
     ],
   },
 
@@ -36,11 +49,24 @@ export default [
     },
     plugins: {
       'unused-imports': unusedImports,
-      'import': importPlugin,
+      import: importPlugin,
+      '@next/next': nextPlugin,
+    },
+    settings: {
+      'import/resolver': {
+        node: {
+          extensions: ['.js', '.jsx', '.ts', '.tsx'],
+        },
+        typescript: {
+          project: './tsconfig.json',
+        },
+      },
     },
     rules: {
       ...js.configs.recommended.rules,
-      'no-console': 'warn',
+      ...nextPlugin.configs.recommended.rules,
+      ...nextPlugin.configs['core-web-vitals'].rules,
+      'no-console': 'off',
       'no-debugger': 'warn',
       'no-duplicate-imports': 'error',
       'no-unused-vars': 'off', // Handled by @typescript-eslint/no-unused-vars
@@ -50,6 +76,7 @@ export default [
       'no-var': 'error',
       'prefer-rest-params': 'error',
       'prefer-spread': 'error',
+      'no-useless-catch': 'off',
       'unused-imports/no-unused-imports': 'error',
       'unused-imports/no-unused-vars': [
         'warn',
@@ -79,11 +106,11 @@ export default [
       },
     },
     plugins: {
-      '@typescript-eslint': require('@typescript-eslint/eslint-plugin'),
+      '@typescript-eslint': tseslint,
     },
     rules: {
-      ...require('@typescript-eslint/eslint-plugin').configs['eslint-recommended'].overrides[0].rules,
-      ...require('@typescript-eslint/eslint-plugin').configs['recommended'].rules,
+      ...tseslint.configs['eslint-recommended'].overrides[0].rules,
+      ...tseslint.configs.recommended.rules,
       '@typescript-eslint/no-unused-vars': ['error', {
         args: 'all',
         argsIgnorePattern: '^_',
@@ -95,7 +122,7 @@ export default [
       '@typescript-eslint/no-unused-expressions': 'error',
       '@typescript-eslint/explicit-function-return-type': 'off',
       '@typescript-eslint/explicit-module-boundary-types': 'off',
-      '@typescript-eslint/no-explicit-any': 'warn',
+      '@typescript-eslint/no-explicit-any': 'off',
       '@typescript-eslint/consistent-type-imports': 'error',
     },
   },
@@ -103,14 +130,17 @@ export default [
   // React specific rules
   {
     files: ['**/*.{jsx,tsx}'],
-    ...reactRecommended,
+    plugins: {
+      react: reactPlugin,
+      'react-hooks': reactHooks,
+    },
     settings: {
       react: {
         version: 'detect',
       },
     },
     rules: {
-      ...reactRecommended.rules,
+      ...reactPlugin.configs.recommended.rules,
       'react/prop-types': 'off', // Not needed with TypeScript
       'react/react-in-jsx-scope': 'off', // Not needed with new JSX transform
       'react/display-name': 'off',

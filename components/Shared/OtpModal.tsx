@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect, useState } from "react";
+
 import { Button } from "@/components/ui/button";
 import {
   InputOTP,
@@ -7,7 +9,6 @@ import {
   InputOTPSlot,
 } from "@/components/ui/input-otp";
 import { otpServices } from "@/lib/web/services/otpServices";
-import { useEffect, useState } from "react";
 
 interface OtpModalProps {
   phone: string;

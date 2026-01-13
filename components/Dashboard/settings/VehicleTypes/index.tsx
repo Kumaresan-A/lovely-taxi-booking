@@ -1,3 +1,7 @@
+import { MoreHorizontal, Pencil, Plus, RefreshCw, Trash } from "lucide-react";
+import { useState } from "react";
+import { toast } from "sonner";
+
 import { Rupee } from "@/components/Shared/CurrencySymbol";
 import { Table } from "@/components/Shared/Table";
 import { Button } from "@/components/ui/button";
@@ -12,15 +16,15 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { TableCell } from "@/components/ui/table";
 import { createVehicleType } from "@/lib/web/services/vehicleTypeService";
-import { IVehicleType } from "@/src/types/web/vehicleType.types";
-import { MoreHorizontal, Pencil, Plus, RefreshCw, Trash } from "lucide-react";
-import { useState } from "react";
-import { toast } from "sonner";
+import type { IVehicleType } from "@/src/types/web/vehicleType.types";
+
+import type {
+  IVehicleTypeFormValues} from "../../../../lib/web/Validations/dashboard/vehicle-type.validations";
 import {
-  formToApiData,
-  IVehicleTypeFormValues,
+  formToApiData
 } from "../../../../lib/web/Validations/dashboard/vehicle-type.validations";
 import { useVehicleTypes } from "../../../Operations/Dashboard/vehicleTypesOperation";
+
 import { AddEditVehicleTypeDialog } from "./AddEditVehicleTypeDialog";
 import { ConfirmationDialog } from "./ConfirmationDialog";
 

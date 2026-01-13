@@ -1,6 +1,7 @@
-import { Suspense } from 'react';
-import DriversComponent from '@/components/Dashboard/Drivers';
 import { Loader2 } from 'lucide-react';
+import { Suspense } from 'react';
+
+import DriversComponent from '@/components/Dashboard/Drivers';
 
 export default function DriversListPage() {
   return (

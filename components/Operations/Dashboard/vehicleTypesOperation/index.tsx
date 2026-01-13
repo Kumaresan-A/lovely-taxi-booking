@@ -1,12 +1,14 @@
+import { useCallback, useEffect, useState } from "react";
+
 import {
   createVehicleType,
   deleteVehicleType,
   getVehicleTypes,
   updateVehicleType,
 } from "@/lib/web/services/vehicleTypeService";
-import { IVehicleType } from "@/src/types/web/vehicleType.types";
-import { useCallback, useEffect, useState } from "react";
-import { IPagination } from "../../../../src/types/web/common.types";
+import type { IVehicleType } from "@/src/types/web/vehicleType.types";
+
+import type { IPagination } from "../../../../src/types/web/common.types";
 
 interface IFilters {
   search: string;

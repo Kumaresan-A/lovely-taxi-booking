@@ -1,9 +1,10 @@
 // Types for frontend (web)
 
-import { UseFormReturn } from "react-hook-form";
-import z from "zod";
-import { FORM_SCHEMA } from "../../../lib/web/Validations/bookingForm.validation";
-import { IBooking } from "../api/bookingApi.types";
+import type { UseFormReturn } from "react-hook-form";
+import type z from "zod";
+
+import type { FORM_SCHEMA } from "../../../lib/web/Validations/bookingForm.validation";
+import type { IBooking } from "../api/bookingApi.types";
 
 export type ITripTypeEnum = "one_way" | "round_trip" | "local";
 

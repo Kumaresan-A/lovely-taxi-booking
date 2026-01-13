@@ -1,3 +1,10 @@
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Loader2 } from "lucide-react";
+import React, { useEffect } from "react";
+import { useForm } from "react-hook-form";
+import { toast } from "sonner";
+import type * as z from "zod";
+
 import { SharedModal } from "@/components/Shared/Modal/SharedModal";
 import { Button } from "@/components/ui/button";
 import {
@@ -23,12 +30,7 @@ import type {
   IUserStatus,
   IUserTypes,
 } from "@/src/types/web/user.types";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { Loader2 } from "lucide-react";
-import React, { useEffect } from "react";
-import { useForm } from "react-hook-form";
-import { toast } from "sonner";
-import * as z from "zod";
+
 import {
   USER_ROLES,
   USER_STATUS,

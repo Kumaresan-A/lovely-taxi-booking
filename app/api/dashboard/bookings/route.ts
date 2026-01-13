@@ -1,11 +1,12 @@
-/* eslint-disable no-undef */
+ 
+import { NextResponse } from "next/server";
+
 import {
   createBookingFromApi,
   deleteBookingFromApi,
   getBookingsFromApi,
   updateBookingFromApi,
 } from "@/lib/api/booking/booking.controller";
-import { NextResponse } from "next/server";
 
 // Type for error response
 interface IErrorResponse {

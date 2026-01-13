@@ -1,6 +1,8 @@
-import { updatePassword } from '@/lib/api/auth/auth.controller';
-import { ErrorResponse, isErrorWithMessage } from '@/lib/utils/errorHandlers';
 import { NextResponse } from 'next/server';
+
+import { updatePassword } from '@/lib/api/auth/auth.controller';
+import type { ErrorResponse} from '@/lib/utils/errorHandlers';
+import { isErrorWithMessage } from '@/lib/utils/errorHandlers';
 
 export async function PUT(request: Request) {
   try {

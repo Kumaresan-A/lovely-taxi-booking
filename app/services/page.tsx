@@ -1,5 +1,6 @@
 import { getVehicles } from "../../lib/web/services/vehicleService";
 import { getVehicleTypes } from "../../lib/web/services/vehicleTypeService";
+
 import ServicesPageClient from "./ServicesPageClient";
 
 // Server Component - fetches data with revalidation

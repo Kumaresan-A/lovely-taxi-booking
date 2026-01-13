@@ -1,4 +1,6 @@
-import { apiClient, ApiResponse } from "../apiClient";
+import type { ApiResponse } from "../apiClient";
+// eslint-disable-next-line no-duplicate-imports
+import { apiClient } from "../apiClient";
 import { API_ROUTES } from "../constants/apiRoutes.constants";
 
 export interface CreateOtpResponse {

@@ -1,11 +1,10 @@
 "use client";
 
-import { authServices } from "@/lib/web/services/authServices";
 import { useRouter } from "next/navigation";
+import { signIn } from "next-auth/react";
 import { useState } from "react";
-import { toast } from "sonner";
-import { handleSetUserData } from "../../lib/helpers/user.helpers";
-import { ILoginFormValues } from "../../src/types/web/authPage.types";
+
+import type { ILoginFormValues } from "../../src/types/web/authPage.types";
 import LoginForm from "../Auth/Login/LoginForm";
 import { ErrorModal } from "../Shared/ErrorModal";
 
@@ -20,14 +19,22 @@ const LoginOperation = () => {
     setIsLoading(true);
 
     try {
-      const response = await authServices.login(loginData);
+      // const response = await authServices.login(loginData);
 
-      if (response.data?.data?.token) {
+      console.log("loginData", loginData);
+
+      await signIn("credentials", {
+        email: loginData.email,
+        password: loginData.password,
+        callbackUrl: "/dashboard",
+      });
+
+      /* if (response.data?.data?.token) {
         handleSetUserData(response.data.data.user);
         toast.success("Login successful!");
         setIsLoggedInSuccess(true);
-        router.push("/home1");
-      }
+        router.push(PAGE_ROUTES.HOME);
+      } */
     } catch (error: any) {
       const errorMessage =
         error.response?.data?.message ||

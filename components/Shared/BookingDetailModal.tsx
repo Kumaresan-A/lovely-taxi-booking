@@ -5,6 +5,8 @@ import { Edit, Eye, Save } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 
+import useAddBooking from "@/components/Operations/Dashboard/addBookingOperation";
+import useEditBooking from "@/components/Operations/Dashboard/editBookingOperation";
 import { SharedModal } from "@/components/Shared/Modal/SharedModal";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -19,9 +21,6 @@ import {
 } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import { Textarea } from "@/components/ui/textarea";
-
-import useAddBooking from "@/components/Operations/Dashboard/addBookingOperation";
-import useEditBooking from "@/components/Operations/Dashboard/editBookingOperation";
 import {
   BOOKING_STATUS,
   TRIP_TYPES,
@@ -31,7 +30,7 @@ import {
   getUnifiedBookingFormInitialValue,
 } from "@/lib/web/Validations/dashboard/unifiedBooking.validation";
 import { convertApiBookingToFormData } from "@/lib/web/Validations/editBookingForm.validation";
-import { IBookingListTypes } from "@/src/types/web/bookingPage.types";
+import type { IBookingListTypes } from "@/src/types/web/bookingPage.types";
 
 interface IBookingDetailModalProps {
   isOpen: boolean;

@@ -1,7 +1,3 @@
-import { Rupee } from "@/components/Shared/CurrencySymbol";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   CalendarDays,
   Car,
@@ -10,6 +6,11 @@ import {
   MapPin,
   User,
 } from "lucide-react";
+
+import { Rupee } from "@/components/Shared/CurrencySymbol";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export default function DashboardPage() {
   return (

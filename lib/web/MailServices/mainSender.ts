@@ -1,5 +1,9 @@
+/* eslint-disable no-duplicate-imports */
+import type { Transporter } from "nodemailer";
+import nodemailer from "nodemailer";
+
 import { CustomCLogs } from "@/lib/helpers/logs.helpers";
-import nodemailer, { Transporter } from "nodemailer";
+
 import {
   clearDevEmails as _clearDevEmails,
   getDevEmails as _getDevEmails,

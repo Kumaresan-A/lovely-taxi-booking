@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
-import { verifyOtp, VerifyOtpRequest } from "@/lib/api/otp/otp.controller";
+
+import type { VerifyOtpRequest } from "@/lib/api/otp/otp.controller";
+import { verifyOtp } from "@/lib/api/otp/otp.controller";
 
 export async function POST(request: Request) {
   try {

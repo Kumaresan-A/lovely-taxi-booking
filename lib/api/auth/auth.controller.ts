@@ -1,6 +1,8 @@
+import { z } from 'zod';
+
 import { sendPasswordResetEmail } from '@/lib/email/sendEmail';
 import { CustomCLogs } from '@/lib/helpers/logs.helpers';
-import {
+import type {
   ILoginRequest,
   ILoginResponse,
   IRegisterRequest,
@@ -8,8 +10,9 @@ import {
   IUpdatePasswordRequest,
   IUpdatePasswordResponse
 } from '@/src/types/api/authApi.types';
-import { z } from 'zod';
+
 import { findUserByEmail, findUserByPhone, updatePassword as updateUserPassword, verifyPassword } from '../user/user.model';
+
 import { getUserById, login as loginModel, register as registerModel } from './auth.model';
 
 export const login = async (loginData: ILoginRequest): Promise<ILoginResponse> => {

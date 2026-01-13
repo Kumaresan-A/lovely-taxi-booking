@@ -1,6 +1,8 @@
-import { IRegisterRequest } from "@/src/types/api/authApi.types";
 import bcrypt from "bcryptjs";
 import { eq } from "drizzle-orm";
+
+import type { IRegisterRequest } from "@/src/types/api/authApi.types";
+
 import { db } from "../db/connection";
 import { users } from "../db/schema";
 import type { User } from "../db/tables/users.table";

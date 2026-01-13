@@ -1,4 +1,5 @@
 import { z } from "zod";
+
 import { TRIP_TYPES } from "../../constants/booking.constants";
 
 const locationSchema = z.object({

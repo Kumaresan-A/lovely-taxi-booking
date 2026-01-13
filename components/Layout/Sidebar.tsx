@@ -1,8 +1,10 @@
 "use client";
 
+import { usePathname } from "next/navigation";
+
 import Link from "@/components/Common/Link";
 import { cn } from "@/lib/uiClassMerge";
-import { usePathname } from "next/navigation";
+
 import {
   MENU_LIST,
   USER_ROLES,

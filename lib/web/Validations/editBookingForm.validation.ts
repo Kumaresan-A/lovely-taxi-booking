@@ -1,5 +1,7 @@
-import { FEATURE_FLAGS } from "@/config/featureFlag.constant";
 import { z } from "zod";
+
+import { FEATURE_FLAGS } from "@/config/featureFlag.constant";
+
 import { TRIP_TYPES } from "../constants/booking.constants";
 
 const locationSchema = z.object({

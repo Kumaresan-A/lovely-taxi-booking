@@ -1,14 +1,14 @@
-export type IUserRole = 'admin' | 'driver' | 'customer';
+export type IUserRole = "admin" | "driver" | "customer";
 
 export interface IUser {
-  id: number;  // Auto-incrementing integer
+  id: number; // Auto-incrementing integer
   name: string;
   email: string;
   phone: string;
   password: string;
   role: IUserRole;
-  created_at: string;  // ISO date string
-  updated_at: string;  // ISO date string
+  created_at: string; // ISO date string
+  updated_at: string; // ISO date string
 }
 
 export interface ILoginRequest {
@@ -17,7 +17,7 @@ export interface ILoginRequest {
 }
 
 export interface ILoginResponse {
-  user: Omit<IUser, 'password'>;
+  user: Omit<IUser, "password">;
   token: string;
 }
 
@@ -39,7 +39,8 @@ export interface IRegisterResponse {
   updated_at: string;
 }
 
-export interface IUserRow extends Omit<IUser, 'password'> {};
+// eslint-disable-next-line @typescript-eslint/no-empty-object-type
+export interface IUserRow extends Omit<IUser, "password"> {}
 
 export interface IUpdatePasswordRequest {
   userId: string;

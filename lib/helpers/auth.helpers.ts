@@ -1,4 +1,5 @@
 import { LOCAL_STORAGE_KEYS } from "../web/constants/common.constants";
+
 import { simpleParse } from "./common.helpers";
 
 export const hasUserLoggedIn = () => {

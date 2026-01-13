@@ -1,9 +1,10 @@
 "use client";
 
-import { getBookings } from "@/lib/web/services/bookingService";
-import { ApiResponse } from "@/src/types/web/api.types";
-import { IBookingListTypes } from "@/src/types/web/bookingPage.types";
 import { useCallback, useEffect, useState } from "react";
+
+import { getBookings } from "@/lib/web/services/bookingService";
+import type { ApiResponse } from "@/src/types/web/api.types";
+import type { IBookingListTypes } from "@/src/types/web/bookingPage.types";
 
 interface IGetBookingsParams {
   page?: number;
@@ -15,7 +16,7 @@ interface IGetBookingsParams {
   vehicleType?: string;
 }
 
-import { IUseBookingListReturn } from "@/src/types/web/bookingOperation.types";
+import type { IUseBookingListReturn } from "@/src/types/web/bookingOperation.types";
 
 interface IGetBookingsParams {
   page?: number;

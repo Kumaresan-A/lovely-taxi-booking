@@ -14,7 +14,8 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import {
+
+import type {
   ITableColumn,
   ITableProps,
 } from "../../../src/types/shared/table.types";

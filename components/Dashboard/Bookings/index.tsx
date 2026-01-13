@@ -1,16 +1,5 @@
 "use client";
 
-import { Table } from "@/components/Shared/Table";
-import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { deleteBooking } from "@/lib/web/services/bookingService";
-import { IBookingListTypes } from "@/src/types/web/bookingPage.types";
-import { IPaginationResponse } from "@/src/types/web/user.types";
 import { format } from "date-fns";
 import {
   Eye,
@@ -22,12 +11,26 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
+
+import { Table } from "@/components/Shared/Table";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { deleteBooking } from "@/lib/web/services/bookingService";
+import type { IBookingListTypes } from "@/src/types/web/bookingPage.types";
+import type { IPaginationResponse } from "@/src/types/web/user.types";
+
 import {
   BOOKING_STATUS,
   TRIP_TYPES,
 } from "../../../lib/web/constants/booking.constants";
 import BookingDetailModal from "../../Shared/BookingDetailModal";
 import ErrorModal from "../../Shared/ErrorModal";
+
 import { DeleteBookingConfirmation } from "./DeleteBookingConfirmation";
 
 interface IBookingsComponentProps {

@@ -1,5 +1,6 @@
-import { IBooking } from "../../../src/types/api/bookingApi.types";
+import type { IBooking } from "../../../src/types/api/bookingApi.types";
 import { TRIP_TYPES } from "../../web/constants/booking.constants";
+
 import {
   createBooking,
   deleteBooking,

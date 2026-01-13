@@ -1,9 +1,11 @@
 "use client"
 
-import { authServices } from "@/lib/web/services/authServices"
 import { useRouter } from "next/navigation"
 import { useState } from "react"
 import { toast } from "sonner"
+
+import { authServices } from "@/lib/web/services/authServices"
+
 import ForgotPasswordForm from "../Auth/ForgotPassword/ForgotPasswordForm"
 import { ErrorModal } from "../Shared/ErrorModal"
 

@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
-import { createOtp, CreateOtpRequest } from "@/lib/api/otp/otp.controller";
+
+import type { CreateOtpRequest } from "@/lib/api/otp/otp.controller";
+import { createOtp } from "@/lib/api/otp/otp.controller";
 
 export async function POST(request: Request) {
   try {

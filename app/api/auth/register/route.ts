@@ -1,6 +1,7 @@
+import { NextResponse } from 'next/server';
+
 import { register } from '@/lib/api/auth/auth.controller';
 import { isErrorWithMessage } from '@/lib/utils/errorHandlers';
-import { NextResponse } from 'next/server';
 
 export async function POST(request: Request) {
   try {

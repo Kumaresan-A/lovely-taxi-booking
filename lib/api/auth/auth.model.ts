@@ -1,5 +1,7 @@
-import { ILoginRequest, ILoginResponse, IRegisterRequest, IRegisterResponse, IUser } from '@/src/types/api/authApi.types';
 import jwt from 'jsonwebtoken';
+
+import type { ILoginRequest, ILoginResponse, IRegisterRequest, IRegisterResponse, IUser } from '@/src/types/api/authApi.types';
+
 import { FEATURE_FLAGS } from '../../../config/featureFlag.constant';
 import { db } from '../db/connection';
 import { createUser, findUserByEmail, verifyPassword } from '../user/user.model';

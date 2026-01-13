@@ -1,3 +1,5 @@
+ 
+/* eslint-disable no-console */
 /**
  * Location helper functions for getting current location and reverse geocoding
  */

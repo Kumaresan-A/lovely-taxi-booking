@@ -1,9 +1,11 @@
-import CommonLayout from "@/components/Layout";
-import { ThemeProvider } from "@/components/ThemeProvider";
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import type React from "react";
 import { Toaster } from "sonner";
+
+import CommonLayout from "@/components/Layout";
+import { ThemeProvider } from "@/components/ThemeProvider";
+
 import ProgressBarProvider from "../components/Common/PageProgressBar";
 import "./globals.css";
 

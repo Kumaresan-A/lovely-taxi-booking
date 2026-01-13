@@ -1,4 +1,4 @@
-import { ITripTypeEnum } from "../../../src/types/web/bookingPage.types";
+import type { ITripTypeEnum } from "../../../src/types/web/bookingPage.types";
 
 export const TRIP_TYPES: Record<
   ITripTypeEnum,

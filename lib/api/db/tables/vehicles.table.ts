@@ -6,6 +6,7 @@ import {
   timestamp,
   varchar,
 } from "drizzle-orm/mysql-core";
+
 import { vehicleTypes } from "./vehicle-type.table";
 
 export const vehicles = mysqlTable("vehicles", {

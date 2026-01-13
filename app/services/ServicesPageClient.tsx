@@ -1,15 +1,17 @@
 "use client";
 
+import { Car, Clock, Filter, MapPin, Star, Users } from "lucide-react";
+import { useState } from "react";
+
 import { ImageWithFallback } from "@/components/Shared/ImageWithFallback";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Car, Clock, Filter, MapPin, Star, Users } from "lucide-react";
-import { useState } from "react";
+
 import { FEATURE_FLAGS } from "../../config/featureFlag.constant";
 import { VEHICLE_IMAGES } from "../../lib/web/constants/vehicleList.constant";
-import { IVehicle } from "../../src/types/web/vehiclePage.types";
-import { IVehicleType } from "../../src/types/web/vehicleType.types";
+import type { IVehicle } from "../../src/types/web/vehiclePage.types";
+import type { IVehicleType } from "../../src/types/web/vehicleType.types";
 
 interface ServicesPageClientProps {
   vehicleTypes: IVehicleType[];

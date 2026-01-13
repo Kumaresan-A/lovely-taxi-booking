@@ -1,8 +1,10 @@
+import { and, eq, like, or } from "drizzle-orm";
+import { NextResponse } from "next/server";
+
 import { db } from "@/lib/api/db/connection";
 import { users } from "@/lib/api/db/tables/users.table";
 import { createUserController } from "@/lib/api/user/user.controller";
-import { and, eq, like, or } from "drizzle-orm";
-import { NextResponse } from "next/server";
+
 import { CustomCLogs } from "../../../../lib/helpers/logs.helpers";
 
 // Type for user role

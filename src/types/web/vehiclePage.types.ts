@@ -1,5 +1,6 @@
-import z from "zod";
-import { webVehicleSchema } from "../../../lib/web/Validations/dashboard/vehicle.validations";
+import type z from "zod";
+
+import type { webVehicleSchema } from "../../../lib/web/Validations/dashboard/vehicle.validations";
 
 export interface IVehicle {
   id: number;

@@ -1,4 +1,5 @@
 import z from "zod";
+
 import { USER_ROLES, USER_STATUS } from "../../constants/rolesAndPermissions";
 
 // Create schema with password required

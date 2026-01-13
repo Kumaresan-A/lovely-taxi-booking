@@ -1,8 +1,9 @@
+import { CheckCircle2, Clock, ShieldCheck, Users } from "lucide-react";
+import type { Metadata } from "next";
+import Image from "next/image";
+
 import { Button } from "@/components/ui/button";
 import UserImagePlaceholder from "@/public/images/user-specs.png";
-import { CheckCircle2, Clock, ShieldCheck, Users } from "lucide-react";
-import { Metadata } from "next";
-import Image from "next/image";
 
 export const metadata: Metadata = {
   title: "About Us - Lovely Taxi Services",

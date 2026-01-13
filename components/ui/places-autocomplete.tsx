@@ -1,8 +1,9 @@
 "use client";
 
-import { config } from "@/config";
 import { Autocomplete, LoadScript } from "@react-google-maps/api";
 import { useEffect, useRef, useState } from "react";
+
+import { config } from "@/config";
 
 interface PlacesAutocompleteProps {
   placeholder: string;
