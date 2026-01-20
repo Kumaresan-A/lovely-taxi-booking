@@ -1,5 +1,6 @@
-import { FEATURE_FLAGS } from "@/config/featureFlag.constant";
 import { z } from "zod";
+
+import { FEATURE_FLAGS } from "@/config/featureFlag.constant";
 
 import { TRIP_TYPES } from "../../constants/booking.constants";
 
@@ -70,25 +71,19 @@ const createLocationSchema = (message: string) =>
       )
     : baseLocationSchema;
 
-const optionalPositiveNumberSchema = z.preprocess(
-  (value) => {
-    if (value === null) return null;
-    if (value === undefined || value === "") return undefined;
-    if (typeof value === "string" && value.trim() === "") return undefined;
-    return coerceNumber(value);
-  },
-  z.number().positive().optional().nullable()
-);
+const optionalPositiveNumberSchema = z.preprocess((value) => {
+  if (value === null) return null;
+  if (value === undefined || value === "") return undefined;
+  if (typeof value === "string" && value.trim() === "") return undefined;
+  return coerceNumber(value);
+}, z.number().positive().optional().nullable());
 
-const localHoursSchema = z.preprocess(
-  (value) => {
-    if (value === undefined || value === "") return undefined;
-    if (value === null) return null;
-    if (typeof value === "string" && value.trim() === "") return undefined;
-    return coerceNumber(value);
-  },
-  z.number().min(1).max(24).optional().nullable()
-);
+const localHoursSchema = z.preprocess((value) => {
+  if (value === undefined || value === "") return undefined;
+  if (value === null) return null;
+  if (typeof value === "string" && value.trim() === "") return undefined;
+  return coerceNumber(value);
+}, z.number().min(1).max(24).optional().nullable());
 
 const baseBookingSchema = z.object({
   id: z.number().optional(),
@@ -239,10 +234,7 @@ export const UNIFIED_BOOKING_SCHEMA = baseBookingSchema
         }
 
         if (data.returnDate && data.returnTime) {
-          const returnDate = getDateFromParts(
-            data.returnDate,
-            data.returnTime
-          );
+          const returnDate = getDateFromParts(data.returnDate, data.returnTime);
           return returnDate !== null && returnDate > now;
         }
       }

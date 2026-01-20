@@ -1,8 +1,9 @@
 import { config } from "@/config";
-import {
+import type {
   IGetVehiclesParams,
   IVehicle,
 } from "@/src/types/web/vehiclePage.types";
+
 import { API_ROUTES } from "../constants/apiRoutes.constants";
 import { IS_SERVER, PAGE_REVALIDATE_TIME } from "../constants/common.constants";
 

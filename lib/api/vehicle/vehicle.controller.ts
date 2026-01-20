@@ -1,8 +1,12 @@
+import type { z } from "zod";
+
 import { vehicleSchema } from "@/lib/api/db/schemas/vehicles.schema";
-import { webVehicleSchema } from "@/lib/web/Validations/dashboard/vehicle.validations";
-import { z } from "zod";
-import { createVehicle } from "./vehicle.model";
+import type { webVehicleSchema } from "@/lib/web/Validations/dashboard/vehicle.validations";
+
 import { formatDateForDB } from "../../helpers/api.helpers";
+
+import { createVehicle } from "./vehicle.model";
+
 
 export async function createVehicleController(
   data: z.infer<typeof webVehicleSchema>

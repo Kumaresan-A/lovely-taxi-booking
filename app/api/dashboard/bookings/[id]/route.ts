@@ -1,10 +1,11 @@
-/* eslint-disable no-undef */
+ 
+import { NextResponse } from "next/server";
+
 import {
   deleteBookingFromApi,
   getBookingByIdFromApi,
   updateBookingFromApi,
 } from "@/lib/api/booking/booking.controller";
-import { NextResponse } from "next/server";
 
 export async function GET(
   _request: Request,

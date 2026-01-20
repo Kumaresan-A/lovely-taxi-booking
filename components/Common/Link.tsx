@@ -1,15 +1,19 @@
 "use client";
 
-import Link, { LinkProps } from "next/link";
+import type { LinkProps } from "next/link";
+import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
+import type {
+  HTMLAttributeAnchorTarget,
+  ReactNode} from "react";
 import React, {
   forwardRef,
-  HTMLAttributeAnchorTarget,
-  ReactNode,
   useMemo,
 } from "react";
+
 import { useIsBrowser } from "../../hooks/useIsBrowser";
 import { removeHash, removeQueryParams } from "../../lib/helpers/route.helpers";
+
 import { ClientSuspense } from "./ClientSuspense";
 
 export interface ILinkProps extends LinkProps {

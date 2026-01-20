@@ -1,4 +1,4 @@
-import { IVehicleType } from "../../../src/types/web/vehicleType.types";
+import type { IVehicleType } from "../../../src/types/web/vehicleType.types";
 
 export const VEHICLE_TYPES = {
   SEDAN: "sedan",

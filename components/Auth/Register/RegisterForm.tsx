@@ -1,20 +1,21 @@
 "use client";
 
-import Link from "@/components/Common/Link";
-import { PAGE_ROUTES } from "@/lib/web/constants/router.constants";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { registerFormSchema } from "@/lib/web/Validations/authForm.validation";
-import {
-  IRegisterFormProps,
-  IRegisterFormValues,
-} from "@/src/types/web/authPage.types";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
+
+import Link from "@/components/Common/Link";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { PAGE_ROUTES } from "@/lib/web/constants/router.constants";
+import { registerFormSchema } from "@/lib/web/Validations/authForm.validation";
+import type {
+  IRegisterFormProps,
+  IRegisterFormValues,
+} from "@/src/types/web/authPage.types";
 
 export const RegisterForm = ({
   onRegisterSubmitAction,

@@ -1,5 +1,6 @@
 import z from "zod";
-import { IVehicleFormValues } from "../../../../src/types/web/vehiclePage.types";
+
+import type { IVehicleFormValues } from "../../../../src/types/web/vehiclePage.types";
 
 export const webVehicleSchema = z.object({
   license_plate_number: z.string().min(1, "Required"),

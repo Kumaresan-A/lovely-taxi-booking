@@ -11,5 +11,18 @@ export const simpleStringify = (obj: any) => {
 };
 
 export const simpleParse = (str: string) => {
+  if (!str) return str;
   return JSON.parse(str);
+};
+
+export const isLocal = () => {
+  return process.env.NODE_ENV === "development";
+};
+
+export const isStaging = () => {
+  return process.env.NODE_ENV === "test";
+};
+
+export const isProduction = () => {
+  return process.env.NODE_ENV === "production";
 };

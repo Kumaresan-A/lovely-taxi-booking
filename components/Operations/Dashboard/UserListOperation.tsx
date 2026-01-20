@@ -1,12 +1,13 @@
 "use client";
 
+import { useCallback, useEffect, useState } from "react";
+
 import { getUsers } from "@/lib/web/services/userService";
-import {
+import type {
   IGetUsersParams,
   IUserTypes,
   IUseUserListReturn,
 } from "@/src/types/web/user.types";
-import { useCallback, useEffect, useState } from "react";
 
 const useUserList = (): IUseUserListReturn => {
   const [users, setUsers] = useState<IUserTypes[]>([]);

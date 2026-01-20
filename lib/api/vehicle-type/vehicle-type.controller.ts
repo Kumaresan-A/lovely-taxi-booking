@@ -1,9 +1,13 @@
+import type { z } from "zod";
+
+import type {
+  webVehicleTypeSchema} from "@/lib/web/Validations/dashboard/vehicle-type.validations";
 import {
   dbVehicleTypeSchema,
-  partialDbVehicleTypeSchema,
-  webVehicleTypeSchema,
+  partialDbVehicleTypeSchema
 } from "@/lib/web/Validations/dashboard/vehicle-type.validations";
-import { z } from "zod";
+
+
 import {
   createVehicleType,
   deleteVehicleType,

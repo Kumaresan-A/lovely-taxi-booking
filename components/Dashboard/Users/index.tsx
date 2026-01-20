@@ -1,3 +1,14 @@
+import {
+  Loader2,
+  MoreHorizontal,
+  Pencil,
+  Plus,
+  RefreshCw,
+  Trash,
+} from "lucide-react";
+import { useState } from "react";
+import { toast } from "sonner";
+
 import { Table } from "@/components/Shared/Table";
 import { Button } from "@/components/ui/button";
 import {
@@ -12,23 +23,15 @@ import {
   deleteUser,
   updateUser,
 } from "@/lib/web/services/userService";
-import {
+import type {
   ICreateUserPayload,
   IPaginationResponse,
   IUpdateUserPayload,
   IUserTypes,
 } from "@/src/types/web/user.types";
-import {
-  Loader2,
-  MoreHorizontal,
-  Pencil,
-  Plus,
-  RefreshCw,
-  Trash,
-} from "lucide-react";
-import { useState } from "react";
-import { toast } from "sonner";
+
 import { getUserStatus } from "../../../lib/helpers/string.helpers";
+
 import { AddEditUserDialog } from "./AddEditUserDialog";
 
 type ITableColumn<T> = {

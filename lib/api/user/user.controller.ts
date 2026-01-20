@@ -1,6 +1,9 @@
-import type { IUserRole } from "@/src/types/api/authApi.types";
 import { z } from "zod";
+
+import type { IUserRole } from "@/src/types/api/authApi.types";
+
 import { db } from "../db/connection";
+
 import { createUser } from "./user.model";
 
 // Define validation schema for user creation

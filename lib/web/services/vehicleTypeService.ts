@@ -1,5 +1,6 @@
 import { config } from "@/config";
-import { IVehicleType } from "@/src/types/web/vehicleType.types";
+import type { IVehicleType } from "@/src/types/web/vehicleType.types";
+
 import { IS_SERVER, PAGE_REVALIDATE_TIME } from "../constants/common.constants";
 
 // Helper function to create fetch options with proper headers

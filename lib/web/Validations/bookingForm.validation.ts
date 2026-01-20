@@ -1,6 +1,8 @@
-import { FEATURE_FLAGS } from "@/config/featureFlag.constant";
 import { z } from "zod";
-import { ITripTypeEnum } from "../../../src/types/web/bookingPage.types";
+
+import { FEATURE_FLAGS } from "@/config/featureFlag.constant";
+
+import type { ITripTypeEnum } from "../../../src/types/web/bookingPage.types";
 import { TRIP_TYPES } from "../constants/booking.constants";
 
 const locationSchema = z.object({

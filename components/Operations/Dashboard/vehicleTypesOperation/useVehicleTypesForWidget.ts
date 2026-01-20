@@ -1,6 +1,7 @@
-import { getVehicleTypes } from "@/lib/web/services/vehicleTypeService";
-import { IVehicleType } from "@/src/types/web/vehicleType.types";
 import { useCallback, useEffect, useState } from "react";
+
+import { getVehicleTypes } from "@/lib/web/services/vehicleTypeService";
+import type { IVehicleType } from "@/src/types/web/vehicleType.types";
 
 interface IUseVehicleTypesForWidgetReturn {
   vehicleTypes: IVehicleType[];

@@ -1,11 +1,13 @@
 "use client";
 
-import {
+import { useCallback, useEffect, useState } from "react";
+
+import type {
   IGetVehiclesParams,
   IUseVehicleListReturn,
   IVehicle,
 } from "@/src/types/web/vehiclePage.types";
-import { useCallback, useEffect, useState } from "react";
+
 import { getVehicles } from "../../../../lib/web/services/vehicleService";
 
 const useVehicleList = (): IUseVehicleListReturn => {

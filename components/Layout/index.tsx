@@ -1,6 +1,8 @@
+import type React from "react";
+
 import { Footer } from "@/components/Layout/Footer";
 import { FloatingContactWidget } from "@/components/Shared/FloatingContactWidget";
-import type React from "react";
+
 import Header from "./Header";
 
 const CommonLayout = ({ children }: { children: React.ReactNode }) => {

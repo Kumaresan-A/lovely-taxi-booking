@@ -1,4 +1,4 @@
-import { IBookingListTypes } from "./bookingPage.types";
+import type { IBookingListTypes } from "./bookingPage.types";
 
 export interface IUseBookingListReturn {
   bookings: IBookingListTypes[];

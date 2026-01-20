@@ -1,3 +1,8 @@
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Loader2 } from "lucide-react";
+import React, { useEffect } from "react";
+import { useForm } from "react-hook-form";
+
 import { Rupee } from "@/components/Shared/CurrencySymbol";
 import { Button } from "@/components/ui/button";
 import {
@@ -17,14 +22,11 @@ import {
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
-import { IVehicleType } from "@/src/types/web/vehicleType.types";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { Loader2 } from "lucide-react";
-import React, { useEffect } from "react";
-import { useForm } from "react-hook-form";
+import type { IVehicleType } from "@/src/types/web/vehicleType.types";
 
+import type {
+  IVehicleTypeFormValues} from "../../../../lib/web/Validations/dashboard/vehicle-type.validations";
 import {
-  IVehicleTypeFormValues,
   apiToFormData,
   vehicleTypeInitialState,
   webVehicleTypeSchema,

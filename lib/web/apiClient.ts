@@ -1,4 +1,5 @@
-import axios, {
+/* eslint-disable no-duplicate-imports */
+import type {
   AxiosInstance,
   AxiosRequestConfig,
   AxiosResponse,
@@ -6,6 +7,7 @@ import axios, {
   InternalAxiosRequestConfig,
   Method,
 } from "axios";
+import axios from "axios";
 
 export type ApiClientConfig = {
   baseURL?: string;

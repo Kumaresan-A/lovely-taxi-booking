@@ -1,5 +1,6 @@
 import type { InferInsertModel, InferSelectModel } from "drizzle-orm";
 import { and, eq, like, or } from "drizzle-orm";
+
 import { simpleDeepCopy } from "../../helpers/common.helpers";
 import { db } from "../db/connection";
 import { vehicleTypes } from "../db/tables/vehicle-type.table";

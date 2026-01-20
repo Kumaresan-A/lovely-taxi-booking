@@ -1,12 +1,14 @@
 "use client";
 
-import { Rupee } from "@/components/Shared/CurrencySymbol";
 import { Zap as LightningBoltIcon, X } from "lucide-react";
 import { useState } from "react";
+
+import { Rupee } from "@/components/Shared/CurrencySymbol";
+
 import { excludeUndefined } from "../../lib/helpers/common.helpers";
 import { cn } from "../../lib/uiClassMerge";
 import { VEHICLE_TYPES_LIST } from "../../lib/web/constants/vehicleTypes.constants";
-import { IVehicleType } from "../../src/types/web/vehicleType.types";
+import type { IVehicleType } from "../../src/types/web/vehicleType.types";
 
 interface IVehicleTypeProps {
   handleVehicleSelectAction: (vehicle: string) => void;

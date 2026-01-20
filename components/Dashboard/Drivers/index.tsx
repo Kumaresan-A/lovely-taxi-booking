@@ -1,12 +1,14 @@
 "use client";
 
+import { Loader2, RefreshCw } from "lucide-react";
+import { useEffect, useState } from "react";
+
 import { Table } from "@/components/Shared/Table";
 import { Button } from "@/components/ui/button";
 import { getUsers } from "@/lib/web/services/userService";
-import { IUserListResponse, IUserTypes } from "@/src/types/web/user.types";
-import { Loader2, RefreshCw } from "lucide-react";
-import { useEffect, useState } from "react";
-import { IPagination } from "../../../src/types/web/common.types";
+import type { IUserListResponse, IUserTypes } from "@/src/types/web/user.types";
+
+import type { IPagination } from "../../../src/types/web/common.types";
 
 type UserStatus = IUserTypes["status"];
 

@@ -11,7 +11,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { IVehicleType } from "@/src/types/web/vehicleType.types";
+import type { IVehicleType } from "@/src/types/web/vehicleType.types";
+
 import { useVehicleTypes } from "../../../components/Operations/Dashboard/vehicleTypesOperation";
 
 const VehicleListPage = () => {

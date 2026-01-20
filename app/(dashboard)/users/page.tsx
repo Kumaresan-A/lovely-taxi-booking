@@ -12,7 +12,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
-import { IUserTypes } from "@/src/types/web/user.types";
+import type { IUserTypes } from "@/src/types/web/user.types";
+
 import { USER_ROLES } from "../../../lib/web/constants/rolesAndPermissions";
 
 const UsersPage = () => {

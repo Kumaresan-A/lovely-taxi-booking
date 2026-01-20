@@ -1,5 +1,6 @@
-import { pool } from "@/lib/api/db/connection";
 import { NextResponse } from "next/server";
+
+import { pool } from "@/lib/api/db/connection";
 
 export async function GET() {
   try {

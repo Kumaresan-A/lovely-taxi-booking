@@ -1,4 +1,5 @@
 import { z } from "zod";
+
 import { TRIP_TYPES } from "../../../web/constants/booking.constants";
 
 // Base schema for booking validation

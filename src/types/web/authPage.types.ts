@@ -1,5 +1,9 @@
-import { loginFormSchema, registerFormSchema } from "@/lib/web/Validations/authForm.validation";
-import z from "zod";
+import type z from "zod";
+
+import type {
+  loginFormSchema,
+  registerFormSchema,
+} from "@/lib/web/Validations/authForm.validation";
 
 // Login Types
 export type ILoginFormValues = z.infer<typeof loginFormSchema>;
@@ -18,14 +22,16 @@ export interface ILoginResponse {
       email: string;
       name: string;
     };
-  }
+  };
 }
 
 // Registration Types
 export type IRegisterFormValues = z.infer<typeof registerFormSchema>;
 
 export interface IRegisterFormProps {
-  onRegisterSubmitAction: (data: Omit<IRegisterFormValues, 'confirmPassword'>) => Promise<void>;
+  onRegisterSubmitAction: (
+    data: Omit<IRegisterFormValues, "confirmPassword">
+  ) => Promise<void>;
   isLoading: boolean;
   isRegisteredSuccess: boolean;
 }

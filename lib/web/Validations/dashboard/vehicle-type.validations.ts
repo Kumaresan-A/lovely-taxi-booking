@@ -1,5 +1,6 @@
-import { IVehicleType } from "@/src/types/web/vehicleType.types";
 import * as z from "zod";
+
+import type { IVehicleType } from "@/src/types/web/vehicleType.types";
 
 // Base schema with common fields
 const baseVehicleTypeSchema = {

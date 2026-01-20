@@ -1,6 +1,5 @@
 "use client";
 
-import { Input } from "@/components/ui/input";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Clock, MapPin, Phone, User } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -16,24 +15,26 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import {
+import { Input } from "@/components/ui/input";
+import type {
   IBookingFormNewProps,
   ITripTypeEnum,
 } from "@/src/types/web/bookingPage.types";
+
 import {
   getCurrentLocationWithAddress,
   getGeolocationErrorMessage,
   isGeolocationSupported,
 } from "../../../lib/helpers/location.helpers";
 import {
-  FORM_SCHEMA,
-  getFormInitialValue,
-} from "../../../lib/web/Validations/bookingForm.validation";
-import {
   BOOKING_FORM_TABS,
   BOOKING_STATUS,
   TRIP_TYPES,
 } from "../../../lib/web/constants/booking.constants";
+import {
+  FORM_SCHEMA,
+  getFormInitialValue,
+} from "../../../lib/web/Validations/bookingForm.validation";
 
 const BookingFormNew = (props: IBookingFormNewProps) => {
   const { isLoading, handleFormSubmit, resetTrigger = false } = props;

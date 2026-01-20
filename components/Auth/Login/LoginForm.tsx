@@ -1,20 +1,19 @@
 "use client";
 
-import Link from "@/components/Common/Link";
-import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
+import Link from "@/components/Common/Link";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { loginFormSchema } from "@/lib/web/Validations/authForm.validation";
-import { useEffect } from "react";
+
 import { PAGE_ROUTES } from "../../../lib/web/constants/router.constants";
-import {
+import type {
   ILoginFormProps,
   ILoginFormValues,
 } from "../../../src/types/web/authPage.types";
@@ -40,7 +39,7 @@ const LoginForm = (props: ILoginFormProps) => {
   const onSubmit = async (data: ILoginFormValues) => {
     try {
       onLoginSubmit(data);
-    } catch (error) {
+    } catch {
       toast.error("Invalid email or password. Please try again.");
     }
   };
@@ -49,7 +48,7 @@ const LoginForm = (props: ILoginFormProps) => {
     if (isLoggedInSuccess) {
       reset();
     }
-  }, [isLoggedInSuccess]);
+  }, [isLoggedInSuccess, reset]);
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
@@ -120,25 +119,11 @@ const LoginForm = (props: ILoginFormProps) => {
             </div>
           </div>
 
-          <div className="flex items-center justify-between">
-            <div className="flex items-center">
-              <Checkbox
-                id="rememberMe"
-                disabled={isLoading}
-                {...register("rememberMe")}
-              />
-              <Label
-                htmlFor="rememberMe"
-                className="ml-2 block text-sm text-gray-900"
-              >
-                Remember me
-              </Label>
-            </div>
-
+          <div className="flex items-center justify-end">
             <div className="text-sm">
               <Link
                 href={PAGE_ROUTES.FORGOT_PASSWORD}
-                className="font-medium text-primary hover:text-primary/90"
+                className="font-medium text-primary hover:text-primary/90 text-[#0fa8d9]"
               >
                 Forgot your password?
               </Link>

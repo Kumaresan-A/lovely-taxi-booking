@@ -1,6 +1,6 @@
-declare module 'nodemailer-stub' {
-  import { Transport } from 'nodemailer';
-  
+declare module "nodemailer-stub" {
+  import type { Transport } from "nodemailer";
+
   interface StubTransport {
     stubTransport: Transport;
     interactsWith: {

@@ -1,5 +1,8 @@
 "use client";
 
+import { Car, Loader2, MessageCircle, Phone } from "lucide-react";
+import { useState } from "react";
+
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -11,9 +14,8 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { config } from "@/config";
-import { IVehicleType } from "@/src/types/web/vehicleType.types";
-import { Car, Loader2, MessageCircle, Phone } from "lucide-react";
-import { useState } from "react";
+import type { IVehicleType } from "@/src/types/web/vehicleType.types";
+
 import { FEATURE_FLAGS } from "../../config/featureFlag.constant";
 
 export function FloatingContactWidget() {

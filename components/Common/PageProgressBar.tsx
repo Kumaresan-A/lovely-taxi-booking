@@ -2,6 +2,7 @@
 
 import { usePathname, useSearchParams } from "next/navigation";
 import { createContext, useContext, useEffect, useState } from "react";
+
 import { ClientSuspense } from "./ClientSuspense";
 import "./progress-bar.css";
 

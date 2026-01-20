@@ -1,7 +1,8 @@
+import Image from "next/image";
+
 import Link from "@/components/Common/Link";
 import { AppleIcon, PlayIcon } from "@/components/Icons/icons";
 import { Button } from "@/components/ui/button";
-import Image from "next/image";
 
 export function Download() {
   return (

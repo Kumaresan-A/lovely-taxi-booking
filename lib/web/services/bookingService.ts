@@ -1,11 +1,12 @@
-import { CustomCLogs } from "../../helpers/logs.helpers";
-import { API_ROUTES } from "../../web/constants/apiRoutes.constants";
-import { apiClient, ApiResponse } from "../apiClient";
-
+/* eslint-disable no-duplicate-imports */
 import type {
   IBookingRequest,
   IBookingResponse,
 } from "../../../src/types/web/bookingPage.types";
+import { CustomCLogs } from "../../helpers/logs.helpers";
+import { API_ROUTES } from "../../web/constants/apiRoutes.constants";
+import type { ApiResponse } from "../apiClient";
+import { apiClient } from "../apiClient";
 
 export const createBooking = async (bookingData: IBookingRequest) => {
   try {

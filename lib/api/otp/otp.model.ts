@@ -1,4 +1,5 @@
 import { eq, lt } from 'drizzle-orm';
+
 import { db } from '../db/connection';
 import { otpRecords, rateLimitRecords } from '../db/tables/otp.table';
 

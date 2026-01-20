@@ -1,6 +1,6 @@
 // Types for backend (api)
 
-import { ITripTypeEnum } from "../web/bookingPage.types";
+import type { ITripTypeEnum } from "../web/bookingPage.types";
 
 export interface IBooking {
   id?: number;

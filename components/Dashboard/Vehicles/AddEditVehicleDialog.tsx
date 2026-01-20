@@ -1,3 +1,9 @@
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Loader2 } from "lucide-react";
+import { useEffect } from "react";
+import { useForm } from "react-hook-form";
+import type * as z from "zod";
+
 import CustomDatePicker from "@/components/Shared/DatePicker";
 import { Button } from "@/components/ui/button";
 import {
@@ -26,13 +32,9 @@ import {
   webVehicleInitialState,
   webVehicleSchema,
 } from "@/lib/web/Validations/dashboard/vehicle.validations";
-import { IVehicleType } from "@/src/types/web/vehicleType.types";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { Loader2 } from "lucide-react";
-import { useEffect } from "react";
-import { useForm } from "react-hook-form";
-import * as z from "zod";
-import { IVehicle } from "../../../src/types/web/vehiclePage.types";
+import type { IVehicleType } from "@/src/types/web/vehicleType.types";
+
+import type { IVehicle } from "../../../src/types/web/vehiclePage.types";
 
 type IVehicleFormValues = z.infer<typeof webVehicleSchema>;
 

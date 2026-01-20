@@ -1,3 +1,5 @@
+import { NextResponse } from "next/server";
+
 import { createVehicleController } from "@/lib/api/vehicle/vehicle.controller";
 import {
   deleteVehicle,
@@ -6,7 +8,6 @@ import {
   updateVehicle,
 } from "@/lib/api/vehicle/vehicle.model";
 import { webVehicleSchema } from "@/lib/web/Validations/dashboard/vehicle.validations";
-import { NextResponse } from "next/server";
 
 // GET: List vehicles with optional pagination and search
 export async function GET(request: Request) {

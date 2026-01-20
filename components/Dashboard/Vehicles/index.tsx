@@ -1,3 +1,7 @@
+import { MoreHorizontal, Pencil, Plus, RefreshCw, Trash } from "lucide-react";
+import { useState } from "react";
+import { toast } from "sonner";
+
 import { Table } from "@/components/Shared/Table";
 import { Button } from "@/components/ui/button";
 import {
@@ -12,13 +16,12 @@ import {
   deleteVehicle,
   updateVehicle,
 } from "@/lib/web/services/vehicleService";
-import { IVehicleType } from "@/src/types/web/vehicleType.types";
-import { MoreHorizontal, Pencil, Plus, RefreshCw, Trash } from "lucide-react";
-import { useState } from "react";
-import { toast } from "sonner";
-import { IPaginationResponse } from "../../../src/types/web/user.types";
-import { IVehicle } from "../../../src/types/web/vehiclePage.types";
+import type { IVehicleType } from "@/src/types/web/vehicleType.types";
+
+import type { IPaginationResponse } from "../../../src/types/web/user.types";
+import type { IVehicle } from "../../../src/types/web/vehiclePage.types";
 import ErrorModal from "../../Shared/ErrorModal";
+
 import { AddEditVehicleDialog } from "./AddEditVehicleDialog";
 
 interface IVehiclesComponentProps {

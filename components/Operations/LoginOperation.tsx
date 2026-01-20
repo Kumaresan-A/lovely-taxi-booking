@@ -1,33 +1,59 @@
 "use client";
 
-import { authServices } from "@/lib/web/services/authServices";
+import { getSession, signIn, useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { handleSetUserData } from "../../lib/helpers/user.helpers";
-import { ILoginFormValues } from "../../src/types/web/authPage.types";
+
+import { handleSetUserData } from "@/lib/helpers/user.helpers";
+import type { ILoginFormValues } from "../../src/types/web/authPage.types";
 import LoginForm from "../Auth/Login/LoginForm";
 import { ErrorModal } from "../Shared/ErrorModal";
 
 const LoginOperation = () => {
   const router = useRouter();
-
+  const { status } = useSession();
   const [isLoading, setIsLoading] = useState(false);
   const [isLoggedInSuccess, setIsLoggedInSuccess] = useState(false);
   const [loginErrorMsg, setLoginErrorMsg] = useState("");
+
+  useEffect(() => {
+    if (status === "authenticated") {
+      setIsLoggedInSuccess(true);
+    }
+
+    if (status === "unauthenticated") {
+      setIsLoggedInSuccess(false);
+    }
+  }, [status]);
 
   const onLoginSubmit = async (loginData: ILoginFormValues) => {
     setIsLoading(true);
 
     try {
-      const response = await authServices.login(loginData);
+      setLoginErrorMsg("");
 
-      if (response.data?.data?.token) {
-        handleSetUserData(response.data.data.user);
-        toast.success("Login successful!");
-        setIsLoggedInSuccess(true);
-        router.push("/home1");
+      const result = await signIn("credentials", {
+        email: loginData.email,
+        password: loginData.password,
+        redirect: false,
+      });
+
+      if (result?.error) {
+        setLoginErrorMsg(result.error);
+        toast.error(result.error);
+        return;
       }
+
+      const updatedSession = await getSession();
+
+      if (updatedSession?.user) {
+        handleSetUserData(updatedSession.user);
+      }
+
+      toast.success("Login successful!");
+      setIsLoggedInSuccess(true);
+      router.push("/dashboard");
     } catch (error: any) {
       const errorMessage =
         error.response?.data?.message ||
