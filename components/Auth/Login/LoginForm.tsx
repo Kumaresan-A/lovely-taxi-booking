@@ -2,8 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
-import { useState } from "react";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
@@ -12,7 +11,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { loginFormSchema } from "@/lib/web/Validations/authForm.validation";
-
 
 import { PAGE_ROUTES } from "../../../lib/web/constants/router.constants";
 import type {
@@ -41,7 +39,7 @@ const LoginForm = (props: ILoginFormProps) => {
   const onSubmit = async (data: ILoginFormValues) => {
     try {
       onLoginSubmit(data);
-    } catch (error) {
+    } catch {
       toast.error("Invalid email or password. Please try again.");
     }
   };
@@ -50,7 +48,7 @@ const LoginForm = (props: ILoginFormProps) => {
     if (isLoggedInSuccess) {
       reset();
     }
-  }, [isLoggedInSuccess]);
+  }, [isLoggedInSuccess, reset]);
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">

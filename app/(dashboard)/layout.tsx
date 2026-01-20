@@ -1,25 +1,26 @@
 "use client";
 
+import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 
 import SideMenu from "@/components/Dashboard/SideMenu";
-import { isLoggedIn } from "@/lib/helpers/user.helpers";
 
-import { hasUserLoggedIn } from "../../lib/helpers/auth.helpers";
 import { PAGE_ROUTES } from "../../lib/web/constants/router.constants";
 
 const AuthLayout = ({ children }: { children: React.ReactNode }) => {
   const router = useRouter();
-
-  const isAuth = isLoggedIn();
-  const hasUserLogIn = hasUserLoggedIn();
+  const { status } = useSession();
 
   useEffect(() => {
-    if (!isAuth || !hasUserLogIn) {
-      router.push(PAGE_ROUTES.LOGIN);
+    if (status === "unauthenticated") {
+      router.replace(PAGE_ROUTES.LOGIN);
     }
-  }, [hasUserLogIn, isAuth, router]);
+  }, [router, status]);
+
+  if (status === "loading" || status === "unauthenticated") {
+    return null;
+  }
 
   return (
     <div className="flex h-screen w-full overflow-hidden">

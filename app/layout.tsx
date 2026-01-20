@@ -3,6 +3,7 @@ import { Inter } from "next/font/google";
 import type React from "react";
 import { Toaster } from "sonner";
 
+import SessionProviderWrapper from "@/components/Common/SessionProviderWrapper";
 import CommonLayout from "@/components/Layout";
 import { ThemeProvider } from "@/components/ThemeProvider";
 
@@ -26,17 +27,19 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body className={inter.className}>
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="light"
-          enableSystem
-          disableTransitionOnChange
-        >
-          <ProgressBarProvider>
-            <CommonLayout>{children}</CommonLayout>
-            <Toaster />
-          </ProgressBarProvider>
-        </ThemeProvider>
+        <SessionProviderWrapper>
+          <ThemeProvider
+            attribute="class"
+            defaultTheme="light"
+            enableSystem
+            disableTransitionOnChange
+          >
+            <ProgressBarProvider>
+              <CommonLayout>{children}</CommonLayout>
+              <Toaster />
+            </ProgressBarProvider>
+          </ThemeProvider>
+        </SessionProviderWrapper>
       </body>
     </html>
   );

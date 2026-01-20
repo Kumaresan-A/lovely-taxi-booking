@@ -8,9 +8,10 @@ import {
   Table2,
   User as UserIcon,
 } from "lucide-react";
+import { signOut, useSession } from "next-auth/react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import Link from "@/components/Common/Link";
 import {
@@ -33,34 +34,18 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { config } from "@/config";
-import { handleGetUserData, handleLogout } from "@/lib/helpers/user.helpers";
 
 import { PAGE_ROUTES } from "../../lib/web/constants/router.constants";
 
 import Menu from "./Menu";
+import { handleLogout } from "../../lib/helpers/user.helpers";
+
+const WHATSAPP_BUSINESS_NUMBER = config.WHATSAPP_BUSINESS_NUMBER;
 
 const Header = () => {
-  const [user, setUser] = useState<any>(null);
+  const { data: session, status } = useSession();
   const [showLogoutDialog, setShowLogoutDialog] = useState(false);
   const router = useRouter();
-
-  useEffect(() => {
-    // Check for user data on component mount and when it changes
-    const userData = handleGetUserData();
-    setUser(userData);
-
-    // Listen for storage events to update user data when it changes in other tabs/windows
-    const handleStorageChange = () => {
-      const updatedUser = handleGetUserData();
-      setUser(updatedUser);
-    };
-
-    window.addEventListener("user-updated", handleStorageChange);
-
-    return () => {
-      window.removeEventListener("user-updated", handleStorageChange);
-    };
-  }, []);
 
   const getUserInitials = (name: string) => {
     return name
@@ -75,9 +60,9 @@ const Header = () => {
     setShowLogoutDialog(true);
   };
 
-  const handleConfirmLogout = () => {
+  const handleConfirmLogout = async () => {
     handleLogout();
-    window.location.href = PAGE_ROUTES.LOGIN;
+    await signOut({ callbackUrl: PAGE_ROUTES.LOGIN });
   };
 
   const menuItems = [
@@ -128,22 +113,24 @@ const Header = () => {
 
               <div className="flex items-center gap-4">
                 <a
-                  href={`tel:${config.WHATSAPP_BUSINESS_NUMBER.replace(/\s+/g, "")}`}
-                  title={`Call ${config.WHATSAPP_BUSINESS_NUMBER}`}
+                  href={`tel:${WHATSAPP_BUSINESS_NUMBER.replace(/\s+/g, "")}`}
+                  title={`Call ${WHATSAPP_BUSINESS_NUMBER}`}
                   className="flex items-center gap-1.5 text-sm font-medium hover:text-primary transition-colors"
                 >
                   <Phone className="h-4 w-4" />
                   <span className="hidden sm:inline">
-                    {config.WHATSAPP_BUSINESS_NUMBER}
+                    {WHATSAPP_BUSINESS_NUMBER}
                   </span>
                 </a>
 
-                {user ? (
+                {status === "loading" ? (
+                  <div className="w-8 h-8 rounded-full bg-gray-200 animate-pulse" />
+                ) : session ? (
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                       <div className="w-8 h-8 rounded-full cursor-pointer bg-primary flex items-center justify-center text-primary-foreground font-medium text-sm hover:bg-primary/90 transition-colors">
-                        {user.name ? (
-                          getUserInitials(user.name)
+                        {session.user?.name ? (
+                          getUserInitials(session.user.name)
                         ) : (
                           <UserIcon className="h-4 w-4" />
                         )}
@@ -163,7 +150,7 @@ const Header = () => {
                               {item.icon}
                               <span>{item.label}</span>
                             </DropdownMenuItem>
-                          )
+                          ),
                       )}
                       <DropdownMenuSeparator className="my-1" />
                       <DropdownMenuItem
@@ -193,7 +180,7 @@ const Header = () => {
               Are you sure you want to logout?
             </AlertDialogTitle>
             <AlertDialogDescription>
-              You'll need to log in again to access your account.
+              You&apos;ll need to log in again to access your account.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

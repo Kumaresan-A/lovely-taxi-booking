@@ -1,4 +1,3 @@
- 
 export const excludeUndefined = (arr: any[]) => {
   return arr.filter((item) => item);
 };
@@ -12,6 +11,7 @@ export const simpleStringify = (obj: any) => {
 };
 
 export const simpleParse = (str: string) => {
+  if (!str) return str;
   return JSON.parse(str);
 };
 
