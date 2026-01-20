@@ -1,6 +1,7 @@
 import { config as appConfig } from "@/config";
-import type { NextRequest } from "next/server";
-import { NextResponse } from "next/server";
+import { PAGE_ROUTES } from "@/lib/web/constants/router.constants";
+import { getToken } from "next-auth/jwt";
+import { NextResponse, type NextRequest } from "next/server";
 
 type CorsConfig = {
   allowMethods: string[];
@@ -39,17 +40,17 @@ function applyCorsHeaders(request: NextRequest, response: NextResponse) {
   response.headers.set("Access-Control-Allow-Origin", origin);
   response.headers.set(
     "Access-Control-Allow-Methods",
-    corsConfig.allowMethods.join(",")
+    corsConfig.allowMethods.join(","),
   );
   response.headers.set(
     "Access-Control-Allow-Headers",
-    corsConfig.allowHeaders.join(",")
+    corsConfig.allowHeaders.join(","),
   );
 
   if (corsConfig.exposeHeaders.length) {
     response.headers.set(
       "Access-Control-Expose-Headers",
-      corsConfig.exposeHeaders.join(",")
+      corsConfig.exposeHeaders.join(","),
     );
   }
 
@@ -60,16 +61,69 @@ function applyCorsHeaders(request: NextRequest, response: NextResponse) {
   return response;
 }
 
-export function middleware(request: NextRequest) {
-  const response = NextResponse.next();
+async function buildRedirectResponse(
+  request: NextRequest,
+  fallbackPathname: string,
+) {
+  const referer = request.headers.get("referer");
+  const fallbackUrl = new URL(fallbackPathname, request.url);
 
-  if (request.method === "OPTIONS") {
-    return applyCorsHeaders(request, new NextResponse(null, { status: 204 }));
+  if (!referer) {
+    return NextResponse.redirect(fallbackUrl);
   }
 
-  return applyCorsHeaders(request, response);
+  try {
+    const refererUrl = new URL(referer);
+    const isSameOrigin = refererUrl.origin === request.nextUrl.origin;
+    const isSamePath = refererUrl.pathname === request.nextUrl.pathname;
+
+    if (isSameOrigin && !isSamePath) {
+      return NextResponse.redirect(refererUrl);
+    }
+  } catch {
+    // ignore parsing errors and fallback
+  }
+
+  return NextResponse.redirect(fallbackUrl);
+}
+
+export async function middleware(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+  const isApiRoute = pathname.startsWith("/api");
+
+  if (isApiRoute) {
+    if (request.method === "OPTIONS") {
+      return applyCorsHeaders(request, new NextResponse(null, { status: 204 }));
+    }
+
+    return applyCorsHeaders(request, NextResponse.next());
+  }
+
+  const authOnlyPages = [
+    PAGE_ROUTES.LOGIN,
+    PAGE_ROUTES.REGISTER,
+    PAGE_ROUTES.FORGOT_PASSWORD,
+  ];
+
+  if (authOnlyPages.includes(pathname)) {
+    const token = await getToken({
+      req: request,
+      secret: appConfig.nextAuthSecret,
+    });
+
+    if (token) {
+      return buildRedirectResponse(request, PAGE_ROUTES.HOME);
+    }
+  }
+
+  return NextResponse.next();
 }
 
 export const config = {
-  matcher: "/api/:path*",
+  matcher: [
+    "/api/:path*",
+    PAGE_ROUTES.LOGIN,
+    PAGE_ROUTES.REGISTER,
+    PAGE_ROUTES.FORGOT_PASSWORD,
+  ],
 };
