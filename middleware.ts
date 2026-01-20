@@ -1,7 +1,7 @@
-import { config as appConfig } from "@/config";
 import { PAGE_ROUTES } from "@/lib/web/constants/router.constants";
 import { getToken } from "next-auth/jwt";
 import { NextResponse, type NextRequest } from "next/server";
+import { config as appConfig } from "./config";
 
 type CorsConfig = {
   allowMethods: string[];
@@ -120,10 +120,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: [
-    "/api/:path*",
-    PAGE_ROUTES.LOGIN,
-    PAGE_ROUTES.REGISTER,
-    PAGE_ROUTES.FORGOT_PASSWORD,
-  ],
+  matcher: ["/api/:path*", "/login", "/register", "/forgot-password"],
 };
