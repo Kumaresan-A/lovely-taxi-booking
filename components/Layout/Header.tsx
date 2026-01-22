@@ -37,8 +37,8 @@ import { config } from "@/config";
 
 import { PAGE_ROUTES } from "../../lib/web/constants/router.constants";
 
-import Menu from "./Menu";
 import { handleLogout } from "../../lib/helpers/user.helpers";
+import Menu from "./Menu";
 
 const WHATSAPP_BUSINESS_NUMBER = config.WHATSAPP_BUSINESS_NUMBER;
 
@@ -100,10 +100,10 @@ const Header = () => {
             <div className="flex h-16 items-center justify-between w-full">
               <div className="flex items-center gap-2 h-full">
                 <Image
-                  src="/lovely-taxi-logo.png"
+                  src="/lovely-taxi-new.jpg"
                   alt="Lovely Taxi Logo"
-                  width={100}
-                  height={100}
+                  width={60}
+                  height={60}
                   className="rounded-md object-contain"
                 />
                 <span className="text-xl font-bold">Lovely Taxi</span>
