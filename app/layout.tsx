@@ -7,8 +7,8 @@ import SessionProviderWrapper from "@/components/Common/SessionProviderWrapper";
 import CommonLayout from "@/components/Layout";
 import { ThemeProvider } from "@/components/ThemeProvider";
 
-import ProgressBarProvider from "../components/Common/PageProgressBar";
 import "./globals.css";
+import ProgressBarProvider from "../components/Common/PageProgressBar";
 
 const inter = Inter({ subsets: ["latin"] });
 

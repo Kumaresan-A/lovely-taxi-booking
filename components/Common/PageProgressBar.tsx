@@ -1,9 +1,8 @@
 "use client";
 
 import { usePathname, useSearchParams } from "next/navigation";
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 
-import { ClientSuspense } from "./ClientSuspense";
 import "./progress-bar.css";
 
 interface IProgressContextType {
@@ -28,7 +27,8 @@ const InnerProgressBar: React.FC<IPageProgressBarProps> = ({ children }) => {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const [isLoading, setIsLoading] = useState(false);
-  const [loadingCount, setLoadingCount] = useState(0);
+  const [_loadingCount, setLoadingCount] = useState(0);
+  const timerIdRef = useRef<NodeJS.Timeout | null>(null);
 
   const startLoading = () => {
     setLoadingCount((prev) => prev + 1);
@@ -37,6 +37,7 @@ const InnerProgressBar: React.FC<IPageProgressBarProps> = ({ children }) => {
 
   const stopLoading = () => {
     setLoadingCount((prev) => {
+      if (prev <= 0) return 0;
       const newCount = prev - 1;
       if (newCount <= 0) {
         setIsLoading(false);
@@ -47,25 +48,31 @@ const InnerProgressBar: React.FC<IPageProgressBarProps> = ({ children }) => {
   };
 
   useEffect(() => {
+    if (timerIdRef.current) clearTimeout(timerIdRef.current);
     startLoading();
-    const timer = setTimeout(stopLoading, 500);
-    return () => clearTimeout(timer);
+    timerIdRef.current = setTimeout(stopLoading, 600);
+    return () => {
+      if (timerIdRef.current) clearTimeout(timerIdRef.current);
+    };
   }, [pathname, searchParams]);
 
   return (
     <ProgressContext.Provider value={{ startLoading, stopLoading }}>
       {children}
-      <div className={`progress-bar ${isLoading ? "loading" : ""}`} />
+      <div
+        className={`progress-bar ${isLoading ? "loading" : ""}`}
+        role="progressbar"
+        aria-valuenow={isLoading ? 50 : 0}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-label="Page loading progress"
+      />
     </ProgressContext.Provider>
   );
 };
 
 const ProgressBarProvider: React.FC<IPageProgressBarProps> = ({ children }) => {
-  return (
-    <ClientSuspense>
-      <InnerProgressBar>{children}</InnerProgressBar>
-    </ClientSuspense>
-  );
+  return <InnerProgressBar>{children}</InnerProgressBar>;
 };
 
 export default ProgressBarProvider;
