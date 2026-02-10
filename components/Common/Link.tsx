@@ -1,20 +1,16 @@
 "use client";
 
-import type { LinkProps } from "next/link";
-import Link from "next/link";
+import Link, { type LinkProps } from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import type {
-  HTMLAttributeAnchorTarget,
-  ReactNode} from "react";
 import React, {
   forwardRef,
   useMemo,
+  type HTMLAttributeAnchorTarget,
+  type ReactNode,
 } from "react";
 
 import { useIsBrowser } from "../../hooks/useIsBrowser";
 import { removeHash, removeQueryParams } from "../../lib/helpers/route.helpers";
-
-import { ClientSuspense } from "./ClientSuspense";
 
 export interface ILinkProps extends LinkProps {
   children?: ReactNode;
@@ -24,7 +20,7 @@ export interface ILinkProps extends LinkProps {
   target?: HTMLAttributeAnchorTarget;
   dangerouslySetInnerHTML?: { __html: string };
   onMouseLeave?: (
-    event: React.MouseEvent<HTMLAnchorElement, MouseEvent>
+    event: React.MouseEvent<HTMLAnchorElement, MouseEvent>,
   ) => void;
   shallow?: boolean;
   isCompare?: boolean;
@@ -93,12 +89,4 @@ const InnerLink = forwardRef<HTMLAnchorElement, ILinkProps>((props, ref) => {
   );
 });
 
-const CustomLink = forwardRef<HTMLAnchorElement, ILinkProps>((props, ref) => {
-  return (
-    <ClientSuspense>
-      <InnerLink {...props} ref={ref} />
-    </ClientSuspense>
-  );
-});
-
-export default CustomLink;
+export default InnerLink;

@@ -8,10 +8,10 @@ import {
   InputOTPGroup,
   InputOTPSlot,
 } from "@/components/ui/input-otp";
-import { otpServices } from "@/lib/web/services/otpServices";
 
 interface OtpModalProps {
   phone: string;
+  otpCode: string | null;
   isOpen: boolean;
   expiresAt: number | null;
   isOtpLoading: boolean;
@@ -22,6 +22,7 @@ interface OtpModalProps {
 
 export const OtpModal = ({
   phone,
+  otpCode,
   isOpen,
   expiresAt,
   isOtpLoading,
@@ -45,7 +46,10 @@ export const OtpModal = ({
     try {
       setLoading(true);
       setError(null);
-      await otpServices.verify(phone, code);
+      // await otpServices.verify(phone, code);
+      if (code !== otpCode) {
+        throw new Error("Invalid OTP");
+      }
       onVerifiedAction();
       onCloseAction();
     } catch (e: any) {
@@ -73,9 +77,17 @@ export const OtpModal = ({
             Close
           </button>
         </div>
-        <p className="text-sm text-gray-600 mb-4">
+        <p className="text-sm text-gray-600 mb-2">
           We sent a 6-digit code to {phone}
         </p>
+        {otpCode && (
+          <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-4">
+            <p className="text-xs text-blue-600 font-medium mb-1">OTP Code:</p>
+            <p className="text-2xl font-bold text-blue-800 text-center tracking-wider">
+              {otpCode}
+            </p>
+          </div>
+        )}
         <div className="flex justify-center mb-4">
           <InputOTP maxLength={6} value={code} onChange={setCode}>
             <InputOTPGroup>

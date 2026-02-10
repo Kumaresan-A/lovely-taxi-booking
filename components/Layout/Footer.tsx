@@ -12,7 +12,7 @@ export function Footer() {
             <div className="space-y-4">
               <div className="flex items-center gap-2">
                 <Image
-                  src="/lovely-taxi-logo.png"
+                  src="/lovely-taxi-new.jpg"
                   alt="Lovely Taxi Logo"
                   width={100}
                   height={100}
