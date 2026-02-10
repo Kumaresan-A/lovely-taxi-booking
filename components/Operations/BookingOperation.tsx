@@ -35,6 +35,7 @@ export const BookingOperation = () => {
   const [selectedVehicle, setSelectedVehicle] = useState<string | null>(null);
   const [otpOpen, setOtpOpen] = useState(false);
   const [expiresAt, setExpiresAt] = useState<number | null>(null);
+  const [otpCode, setOtpCode] = useState<string | null>(null);
   const [isOtpLoading, setIsOtpLoading] = useState(false);
   const [otpError, setOtpError] = useState<string | null>(null);
 
@@ -52,7 +53,7 @@ export const BookingOperation = () => {
     return prices[vehicleType.toLowerCase()] || 500;
   };
 
-  const onSubmitBooking = async (values: IBookingRequest) => {
+  const onSubmitBooking = useCallback(async (values: IBookingRequest) => {
     try {
       setIsLoading(true);
       const bookingDataPayload = { ...values };
@@ -68,7 +69,7 @@ export const BookingOperation = () => {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, []);
 
   const handleFormSubmit = (values: IBookingRequest) => {
     setFormData(values);
@@ -88,7 +89,7 @@ export const BookingOperation = () => {
       setSelectedVehicle(vehicleType);
       setOtpOpen(true);
     },
-    [formData]
+    [formData],
   );
 
   const handleOtpVerified = useCallback(() => {
@@ -116,9 +117,10 @@ export const BookingOperation = () => {
   }, [isBookingSuccess]);
 
   useEffect(() => {
+    const timeoutCurrent = timeoutId.current;
     return () => {
-      if (timeoutId.current) {
-        clearTimeout(timeoutId.current);
+      if (timeoutCurrent) {
+        clearTimeout(timeoutCurrent);
       }
     };
   }, []);
@@ -145,6 +147,7 @@ export const BookingOperation = () => {
         setIsOtpLoading(true);
         setOtpError(null);
         const res = await otpServices.create(phone);
+        setOtpCode(res.data?.data?.code ?? null);
         setExpiresAt(res.data?.data?.expiresAt ?? null);
       } catch (e: any) {
         setOtpError(e?.response?.message || e?.message || "Failed to send OTP");
@@ -152,7 +155,7 @@ export const BookingOperation = () => {
         setIsOtpLoading(false);
       }
     })();
-  }, [otpOpen]);
+  }, [formData, otpOpen]);
 
   return (
     <>
@@ -177,6 +180,7 @@ export const BookingOperation = () => {
         phone={
           (formData as any)?.customer_phone || (formData as any)?.customerPhone
         }
+        otpCode={otpCode}
         isOpen={otpOpen}
         onCloseAction={() => setOtpOpen(false)}
         onVerifiedAction={handleOtpVerified}

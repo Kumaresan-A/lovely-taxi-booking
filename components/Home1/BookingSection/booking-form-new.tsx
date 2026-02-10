@@ -39,7 +39,7 @@ import {
 const BookingFormNew = (props: IBookingFormNewProps) => {
   const { isLoading, handleFormSubmit, resetTrigger = false } = props;
   const [activeTab, setActiveTab] = useState<ITripTypeEnum>(
-    TRIP_TYPES.one_way.id
+    TRIP_TYPES.one_way.id,
   );
   const [isGettingLocation, setIsGettingLocation] = useState(false);
 
@@ -79,9 +79,11 @@ const BookingFormNew = (props: IBookingFormNewProps) => {
       if (fieldType === "pickup") {
         form.setValue("pickupAddress", locationResult.address);
         form.setValue("pickupLocation", locationResult.coordinates);
+        form.clearErrors("pickupAddress");
       } else {
         form.setValue("dropoffAddress", locationResult.address);
         form.setValue("dropoffLocation", locationResult.coordinates);
+        form.clearErrors("dropoffAddress");
       }
     } catch (error) {
       console.error("Error getting location:", error);

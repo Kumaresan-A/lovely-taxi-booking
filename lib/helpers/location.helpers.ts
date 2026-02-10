@@ -1,9 +1,3 @@
- 
-/* eslint-disable no-console */
-/**
- * Location helper functions for getting current location and reverse geocoding
- */
-
 export interface LocationCoordinates {
   lat: number;
   lng: number;
@@ -14,9 +8,6 @@ export interface LocationResult {
   coordinates: LocationCoordinates;
 }
 
-/**
- * Get current location coordinates using browser geolocation API
- */
 export const getCurrentLocationCoordinates =
   (): Promise<LocationCoordinates> => {
     return new Promise((resolve, reject) => {
@@ -37,7 +28,7 @@ export const getCurrentLocationCoordinates =
           enableHighAccuracy: true,
           timeout: 10000,
           maximumAge: 60000,
-        }
+        },
       );
     });
   };
@@ -46,11 +37,11 @@ export const getCurrentLocationCoordinates =
  * Reverse geocode coordinates to get human-readable address
  */
 export const reverseGeocodeCoordinates = async (
-  coordinates: LocationCoordinates
+  coordinates: LocationCoordinates,
 ): Promise<string> => {
   try {
     const response = await fetch(
-      `https://nominatim.openstreetmap.org/reverse?format=json&lat=${coordinates.lat}&lon=${coordinates.lng}&zoom=18&addressdetails=1`
+      `https://nominatim.openstreetmap.org/reverse?format=json&lat=${coordinates.lat}&lon=${coordinates.lng}&zoom=18&addressdetails=1`,
     );
 
     if (!response.ok) {
