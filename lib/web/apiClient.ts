@@ -40,6 +40,7 @@ class ApiClient {
       timeout: config.timeout || 10000,
       headers: {
         "Content-Type": "application/json",
+        "ngrok-skip-browser-warning": "true",
         ...config.headers,
       },
       withCredentials: config.withCredentials || false,
@@ -61,7 +62,7 @@ class ApiClient {
       },
       (error) => {
         return Promise.reject(this.handleError(error));
-      }
+      },
     );
 
     // Response interceptor
@@ -75,7 +76,7 @@ class ApiClient {
       }),
       (error: unknown) => {
         return Promise.reject(this.handleError(error));
-      }
+      },
     );
   }
 
@@ -118,7 +119,7 @@ class ApiClient {
       } else if (error.request) {
         // Request was made but no response received
         return new Error(
-          "No response from server. Please check your connection."
+          "No response from server. Please check your connection.",
         );
       }
     }
@@ -150,7 +151,7 @@ class ApiClient {
 
   public get<T = any>(
     url: string,
-    config?: RequestConfig
+    config?: RequestConfig,
   ): Promise<ApiResponse<T>> {
     return this.request<T>({ method: "GET", url, config });
   }
@@ -158,7 +159,7 @@ class ApiClient {
   public post<T = any, D = any>(
     url: string,
     data?: D,
-    config?: RequestConfig<D>
+    config?: RequestConfig<D>,
   ): Promise<ApiResponse<T>> {
     return this.request<T>({ method: "POST", url, data, config });
   }
@@ -166,14 +167,14 @@ class ApiClient {
   public put<T = any, D = any>(
     url: string,
     data?: D,
-    config?: RequestConfig<D>
+    config?: RequestConfig<D>,
   ): Promise<ApiResponse<T>> {
     return this.request<T>({ method: "PUT", url, data, config });
   }
 
   public delete<T = any>(
     url: string,
-    config?: RequestConfig
+    config?: RequestConfig,
   ): Promise<ApiResponse<T>> {
     return this.request<T>({ method: "DELETE", url, config });
   }
@@ -181,7 +182,7 @@ class ApiClient {
   public patch<T = any, D = any>(
     url: string,
     data?: D,
-    config?: RequestConfig<D>
+    config?: RequestConfig<D>,
   ): Promise<ApiResponse<T>> {
     return this.request<T>({ method: "PATCH", url, data, config });
   }
