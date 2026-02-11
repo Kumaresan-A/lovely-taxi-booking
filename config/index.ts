@@ -12,4 +12,7 @@ export const config = {
   CORS_ALLOWED_ORIGINS: process.env.NEXTAUTH_URL || "http://localhost:3000/",
 
   nextAuthSecret: process.env.NEXTAUTH_SECRET || "your-secret-key",
+
+  // Add ngrok URL for NextAuth callbacks
+  nextAuthUrl: process.env.NEXTAUTH_URL || "http://localhost:3000",
 };

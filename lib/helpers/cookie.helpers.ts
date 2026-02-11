@@ -13,19 +13,27 @@ export interface CookieOptions {
  * Usage: setCookie('name', 'value', { ...COOKIE_DOMAIN_OPTIONS.local })
  */
 export const COOKIE_DOMAIN_OPTIONS = {
-  local: { domain: 'localhost' },
-  production: { domain: 'lovely-taxi-booking.vercel.app' },
+  // local: { domain: 'localhost' },
+  local: {
+    domain: "d8dc-2409-40f4-2084-c95c-5558-4c86-1aea-d89e.ngrok-free.app",
+  },
+  production: { domain: "lovely-taxi-booking.vercel.app" },
 };
 
 export const DOMAIN = process.env.NEXT_PUBLIC_APP_URL;
 
-export function setCookie(name: string, value: string, options: CookieOptions = {}) {
+export function setCookie(
+  name: string,
+  value: string,
+  options: CookieOptions = {},
+) {
   let cookieStr = `${encodeURIComponent(name)}=${encodeURIComponent(value)}`;
 
   if (options.expires) {
-    const expires = options.expires instanceof Date
-      ? options.expires.toUTCString()
-      : options.expires;
+    const expires =
+      options.expires instanceof Date
+        ? options.expires.toUTCString()
+        : options.expires;
     cookieStr += `; expires=${expires}`;
   }
 
@@ -41,10 +49,12 @@ export function setCookie(name: string, value: string, options: CookieOptions = 
 }
 
 export function getCookie(name: string): string | null {
-  const match = document.cookie.match(new RegExp('(^| )' + encodeURIComponent(name) + '=([^;]+)'));
+  const match = document.cookie.match(
+    new RegExp("(^| )" + encodeURIComponent(name) + "=([^;]+)"),
+  );
   return match ? decodeURIComponent(match[2]) : null;
 }
 
-export function deleteCookie(name: string, path: string = '/') {
-  setCookie(name, '', { expires: new Date(0), path });
+export function deleteCookie(name: string, path: string = "/") {
+  setCookie(name, "", { expires: new Date(0), path });
 }

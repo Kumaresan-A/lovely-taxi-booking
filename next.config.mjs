@@ -12,6 +12,10 @@ const nextConfig = {
       }, {
         protocol: "https",
         hostname: "res.cloudinary.com",
+      },
+       {
+        protocol: "https",
+        hostname: "https://d8dc-2409-40f4-2084-c95c-5558-4c86-1aea-d89e.ngrok-free.app/",
       }
     ]
   },
