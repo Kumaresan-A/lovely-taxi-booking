@@ -9,7 +9,9 @@ export const config = {
   JWT_SECRET: process.env.JWT_SECRET || "your-secret-key",
   JWT_EXPIRES_IN: "1d",
 
-  CORS_ALLOWED_ORIGINS: process.env.NEXTAUTH_URL || "http://localhost:3000/",
+  CORS_ALLOWED_ORIGINS: process.env.NEXTAUTH_URL
+    ? `${process.env.NEXTAUTH_URL},http://localhost:3000`
+    : "http://localhost:3000",
 
   nextAuthSecret: process.env.NEXTAUTH_SECRET || "your-secret-key",
 

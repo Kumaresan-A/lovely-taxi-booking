@@ -13,11 +13,17 @@ type CorsConfig = {
 
 const corsConfig: CorsConfig = {
   allowMethods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-  allowHeaders: ["Content-Type", "Authorization", "Accept", "X-Requested-With"],
+  allowHeaders: [
+    "Content-Type",
+    "Authorization",
+    "Accept",
+    "X-Requested-With",
+    "ngrok-skip-browser-warning",
+  ],
   exposeHeaders: [],
   allowCredentials: true,
-  allowedOrigins: appConfig.apiBaseUrl
-    ? appConfig.apiBaseUrl.split(",").map((origin) => origin.trim())
+  allowedOrigins: appConfig.CORS_ALLOWED_ORIGINS
+    ? appConfig.CORS_ALLOWED_ORIGINS.split(",").map((origin) => origin.trim())
     : ["*"],
 };
 
