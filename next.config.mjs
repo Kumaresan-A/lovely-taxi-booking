@@ -15,7 +15,7 @@ const nextConfig = {
       },
        {
         protocol: "https",
-        hostname: "https://d8dc-2409-40f4-2084-c95c-5558-4c86-1aea-d89e.ngrok-free.app/",
+        hostname: "https://9e24-2409-40f4-2086-e46e-e5d0-e4e1-ed1c-6e74.ngrok-free.app/",
       }
     ]
   },
