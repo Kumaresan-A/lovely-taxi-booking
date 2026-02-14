@@ -1,4 +1,5 @@
 /* eslint-disable no-duplicate-imports */
+import { config } from "@/config";
 import type {
   AxiosInstance,
   AxiosRequestConfig,
@@ -9,8 +10,8 @@ import type {
 } from "axios";
 import axios from "axios";
 
-export type ApiClientConfig = {
-  baseURL?: string;
+export type IApiClientConfig = {
+  apiBaseUrl?: string;
   timeout?: number;
   headers?: Record<string, string>;
   withCredentials?: boolean;
@@ -34,16 +35,16 @@ export type ApiResponse<T = any> = {
 class ApiClient {
   private instance: AxiosInstance;
 
-  constructor(config: ApiClientConfig = {}) {
+  constructor(clientConfig: IApiClientConfig = {}) {
     this.instance = axios.create({
-      baseURL: config.baseURL || "/api",
-      timeout: config.timeout || 10000,
+      baseURL: clientConfig.apiBaseUrl || config.apiBaseUrl || "/api",
+      timeout: clientConfig.timeout || 10000,
       headers: {
         "Content-Type": "application/json",
         "ngrok-skip-browser-warning": "true",
-        ...config.headers,
+        ...clientConfig.headers,
       },
-      withCredentials: config.withCredentials || false,
+      withCredentials: clientConfig.withCredentials || false,
     });
 
     this.setupInterceptors();

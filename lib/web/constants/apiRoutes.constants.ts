@@ -28,6 +28,13 @@ export const API_ROUTES = {
   },
   // Vehicle list
   vehicleList: {
-    list: "api/dashboard/vehicle-list",
+    list: "dashboard/vehicle-list",
+  },
+  // Vehicle types
+  vehicleTypes: {
+    list: "dashboard/vehicle-types",
+    create: "dashboard/vehicle-types",
+    update: "dashboard/vehicle-types",
+    delete: "dashboard/vehicle-types",
   },
 };

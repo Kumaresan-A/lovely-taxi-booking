@@ -1,77 +1,25 @@
-import { config } from "@/config";
 import type { IVehicleType } from "@/src/types/web/vehicleType.types";
 
-import { IS_SERVER, PAGE_REVALIDATE_TIME } from "../constants/common.constants";
-
-// Helper function to create fetch options with proper headers
-const createFetchOptions = (
-  method: string,
-  body?: any,
-  isServerSide = IS_SERVER
-) => {
-  const options: RequestInit = {
-    method,
-    headers: { "Content-Type": "application/json" },
-  };
-
-  if (body) {
-    options.body = JSON.stringify(body);
-  }
-
-  // Add Next.js cache control for server-side calls
-  if (isServerSide && IS_SERVER) {
-    options.next = { revalidate: PAGE_REVALIDATE_TIME };
-  }
-
-  return options;
-};
+import { apiClient, type ApiResponse } from "../apiClient";
+import { API_ROUTES } from "../constants/apiRoutes.constants";
 
 export const createVehicleType = async (
-  data: Omit<IVehicleType, "id">
-): Promise<IVehicleType> => {
-  const response = await fetch(
-    `${config.apiBaseUrl}/api/dashboard/vehicle-types`,
-    createFetchOptions("POST", data)
-  );
-
-  const result = await response.json();
-
-  if (!result.success) {
-    throw new Error(result.message || "Failed to create vehicle type");
-  }
-
-  return result.data;
+  data: Omit<IVehicleType, "id">,
+): Promise<ApiResponse<IVehicleType>> => {
+  return await apiClient.post(API_ROUTES.vehicleTypes.create, data);
 };
 
 export const updateVehicleType = async (
   id: number,
-  data: Partial<IVehicleType>
-): Promise<IVehicleType> => {
-  const response = await fetch(
-    `${config.apiBaseUrl}/api/dashboard/vehicle-types`,
-    createFetchOptions("PUT", { id, ...data })
-  );
-
-  const result = await response.json();
-
-  if (!result.success) {
-    throw new Error(result.message || "Failed to update vehicle type");
-  }
-
-  return result.data;
+  data: Partial<IVehicleType>,
+): Promise<ApiResponse<IVehicleType>> => {
+  return await apiClient.put(API_ROUTES.vehicleTypes.update, { id, ...data });
 };
 
-export const deleteVehicleType = async (id: number): Promise<void> => {
-  const response = await fetch(
-    `${config.apiBaseUrl}/api/dashboard/vehicle-types?id=${id}`,
-    createFetchOptions("DELETE", undefined)
-  );
-
-  const result = await response.json();
-
-  if (!result.success) {
-    throw new Error(result.message || "Failed to delete vehicle type");
-  }
+export const deleteVehicleType = async (
+  id: number,
+): Promise<ApiResponse<{ success: boolean; message?: string }>> => {
+  return await apiClient.delete(`${API_ROUTES.vehicleTypes.delete}?id=${id}`);
 };
 
 export const getVehicleTypes = async (params: {
@@ -79,28 +27,20 @@ export const getVehicleTypes = async (params: {
   limit: number;
   search?: string;
   isActive?: boolean;
-}) => {
+}): Promise<ApiResponse<any>> => {
   const queryParams = new URLSearchParams({
     page: params.page.toString(),
     limit: params.limit.toString(),
     ...(params.search && { search: params.search }),
-    ...(params.isActive && { is_active: params.isActive.toString() }),
+    ...(params.isActive !== undefined && {
+      is_active: params.isActive.toString(),
+    }),
   });
 
-  const response = await fetch(
-    `${config.apiBaseUrl}/api/dashboard/vehicle-types?${queryParams}`,
-    createFetchOptions("GET", undefined)
-  );
+  const queryString = queryParams.toString();
+  const url = queryString
+    ? `${API_ROUTES.vehicleTypes.list}?${queryString}`
+    : API_ROUTES.vehicleTypes.list;
 
-  if (!response.ok) {
-    throw new Error(`Failed to fetch vehicle types: ${response.statusText}`);
-  }
-
-  const data = await response.json();
-
-  if (!data.success) {
-    throw new Error(data.message || "Failed to fetch vehicle types");
-  }
-
-  return data;
+  return await apiClient.get(url);
 };

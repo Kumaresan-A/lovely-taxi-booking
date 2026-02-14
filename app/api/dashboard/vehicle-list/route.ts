@@ -51,7 +51,7 @@ export async function GET(request: Request) {
               : error
             : undefined,
       },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
@@ -78,7 +78,7 @@ export async function POST(request: Request) {
         headers: {
           "Content-Type": "application/json",
         },
-      }
+      },
     );
   } catch (error: any) {
     console.error("Error creating vehicle:", error);
@@ -94,7 +94,7 @@ export async function POST(request: Request) {
             message: e.message,
           })),
         },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -113,7 +113,7 @@ export async function POST(request: Request) {
         headers: {
           "Content-Type": "application/json",
         },
-      }
+      },
     );
   }
 }
@@ -125,7 +125,7 @@ export async function PUT(request: Request) {
     if (!id) {
       return NextResponse.json(
         { success: false, message: "Vehicle ID is required" },
-        { status: 400 }
+        { status: 400 },
       );
     }
     // Check if vehicle exists
@@ -133,11 +133,15 @@ export async function PUT(request: Request) {
     if (!existingVehicle) {
       return NextResponse.json(
         { success: false, message: "Vehicle not found" },
-        { status: 404 }
+        { status: 404 },
       );
     }
     // Validate update data (ignore created_at, updated_at)
-    const { created_at, updated_at, ...updateData } = vehicleData;
+    const {
+      created_at: _created_at,
+      updated_at: _updated_at,
+      ...updateData
+    } = vehicleData;
     webVehicleSchema.partial().parse(updateData); // allow partial update
     const updatedVehicle = await updateVehicle(Number(id), updateData);
     return NextResponse.json({
@@ -156,7 +160,7 @@ export async function PUT(request: Request) {
         }),
         ...(error.errors && { errors: error.errors }),
       },
-      { status: error.status || 500 }
+      { status: error.status || 500 },
     );
   }
 }
@@ -169,7 +173,7 @@ export async function DELETE(request: Request) {
     if (!id) {
       return NextResponse.json(
         { success: false, message: "Vehicle ID is required" },
-        { status: 400 }
+        { status: 400 },
       );
     }
     // Check if vehicle exists
@@ -177,7 +181,7 @@ export async function DELETE(request: Request) {
     if (!existingVehicle) {
       return NextResponse.json(
         { success: false, message: "Vehicle not found" },
-        { status: 404 }
+        { status: 404 },
       );
     }
     await deleteVehicle(Number(id));
@@ -197,7 +201,7 @@ export async function DELETE(request: Request) {
               : error
             : undefined,
       },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
