@@ -2,6 +2,7 @@ import { Facebook, Instagram, Twitter } from "lucide-react";
 import Image from "next/image";
 
 import Link from "@/components/Common/Link";
+import { MAIN_LOGO } from "../../lib/web/constants/logo.constants";
 
 export function Footer() {
   return (
@@ -12,7 +13,7 @@ export function Footer() {
             <div className="space-y-4">
               <div className="flex items-center gap-2">
                 <Image
-                  src="/lovely-taxi-new.jpg"
+                  src={MAIN_LOGO.lovelyTravelsErodeLogoFeb26}
                   alt="Lovely Taxi Logo"
                   width={100}
                   height={100}

@@ -38,6 +38,7 @@ import { config } from "@/config";
 import { PAGE_ROUTES } from "../../lib/web/constants/router.constants";
 
 import { handleLogout } from "../../lib/helpers/user.helpers";
+import { MAIN_LOGO } from "../../lib/web/constants/logo.constants";
 import Menu from "./Menu";
 
 const WHATSAPP_BUSINESS_NUMBER = config.WHATSAPP_BUSINESS_NUMBER;
@@ -100,7 +101,7 @@ const Header = () => {
             <div className="flex h-16 items-center justify-between w-full">
               <div className="flex items-center gap-2 h-full">
                 <Image
-                  src="/lovely-taxi-new.jpg"
+                  src={MAIN_LOGO.lovelyTravelsErodeLogoFeb26}
                   alt="Lovely Taxi Logo"
                   width={60}
                   height={60}
