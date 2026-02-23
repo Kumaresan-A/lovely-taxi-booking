@@ -32,7 +32,7 @@ function ServicesPageClient({
 
   console.log("filteredVehicles", filteredVehicles);
   const availableVehicles = filteredVehicles.filter(
-    (v) => v.status === "active" || v.is_active
+    (v) => v.status === "active" || v.is_active,
   ).length;
 
   const getAvailabilityColor = (status: string, isActive: boolean) => {
@@ -91,7 +91,7 @@ function ServicesPageClient({
   };
 
   // Helper function to get vehicle features based on available data
-  const getVehicleFeatures = (vehicle: IVehicle) => {
+  /*  const getVehicleFeatures = (vehicle: IVehicle) => {
     const features = [];
 
     if (vehicle.color) features.push(vehicle.color);
@@ -107,7 +107,7 @@ function ServicesPageClient({
     }
 
     return features;
-  };
+  }; */
 
   return (
     <div className="min-h-screen bg-background">
@@ -214,7 +214,7 @@ function ServicesPageClient({
                       <Badge
                         className={getAvailabilityColor(
                           vehicle.status,
-                          vehicle.is_active
+                          vehicle.is_active,
                         )}
                       >
                         {vehicle.status === "active" || vehicle.is_active

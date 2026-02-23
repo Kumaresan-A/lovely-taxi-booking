@@ -37,7 +37,8 @@ export function Testimonials() {
               What Our Customers Say
             </h2>
             <p className="max-w-[900px] text-gray-500 md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed">
-              Don't just take our word for it, hear from our satisfied customers
+              Don&apos;t just take our word for it, hear from our satisfied
+              customers
             </p>
           </div>
         </div>

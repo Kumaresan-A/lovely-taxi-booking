@@ -18,7 +18,7 @@ const POPULAR_CITIES = [
 
 const PopularCities = () => {
   return (
-    <section id="popular-cities" className="bg-pink-50 py-12 md:py-16">
+    <section id="popular-cities" className="bg-teal-50 py-12 md:py-16">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 space-y-6">
         <div className="space-y-2">
           <p className="text-sm font-semibold uppercase tracking-[0.3em] text-primary">
