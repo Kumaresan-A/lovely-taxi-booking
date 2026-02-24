@@ -9,6 +9,8 @@ export const PAGE_ROUTES = {
   SETTINGS: "/settings",
   NOT_FOUND: "/404",
   SERVICES: "/services",
+  TARIFF: "/tariff",
+  OUR_SERVICES: "/our-services",
   TERMS_AND_CONDITIONS: "/terms-and-conditions",
   PRIVACY_POLICY: "/privacy-policy",
 

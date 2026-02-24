@@ -11,17 +11,17 @@ const Menu = () => {
         href: "/",
       },
       {
-        label: "Services",
-        href: PAGE_ROUTES.SERVICES,
-      },
-      /* {
-        label: "How It Works",
-        href: "#how-it-works",
+        label: "Tarif",
+        href: PAGE_ROUTES.TARIFF,
       },
       {
-        label: "Testimonials",
-        href: "#testimonials",
-      }, */
+        label: "Our Services",
+        href: PAGE_ROUTES.OUR_SERVICES,
+      },
+      // {
+      //   label: "Testimonials",
+      //   href: "#testimonials",
+      // },
     ];
   }, []);
 
