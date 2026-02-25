@@ -5,9 +5,7 @@ import * as schema from "./schema";
 
 // Create a connection pool
 const pool = mysql.createPool({
-  host:
-    process.env.DB_HOST ||
-    "9e24-2409-40f4-2086-e46e-e5d0-e4e1-ed1c-6e74.ngrok-free.app",
+  host: process.env.DB_HOST || "localhost:3000",
   user: process.env.DB_USER || "root",
   password: process.env.DB_PASSWORD || "",
   database: process.env.DB_NAME || "taxi_booking",

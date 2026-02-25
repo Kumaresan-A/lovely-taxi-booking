@@ -13,10 +13,7 @@ export interface CookieOptions {
  * Usage: setCookie('name', 'value', { ...COOKIE_DOMAIN_OPTIONS.local })
  */
 export const COOKIE_DOMAIN_OPTIONS = {
-  // local: { domain: 'localhost' },
-  local: {
-    domain: "9e24-2409-40f4-2086-e46e-e5d0-e4e1-ed1c-6e74.ngrok-free.app",
-  },
+  local: { domain: "localhost" },
   production: { domain: "lovely-taxi-booking.vercel.app" },
 };
 
