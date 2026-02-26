@@ -1,20 +1,5 @@
 import { ChevronRight } from "lucide-react";
-
-const POPULAR_CITIES = [
-  "Chennai",
-  "Coimbatore",
-  "Madurai",
-  "Trichy",
-  "Bangalore",
-  "Salem",
-  "Vellore",
-  "Rameswaram",
-  "Tiruvannamalai",
-  "Villupuram",
-  "Tirunelveli",
-  "Melmaruvathur",
-  "Pondicherry",
-];
+import { POPULAR_DISTRICTS } from "../../../lib/web/constants/outStationService";
 
 const PopularCities = () => {
   return (
@@ -31,14 +16,15 @@ const PopularCities = () => {
 
         <div className="rounded-2xl border border-border bg-card/80 shadow-sm">
           <ul className="flex flex-wrap items-center gap-3 px-4 py-4 sm:px-6 sm:py-5 md:py-6">
-            {POPULAR_CITIES.map((city) => (
-              <li
+            {POPULAR_DISTRICTS.map((city) => (
+              <a
                 key={city}
-                className="flex items-center gap-1.5 rounded-full bg-secondary/60 px-3 py-2 text-sm font-medium text-foreground shadow-sm ring-1 ring-border/60"
+                href={`/${city.toLowerCase().replace(/\s+/g, "-")}-one-way-taxi`}
+                className="flex items-center gap-1.5 rounded-full bg-secondary/60 px-3 py-2 text-sm font-medium text-foreground shadow-sm ring-1 ring-border/60 hover:bg-secondary/80 transition-colors"
               >
                 <ChevronRight className="h-4 w-4 text-primary" />
                 <span>{city}</span>
-              </li>
+              </a>
             ))}
           </ul>
         </div>

@@ -1,10 +1,17 @@
-import { Facebook, Instagram, Twitter } from "lucide-react";
 import Image from "next/image";
 
 import Link from "@/components/Common/Link";
+import { config } from "../../config";
 import { MAIN_LOGO } from "../../lib/web/constants/logo.constants";
+import { PAGE_ROUTES } from "../../lib/web/constants/router.constants";
+import FacebookIcon from "../ui/SVGIcons/Facebook.icon";
+import InstagramIcon from "../ui/SVGIcons/Instagram.icon";
+import YoutubeIcon from "../ui/SVGIcons/Youtube.icon";
+import { MessageCircle } from "lucide-react";
 
 export function Footer() {
+  const { facebook, youtupe, instagram, whatsapp } = config.SOCIAL_LOGINS;
+
   return (
     <footer className="bg-gray-100">
       <div className="w-full flex justify-center">
@@ -26,25 +33,60 @@ export function Footer() {
                 Fast, reliable, and comfortable taxi service at your fingertips.
               </p>
               <div className="flex space-x-4">
-                <Link href="#" className="text-gray-500 hover:text-primary">
-                  <Facebook className="h-5 w-5" />
-                  <span className="sr-only">Facebook</span>
-                </Link>
-                <Link href="#" className="text-gray-500 hover:text-primary">
-                  <Twitter className="h-5 w-5" />
-                  <span className="sr-only">Twitter</span>
-                </Link>
-                <Link href="#" className="text-gray-500 hover:text-primary">
-                  <Instagram className="h-5 w-5" />
-                  <span className="sr-only">Instagram</span>
-                </Link>
+                {facebook && (
+                  <Link
+                    href={facebook}
+                    className="text-gray-500 hover:text-primary"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <FacebookIcon className="h-5 w-5" />
+                    <span className="sr-only">Facebook</span>
+                  </Link>
+                )}
+                {youtupe && (
+                  <Link
+                    href={youtupe}
+                    className="text-gray-500 hover:text-primary"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <YoutubeIcon className="h-5 w-5" />
+                    <span className="sr-only">YouTube</span>
+                  </Link>
+                )}
+                {instagram && (
+                  <Link
+                    href={instagram}
+                    className="text-gray-500 hover:text-primary"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <InstagramIcon className="h-5 w-5" />
+                    <span className="sr-only">Instagram</span>
+                  </Link>
+                )}
+                {whatsapp && (
+                  <Link
+                    href={whatsapp}
+                    className="text-gray-500 hover:text-primary"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <MessageCircle className="h-5 w-5" />
+                    <span className="sr-only">WhatsApp</span>
+                  </Link>
+                )}
               </div>
             </div>
             <div className="space-y-4">
               <h3 className="text-sm font-medium">Company</h3>
               <ul className="space-y-2 text-sm">
                 <li>
-                  <Link href="#" className="text-gray-500 hover:text-primary">
+                  <Link
+                    href={PAGE_ROUTES.ABOUT_US}
+                    className="text-gray-500 hover:text-primary"
+                  >
                     About Us
                   </Link>
                 </li>

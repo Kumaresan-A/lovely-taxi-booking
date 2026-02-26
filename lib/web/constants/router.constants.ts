@@ -13,6 +13,7 @@ export const PAGE_ROUTES = {
   OUR_SERVICES: "/our-services",
   TERMS_AND_CONDITIONS: "/terms-and-conditions",
   PRIVACY_POLICY: "/privacy-policy",
+  ABOUT_US: "/about-us",
 
   // Auth routes
   AUTH: {

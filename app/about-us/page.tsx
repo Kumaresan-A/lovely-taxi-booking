@@ -152,7 +152,7 @@ export default function AboutPage() {
               Why Choose Us
             </h2>
             <p className="mt-2 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-              We're changing the way people travel
+              We&apos;re changing the way people travel
             </p>
             <p className="mt-6 text-lg leading-8 text-muted-foreground">
               Experience the difference with our customer-centric approach and

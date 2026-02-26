@@ -1,12 +1,5 @@
 import { ChevronRight } from "lucide-react";
-
-const POPULAR_STATES = [
-  "TAMIL NADU",
-  "KARNATAKA",
-  "KERALA",
-  "ANDHRA PRADESH",
-  "PUDUCHERRY",
-];
+import { POPULAR_STATES } from "../../../lib/web/constants/outStationService";
 
 const PopularStates = () => {
   return (

@@ -16,11 +16,13 @@ import type { IVehicleType } from "../../src/types/web/vehicleType.types";
 interface ServicesPageClientProps {
   vehicleTypes: IVehicleType[];
   vehicles: IVehicle[];
+  _slug?: string | null;
 }
 
 function ServicesPageClient({
   vehicleTypes,
   vehicles,
+  _slug,
 }: ServicesPageClientProps) {
   const [selectedType, setSelectedType] = useState("All");
   const [showFilters, setShowFilters] = useState(false);

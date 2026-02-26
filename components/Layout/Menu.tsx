@@ -11,17 +11,9 @@ const Menu = () => {
         href: "/",
       },
       {
-        label: "Tarif",
-        href: PAGE_ROUTES.TARIFF,
-      },
-      {
         label: "Our Services",
         href: PAGE_ROUTES.OUR_SERVICES,
       },
-      // {
-      //   label: "Testimonials",
-      //   href: "#testimonials",
-      // },
     ];
   }, []);
 

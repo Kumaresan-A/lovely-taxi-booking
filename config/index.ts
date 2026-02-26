@@ -17,4 +17,11 @@ export const config = {
 
   // Add ngrok URL for NextAuth callbacks
   nextAuthUrl: process.env.NEXTAUTH_URL || "https://localhost:3000",
+
+  SOCIAL_LOGINS: {
+    facebook: "https://www.facebook.com/share/1HJrqQCTMe/",
+    youtupe: "https://youtube.com/@lovelyjothis1432",
+    instagram: "",
+    whatsapp: "https://whatsapp.com/channel/0029Vb6VkB2EwEjrHOjBVj3s",
+  },
 };
