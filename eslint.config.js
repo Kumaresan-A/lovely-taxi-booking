@@ -82,6 +82,7 @@ export default [
         'warn',
         { vars: 'all', varsIgnorePattern: '^_', args: 'after-used', argsIgnorePattern: '^_' },
       ],
+      'import/no-duplicates': 'error',
       'import/order': 'off',
     },
   },
