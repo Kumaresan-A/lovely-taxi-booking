@@ -28,12 +28,12 @@ export const authOptions: NextAuthOptions = {
           }
 
           return {
-            id: data.user.id,
+            id: data.user.id.toString(),
             name: data.user.name,
             email: data.user.email,
             role: data.user.role,
             token: data.token,
-          } as any;
+          };
         } catch (error: unknown) {
           const errorMessage = isErrorWithMessage(error)
             ? error.message
@@ -47,7 +47,7 @@ export const authOptions: NextAuthOptions = {
   session: { strategy: "jwt" },
 
   callbacks: {
-    async jwt({ token, user }: any) {
+    async jwt({ token, user }) {
       if (user) {
         token.id = user.id;
         token.role = user.role;
@@ -56,7 +56,7 @@ export const authOptions: NextAuthOptions = {
       return token;
     },
 
-    async session({ session, token }: any) {
+    async session({ session, token }) {
       session.user.id = token.id;
       session.user.role = token.role;
       session.user.token = token.authToken;

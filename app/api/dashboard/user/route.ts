@@ -5,6 +5,7 @@ import { db } from "@/lib/api/db/connection";
 import { users } from "@/lib/api/db/tables/users.table";
 import { createUserController } from "@/lib/api/user/user.controller";
 
+import { requireAuth } from "../../../../lib/api/auth/requireAuth";
 import { CustomCLogs } from "../../../../lib/helpers/logs.helpers";
 
 // Type for user role
@@ -26,13 +27,16 @@ interface UserQueryParams {
 }
 
 export async function GET(request: Request) {
+  const authResult = await requireAuth();
+  if (authResult instanceof NextResponse) return authResult;
+
   try {
     // Test database connection
     try {
       await db.select().from(users).limit(1);
     } catch (dbError) {
       throw new Error(
-        `Database connection failed: ${dbError instanceof Error ? dbError.message : "Unknown error"}`
+        `Database connection failed: ${dbError instanceof Error ? dbError.message : "Unknown error"}`,
       );
     }
 
@@ -46,7 +50,7 @@ export async function GET(request: Request) {
       status = "",
       isActive = "",
     } = Object.fromEntries(
-      searchParams.entries()
+      searchParams.entries(),
     ) as unknown as UserQueryParams;
 
     // Convert page and limit to numbers
@@ -67,8 +71,8 @@ export async function GET(request: Request) {
         or(
           like(users.name, searchTerm),
           like(users.email, searchTerm),
-          like(users.phone, searchTerm)
-        )
+          like(users.phone, searchTerm),
+        ),
       );
     }
 
@@ -122,12 +126,15 @@ export async function GET(request: Request) {
         error:
           process.env.NODE_ENV === "development" ? errorMessage : undefined,
       },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
 
 export async function POST(request: Request) {
+  const authResult = await requireAuth();
+  if (authResult instanceof NextResponse) return authResult;
+
   try {
     const requestData = await request.json();
     const newUser = await createUserController(requestData);
@@ -138,7 +145,7 @@ export async function POST(request: Request) {
         data: newUser,
         message: "User created successfully!",
       },
-      { status: 201 }
+      { status: 201 },
     );
   } catch (error: any) {
     console.error("Error creating user:", error);
@@ -153,19 +160,22 @@ export async function POST(request: Request) {
         }),
         ...(error.errors && { errors: error.errors }),
       },
-      { status: error.status || 500 }
+      { status: error.status || 500 },
     );
   }
 }
 
 export async function PUT(request: Request) {
+  const authResult = await requireAuth();
+  if (authResult instanceof NextResponse) return authResult;
+
   try {
     const { id, ...userData } = await request.json();
 
     if (!id) {
       return NextResponse.json(
         { success: false, message: "User ID is required" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -179,7 +189,7 @@ export async function PUT(request: Request) {
     if (!existingUser) {
       return NextResponse.json(
         { success: false, message: "User not found" },
-        { status: 404 }
+        { status: 404 },
       );
     }
 
@@ -233,12 +243,15 @@ export async function PUT(request: Request) {
     CustomCLogs("Error updating user:", error);
     return NextResponse.json(
       { success: false, message: "Internal server error" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
 
 export async function DELETE(request: Request) {
+  const authResult = await requireAuth();
+  if (authResult instanceof NextResponse) return authResult;
+
   try {
     const { searchParams } = new URL(request.url);
     const id = searchParams.get("id");
@@ -246,7 +259,7 @@ export async function DELETE(request: Request) {
     if (!id) {
       return NextResponse.json(
         { success: false, message: "User ID is required" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -260,7 +273,7 @@ export async function DELETE(request: Request) {
     if (!existingUser) {
       return NextResponse.json(
         { success: false, message: "User not found" },
-        { status: 404 }
+        { status: 404 },
       );
     }
 
@@ -275,7 +288,7 @@ export async function DELETE(request: Request) {
     CustomCLogs("Error deleting user:", error);
     return NextResponse.json(
       { success: false, message: "Internal server error" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

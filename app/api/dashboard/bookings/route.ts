@@ -1,6 +1,6 @@
- 
 import { NextResponse } from "next/server";
 
+import { requireAuth } from "@/lib/api/auth/requireAuth";
 import {
   createBookingFromApi,
   deleteBookingFromApi,
@@ -18,7 +18,7 @@ interface IErrorResponse {
 
 // Type guard for error objects
 const isErrorWithMessage = (
-  error: unknown
+  error: unknown,
 ): error is { message: string; stack?: string } => {
   return (
     typeof error === "object" &&
@@ -29,6 +29,9 @@ const isErrorWithMessage = (
 };
 
 export async function POST(request: Request) {
+  const authResult = await requireAuth();
+  if (authResult instanceof NextResponse) return authResult;
+
   try {
     const requestData = await request.json();
     const newBooking = await createBookingFromApi(requestData);
@@ -38,7 +41,7 @@ export async function POST(request: Request) {
         data: newBooking,
         message: "Booking created successfully!",
       },
-      { status: 201 }
+      { status: 201 },
     );
   } catch (error: unknown) {
     const errorResponse: IErrorResponse = {
@@ -58,7 +61,10 @@ export async function POST(request: Request) {
   }
 }
 
-export async function GET(request: Request) {
+export async function GET() {
+  const authResult = await requireAuth();
+  if (authResult instanceof NextResponse) return authResult;
+
   try {
     const bookings = await getBookingsFromApi();
     return NextResponse.json({
@@ -69,18 +75,21 @@ export async function GET(request: Request) {
     const status = (error as any).status || 500;
     return NextResponse.json(
       { success: false, message: error.message || "Failed to fetch bookings" },
-      { status }
+      { status },
     );
   }
 }
 
 export async function PUT(request: Request) {
+  const authResult = await requireAuth();
+  if (authResult instanceof NextResponse) return authResult;
+
   try {
     const { id, ...updateData } = await request.json();
     if (!id) {
       return NextResponse.json(
         { success: false, message: "Booking ID is required" },
-        { status: 400 }
+        { status: 400 },
       );
     }
     const updatedBooking = await updateBookingFromApi(Number(id), updateData);
@@ -89,19 +98,22 @@ export async function PUT(request: Request) {
     const status = (error as any).status || 500;
     return NextResponse.json(
       { success: false, message: error.message || "Failed to update booking" },
-      { status }
+      { status },
     );
   }
 }
 
 export async function DELETE(request: Request) {
+  const authResult = await requireAuth();
+  if (authResult instanceof NextResponse) return authResult;
+
   try {
     const { searchParams } = new URL(request.url);
     const id = searchParams.get("id");
     if (!id) {
       return NextResponse.json(
         { success: false, message: "Booking ID is required" },
-        { status: 400 }
+        { status: 400 },
       );
     }
     await deleteBookingFromApi(Number(id));
@@ -113,7 +125,7 @@ export async function DELETE(request: Request) {
     const status = (error as any).status || 500;
     return NextResponse.json(
       { success: false, message: error.message || "Failed to delete booking" },
-      { status }
+      { status },
     );
   }
 }

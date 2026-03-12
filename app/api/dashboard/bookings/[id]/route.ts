@@ -1,6 +1,6 @@
- 
 import { NextResponse } from "next/server";
 
+import { requireAuth } from "@/lib/api/auth/requireAuth";
 import {
   deleteBookingFromApi,
   getBookingByIdFromApi,
@@ -9,13 +9,16 @@ import {
 
 export async function GET(
   _request: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: { id: string } },
 ) {
+  const authResult = await requireAuth();
+  if (authResult instanceof NextResponse) return authResult;
+
   const id = Number(params.id);
   if (Number.isNaN(id)) {
     return NextResponse.json(
       { success: false, message: "Invalid booking id" },
-      { status: 400 }
+      { status: 400 },
     );
   }
 
@@ -24,7 +27,7 @@ export async function GET(
     if (!booking) {
       return NextResponse.json(
         { success: false, message: "The requested resource was not found" },
-        { status: 404 }
+        { status: 404 },
       );
     }
     return NextResponse.json({ success: true, data: booking });
@@ -34,20 +37,23 @@ export async function GET(
         success: false,
         message: error?.message || "Failed to fetch booking",
       },
-      { status: error?.status || 500 }
+      { status: error?.status || 500 },
     );
   }
 }
 
 export async function PUT(
   request: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: { id: string } },
 ) {
+  const authResult = await requireAuth();
+  if (authResult instanceof NextResponse) return authResult;
+
   const id = Number(params.id);
   if (Number.isNaN(id)) {
     return NextResponse.json(
       { success: false, message: "Invalid booking id" },
-      { status: 400 }
+      { status: 400 },
     );
   }
 
@@ -57,7 +63,7 @@ export async function PUT(
     if (!updated) {
       return NextResponse.json(
         { success: false, message: "The requested resource was not found" },
-        { status: 404 }
+        { status: 404 },
       );
     }
     return NextResponse.json({ success: true, data: updated });
@@ -67,20 +73,23 @@ export async function PUT(
         success: false,
         message: error?.message || "Failed to update booking",
       },
-      { status: error?.status || 500 }
+      { status: error?.status || 500 },
     );
   }
 }
 
 export async function DELETE(
   _request: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: { id: string } },
 ) {
+  const authResult = await requireAuth();
+  if (authResult instanceof NextResponse) return authResult;
+
   const id = Number(params.id);
   if (Number.isNaN(id)) {
     return NextResponse.json(
       { success: false, message: "Invalid booking id" },
-      { status: 400 }
+      { status: 400 },
     );
   }
 
@@ -89,7 +98,7 @@ export async function DELETE(
     if (!deleted) {
       return NextResponse.json(
         { success: false, message: "The requested resource was not found" },
-        { status: 404 }
+        { status: 404 },
       );
     }
     return NextResponse.json({ success: true, message: "Booking deleted" });
@@ -99,7 +108,7 @@ export async function DELETE(
         success: false,
         message: error?.message || "Failed to delete booking",
       },
-      { status: error?.status || 500 }
+      { status: error?.status || 500 },
     );
   }
 }

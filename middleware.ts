@@ -39,8 +39,7 @@ function resolveOrigin(origin: string | null) {
   return corsConfig.allowedOrigins[0];
 }
 
-function applyCorsHeaders(request: NextRequest, response: NextResponse) {
-  console.log("origin text", request.headers.get("origin"));
+async function applyCorsHeaders(request: NextRequest, response: NextResponse) {
   const origin = resolveOrigin(request.headers.get("origin"));
 
   response.headers.set("Access-Control-Allow-Origin", origin);
@@ -122,9 +121,45 @@ export async function middleware(request: NextRequest) {
     }
   }
 
+  // Protect all (dashboard) group routes
+  const protectedRoutes = [
+    PAGE_ROUTES.DASHBOARD,
+    PAGE_ROUTES.AUTH.BOOKINGS,
+    PAGE_ROUTES.AUTH.SETTINGS,
+    PAGE_ROUTES.AUTH.USERS,
+    PAGE_ROUTES.AUTH.DRIVER_LIST,
+    PAGE_ROUTES.AUTH.PROFILE,
+    PAGE_ROUTES.AUTH.VEHICLES,
+  ];
+
+  if (protectedRoutes.some((route) => pathname.startsWith(route))) {
+    const token = await getToken({
+      req: request,
+      secret: appConfig.nextAuthSecret,
+    });
+
+    if (!token) {
+      const loginUrl = new URL(PAGE_ROUTES.LOGIN, request.url);
+      loginUrl.searchParams.set("callbackUrl", pathname);
+      return NextResponse.redirect(loginUrl);
+    }
+  }
+
   return NextResponse.next();
 }
 
 export const config = {
-  matcher: ["/api/:path*", "/login", "/register", "/forgot-password"],
+  matcher: [
+    "/api/:path*",
+    "/login",
+    "/register",
+    "/forgot-password",
+    "/dashboard/:path*",
+    "/bookings/:path*",
+    "/settings/:path*",
+    "/users/:path*",
+    "/drivers-list/:path*",
+    "/profile/:path*",
+    "/vehicles/:path*",
+  ],
 };

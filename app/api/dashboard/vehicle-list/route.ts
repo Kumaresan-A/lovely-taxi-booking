@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { requireAuth } from "@/lib/api/auth/requireAuth";
 import { createVehicleController } from "@/lib/api/vehicle/vehicle.controller";
 import {
   deleteVehicle,
@@ -11,6 +12,9 @@ import { webVehicleSchema } from "@/lib/web/Validations/dashboard/vehicle.valida
 
 // GET: List vehicles with optional pagination and search
 export async function GET(request: Request) {
+  const authResult = await requireAuth();
+  if (authResult instanceof NextResponse) return authResult;
+
   try {
     // Parse query parameters
     const { searchParams } = new URL(request.url);
@@ -58,6 +62,9 @@ export async function GET(request: Request) {
 
 // POST: Create a new vehicle
 export async function POST(request: Request) {
+  const authResult = await requireAuth();
+  if (authResult instanceof NextResponse) return authResult;
+
   try {
     const requestData = await request.json();
 
@@ -120,6 +127,9 @@ export async function POST(request: Request) {
 
 // PUT: Update a vehicle by id
 export async function PUT(request: Request) {
+  const authResult = await requireAuth();
+  if (authResult instanceof NextResponse) return authResult;
+
   try {
     const { id, ...vehicleData } = await request.json();
     if (!id) {
@@ -167,6 +177,9 @@ export async function PUT(request: Request) {
 
 // DELETE: Delete a vehicle by id
 export async function DELETE(request: Request) {
+  const authResult = await requireAuth();
+  if (authResult instanceof NextResponse) return authResult;
+
   try {
     const { searchParams } = new URL(request.url);
     const id = searchParams.get("id");

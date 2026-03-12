@@ -6,6 +6,7 @@ import {
   listVehicleTypesController,
   updateVehicleTypeController,
 } from "@/lib/api/vehicle-type/vehicle-type.controller";
+import { requireAuth } from "../../../../lib/api/auth/requireAuth";
 
 // GET: List vehicle types with optional pagination and search
 export async function GET(request: Request) {
@@ -47,13 +48,16 @@ export async function GET(request: Request) {
               : error
             : undefined,
       },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
 
 // POST: Create a new vehicle type
 export async function POST(request: Request) {
+  const authResult = await requireAuth();
+  if (authResult instanceof NextResponse) return authResult;
+
   try {
     const body = await request.json();
     const newVehicleType = await createVehicleTypeController(body);
@@ -64,7 +68,7 @@ export async function POST(request: Request) {
         data: newVehicleType,
         message: "Vehicle type created successfully!",
       },
-      { status: 201 }
+      { status: 201 },
     );
   } catch (error: any) {
     if (error.name === "ZodError") {
@@ -77,7 +81,7 @@ export async function POST(request: Request) {
             message: e.message,
           })),
         },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -88,26 +92,29 @@ export async function POST(request: Request) {
         error:
           process.env.NODE_ENV === "development" ? error.message : undefined,
       },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
 
 // PUT: Update a vehicle type
 export async function PUT(request: Request) {
+  const authResult = await requireAuth();
+  if (authResult instanceof NextResponse) return authResult;
+
   try {
     const { id, ...updateData } = await request.json();
 
     if (!id) {
       return NextResponse.json(
         { success: false, message: "Vehicle type ID is required" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
     const updatedType = await updateVehicleTypeController(
       Number(id),
-      updateData
+      updateData,
     );
 
     return NextResponse.json({
@@ -123,13 +130,16 @@ export async function PUT(request: Request) {
         error:
           process.env.NODE_ENV === "development" ? error.message : undefined,
       },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
 
 // DELETE: Delete a vehicle type
 export async function DELETE(request: Request) {
+  const authResult = await requireAuth();
+  if (authResult instanceof NextResponse) return authResult;
+
   try {
     const { searchParams } = new URL(request.url);
     const id = searchParams.get("id");
@@ -137,7 +147,7 @@ export async function DELETE(request: Request) {
     if (!id) {
       return NextResponse.json(
         { success: false, message: "Vehicle type ID is required" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -159,7 +169,7 @@ export async function DELETE(request: Request) {
               : error
             : undefined,
       },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
