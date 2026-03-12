@@ -1,13 +1,18 @@
 "use client";
 
 import { Zap as LightningBoltIcon, X } from "lucide-react";
+import dynamic from "next/dynamic";
 import { useState } from "react";
+
+const Image = dynamic(() => import("next/image").then((mod) => mod.default), {
+  ssr: false,
+});
 
 import { Rupee } from "@/components/Shared/CurrencySymbol";
 
+import { VEHICLE_TYPES_RESPONSE } from "../../lib/apiResponses/vehicleTypes.constant";
 import { excludeUndefined } from "../../lib/helpers/common.helpers";
 import { cn } from "../../lib/uiClassMerge";
-import { VEHICLE_TYPES_LIST } from "../../lib/web/constants/vehicleTypes.constants";
 import type { IVehicleType } from "../../src/types/web/vehicleType.types";
 
 interface IVehicleTypeProps {
@@ -26,12 +31,12 @@ export const VehicleType = ({
   error,
 }: IVehicleTypeProps) => {
   const [selectedVehicle, setSelectedVehicle] = useState<IVehicleType | null>(
-    null
+    null,
   );
 
   const vehicleTypesList = vehicleTypes?.length
     ? vehicleTypes
-    : VEHICLE_TYPES_LIST;
+    : VEHICLE_TYPES_RESPONSE.data || [];
 
   const handleSelectVehicle = (vehicle: IVehicleType) => {
     setSelectedVehicle(vehicle);
@@ -59,7 +64,7 @@ export const VehicleType = ({
     const defaultTime = 1; // Default 1 hour for calculation
 
     return Math.round(
-      baseFare + defaultDistance * perKmRate + defaultTime * perHourRate
+      baseFare + defaultDistance * perKmRate + defaultTime * perHourRate,
     );
   };
 
@@ -131,15 +136,17 @@ export const VehicleType = ({
               "border rounded-2xl overflow-hidden bg-white shadow-sm",
               selectedVehicle?.id === vehicle.id
                 ? "ring-2 ring-blue-500"
-                : "border-gray-200"
+                : "border-gray-200",
             )}
           >
             <div className="p-4">
               <div className="flex gap-4">
                 <div className="w-24 h-20 bg-gray-200 rounded-lg flex-shrink-0">
-                  <img
+                  <Image
                     src="/car/sedan-prime.png"
                     alt={vehicle.name}
+                    width={96}
+                    height={80}
                     className="w-full h-full object-cover"
                   />
                 </div>
@@ -233,15 +240,17 @@ export const VehicleType = ({
                 "border rounded-2xl overflow-hidden bg-white shadow-sm hover:shadow-md transition-shadow",
                 selectedVehicle?.id === vehicle.id
                   ? "ring-2 ring-blue-500"
-                  : "border-gray-200"
+                  : "border-gray-200",
               )}
             >
               <div className="p-6">
                 <div className="flex gap-6">
                   <div className="w-32 h-28 bg-gray-200 rounded-lg flex-shrink-0">
-                    <img
+                    <Image
                       src="/car/sedan-prime.png"
                       alt={vehicle.name}
+                      width={128}
+                      height={112}
                       className="w-full h-full object-cover"
                     />
                   </div>
@@ -276,7 +285,7 @@ export const VehicleType = ({
                           <span className="font-medium">
                             <Rupee />
                             {Math.round(
-                              5 * parseFloat(vehicle.per_km_rate.toString())
+                              5 * parseFloat(vehicle.per_km_rate.toString()),
                             )}
                           </span>
                         </div>
@@ -285,7 +294,7 @@ export const VehicleType = ({
                           <span className="font-medium">
                             <Rupee />
                             {Math.round(
-                              1 * parseFloat(vehicle.per_hour_rate.toString())
+                              1 * parseFloat(vehicle.per_hour_rate.toString()),
                             )}
                           </span>
                         </div>

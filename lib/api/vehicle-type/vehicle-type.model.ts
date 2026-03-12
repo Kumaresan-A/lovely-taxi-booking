@@ -116,13 +116,17 @@ export const listVehicleTypes = async ({
     const baseQuery = db.select().from(vehicleTypes);
 
     // Apply conditions if any
-    const filteredQuery =
-      conditions.length > 0 ? baseQuery.where(and(...conditions)) : baseQuery;
+    const whereCondition =
+      conditions.length > 0 ? and(...conditions) : undefined;
+    const filteredQuery = whereCondition
+      ? baseQuery.where(whereCondition)
+      : baseQuery;
 
     // Get total count
     const countQuery = db.select({ count: vehicleTypes.id }).from(vehicleTypes);
-    const filteredCountQuery =
-      conditions.length > 0 ? countQuery.where(and(...conditions)) : countQuery;
+    const filteredCountQuery = whereCondition
+      ? countQuery.where(whereCondition)
+      : countQuery;
     const countResults = await filteredCountQuery;
     const totalCount = countResults.length;
 

@@ -1,11 +1,11 @@
 import BookingsPageClient from "@/components/Dashboard/Bookings/BookingsPageClient";
-import { VEHICLE_TYPES_LIST } from "@/lib/web/constants/vehicleTypes.constants";
+import { VEHICLE_TYPES_RESPONSE } from "@/lib/apiResponses/vehicleTypes.constant";
 import { getVehicleTypes } from "@/lib/web/services/vehicleTypeService";
 
 const VEHICLE_TYPES_PAGE_LIMIT = 50;
 
 const BookingsPage = async () => {
-  let vehicleTypes = VEHICLE_TYPES_LIST;
+  let vehicleTypes = VEHICLE_TYPES_RESPONSE.data || [];
 
   try {
     const response = await getVehicleTypes({

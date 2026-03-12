@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 
+import { VEHICLE_TYPES_RESPONSE } from "@/lib/apiResponses/vehicleTypes.constant";
 import { getVehicleTypes } from "@/lib/web/services/vehicleTypeService";
 import type { IVehicleType } from "@/src/types/web/vehicleType.types";
 
@@ -28,10 +29,23 @@ export function useVehicleTypesForWidget(): IUseVehicleTypesForWidgetReturn {
 
       setVehicleTypes(response.data);
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Failed to fetch vehicle types"
+      // Fallback to constant data if API call fails
+      console.warn("API call failed, using fallback data:", err);
+
+      // Transform fallback data to match IVehicleType interface
+      const transformedFallbackData = VEHICLE_TYPES_RESPONSE.data.map(
+        (vehicle) => ({
+          ...vehicle,
+          base_fare: parseFloat(vehicle.base_fare),
+          per_km_rate: parseFloat(vehicle.per_km_rate),
+          per_hour_rate: parseFloat(vehicle.per_hour_rate),
+        }),
       );
-      console.error("Error fetching vehicle types for widget:", err);
+
+      setVehicleTypes(transformedFallbackData);
+      setError(
+        err instanceof Error ? err.message : "Failed to fetch vehicle types",
+      );
     } finally {
       setIsLoading(false);
     }
