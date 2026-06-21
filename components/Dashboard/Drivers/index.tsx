@@ -1,32 +1,23 @@
 "use client";
 
 import { Loader2, RefreshCw } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import { Table } from "@/components/Shared/Table";
 import { Button } from "@/components/ui/button";
-import { getUsers } from "@/lib/web/services/userService";
+import { getUsers, updateUser } from "@/lib/web/services/userService";
 import type { IUserListResponse, IUserTypes } from "@/src/types/web/user.types";
 
 import type { IPagination } from "../../../src/types/web/common.types";
+import DriverActions from "./DriverActions";
+import DriverStatusBadge from "./DriverStatusBadge";
+import { TripStatusUpdateDialog } from "./TripStatusUpdateDialog";
 
-type UserStatus = IUserTypes["status"];
-
-const statusColors: Record<UserStatus, string> = {
-  active: "bg-green-100 text-green-800",
-  inactive: "bg-gray-100 text-gray-800",
-  suspended: "bg-red-100 text-red-800",
-} as const;
-
-interface DriversComponentProps {
-  // Add any props if needed in the future
-}
-
-const DriversComponent: React.FC<DriversComponentProps> = () => {
+const DriversComponent = () => {
   const [drivers, setDrivers] = useState<IUserTypes[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<{ title: string; message: string } | null>(
-    null
+    null,
   );
   const [pagination, setPagination] = useState<IPagination>({
     page: 1,
@@ -34,9 +25,12 @@ const DriversComponent: React.FC<DriversComponentProps> = () => {
     total: 0,
     totalPages: 1,
   });
-  const [refreshKey, setRefreshKey] = useState(0);
+  const [tripStatusDialogOpen, setTripStatusDialogOpen] = useState(false);
+  const [selectedDriver, setSelectedDriver] = useState<IUserTypes | null>(null);
+  const [isUpdatingTripStatus, setIsUpdatingTripStatus] = useState(false);
+  const [tripStatusError, setTripStatusError] = useState<string | null>(null);
 
-  const fetchDrivers = async () => {
+  const fetchDrivers = useCallback(async () => {
     try {
       setIsLoading(true);
       const response = await getUsers({
@@ -62,7 +56,7 @@ const DriversComponent: React.FC<DriversComponentProps> = () => {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [pagination.limit, pagination.page]);
 
   const handlePageChange = (page: number) => {
     setPagination((prev: IPagination) => ({ ...prev, page }));
@@ -73,12 +67,74 @@ const DriversComponent: React.FC<DriversComponentProps> = () => {
   };
 
   const handleRefresh = () => {
-    setRefreshKey((prev) => prev + 1);
+    fetchDrivers();
+  };
+
+  const handleEdit = (driver: IUserTypes) => {
+    // TODO: Implement edit functionality
+    console.log("Edit driver:", driver);
+  };
+
+  const handleUpdateTripStatus = (driver: IUserTypes) => {
+    setSelectedDriver(driver);
+    setTripStatusDialogOpen(true);
+    setTripStatusError(null);
+  };
+
+  const handleSaveTripStatus = async (
+    driverId: string,
+    tripStatus: "available" | "on_trip" | "off_duty",
+  ) => {
+    setIsUpdatingTripStatus(true);
+    setTripStatusError(null);
+
+    try {
+      const driver = drivers.find((d) => d.id === driverId);
+      if (!driver) {
+        throw new Error("Driver not found");
+      }
+
+      const response = await updateUser({
+        id: driverId,
+        name: driver.name,
+        email: driver.email,
+        phone: driver.phone,
+        role: driver.role,
+        status: driver.status,
+        trip_status: tripStatus,
+      });
+
+      if (response.data?.success) {
+        // Update local state to reflect the change
+        setDrivers((prevDrivers) =>
+          prevDrivers.map((driver) =>
+            driver.id === driverId
+              ? { ...driver, trip_status: tripStatus }
+              : driver,
+          ),
+        );
+
+        setTripStatusDialogOpen(false);
+        setSelectedDriver(null);
+      } else {
+        throw new Error(
+          response.data?.message || "Failed to update trip status",
+        );
+      }
+    } catch (error: any) {
+      setTripStatusError(error.message || "Failed to update trip status");
+    } finally {
+      setIsUpdatingTripStatus(false);
+    }
+  };
+
+  const handleDelete = () => {
+    fetchDrivers();
   };
 
   useEffect(() => {
     fetchDrivers();
-  }, [refreshKey, pagination.page, pagination.limit]);
+  }, [fetchDrivers]);
 
   if (isLoading && drivers.length === 0) {
     return (
@@ -135,16 +191,23 @@ const DriversComponent: React.FC<DriversComponentProps> = () => {
             render: (driver: IUserTypes) => driver.phone || "N/A",
           },
           {
-            key: "status",
-            header: "Status",
+            key: "trip_status",
+            header: "Trip Status",
             render: (driver: IUserTypes) => (
-              <span
-                className={`px-2 py-1 rounded-full text-xs font-medium capitalize ${
-                  statusColors[driver.status] || "bg-gray-100 text-gray-800"
-                }`}
-              >
-                {driver.status}
-              </span>
+              <DriverStatusBadge driver={driver} showAccountStatus={true} />
+            ),
+          },
+          {
+            key: "actions",
+            header: "Actions",
+            render: (driver: IUserTypes) => (
+              <DriverActions
+                driver={driver}
+                onEdit={handleEdit}
+                onDelete={handleDelete}
+                onUpdateTripStatus={handleUpdateTripStatus}
+                isDeleting={false}
+              />
             ),
           },
         ]}
@@ -154,6 +217,15 @@ const DriversComponent: React.FC<DriversComponentProps> = () => {
           onLimitChange: handleLimitChange,
         }}
         emptyMessage="No drivers found"
+      />
+
+      <TripStatusUpdateDialog
+        driver={selectedDriver}
+        open={tripStatusDialogOpen}
+        onOpenChange={setTripStatusDialogOpen}
+        onSave={handleSaveTripStatus}
+        isSaving={isUpdatingTripStatus}
+        errorMessage={tripStatusError}
       />
     </div>
   );

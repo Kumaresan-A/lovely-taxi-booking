@@ -7,14 +7,14 @@ import { createUserController } from "@/lib/api/user/user.controller";
 
 import { requireAuth } from "../../../../lib/api/auth/requireAuth";
 import { CustomCLogs } from "../../../../lib/helpers/logs.helpers";
-
-// Type for user role
-const userRoles = ["admin", "driver", "customer"] as const;
-type UserRole = (typeof userRoles)[number];
-
-// Type for user status
-const userStatuses = ["active", "inactive", "suspended"] as const;
-type UserStatus = (typeof userStatuses)[number];
+import {
+  driverTripStatuses,
+  userRoles,
+  userStatuses,
+  type DriverTripStatus,
+  type UserRole,
+  type UserStatus,
+} from "../../../../src/types/api/userApi.types";
 
 // Define types for query parameters
 interface UserQueryParams {
@@ -23,6 +23,7 @@ interface UserQueryParams {
   search?: string;
   role?: string;
   status?: string;
+  trip_status?: string;
   isActive?: string;
 }
 
@@ -48,6 +49,7 @@ export async function GET(request: Request) {
       search = "",
       role = "",
       status = "",
+      trip_status = "",
       isActive = "",
     } = Object.fromEntries(
       searchParams.entries(),
@@ -84,6 +86,14 @@ export async function GET(request: Request) {
     // Apply status filter
     if (status && userStatuses.includes(status as UserStatus)) {
       conditions.push(eq(users.status, status as UserStatus));
+    }
+
+    // Apply trip_status filter
+    if (
+      trip_status &&
+      driverTripStatuses.includes(trip_status as DriverTripStatus)
+    ) {
+      conditions.push(eq(users.trip_status, trip_status as DriverTripStatus));
     }
 
     // Apply isActive filter
@@ -195,7 +205,7 @@ export async function PUT(request: Request) {
 
     try {
       // Extract only the fields we want to update
-      const { created_at, updated_at, ...updateData } = userData;
+      const { _created_at, _updated_at, ...updateData } = userData;
 
       // Update the user
       await db

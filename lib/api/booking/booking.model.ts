@@ -4,6 +4,7 @@ import type { IBooking } from "../../../src/types/api/bookingApi.types";
 import { BOOKING_STATUS } from "../../web/constants/booking.constants";
 import { db } from "../db/connection";
 import { bookings } from "../db/tables/bookings.table";
+import { users } from "../db/tables";
 
 const toPointText = (coords?: { lat: number; lng: number } | null) => {
   if (!coords) return null;
@@ -15,7 +16,7 @@ const toPointText = (coords?: { lat: number; lng: number } | null) => {
 };
 
 export const fromPointText = (
-  text?: unknown
+  text?: unknown,
 ): { lat: number; lng: number } | null => {
   if (!text) return null;
 
@@ -47,7 +48,7 @@ const parseDateTimeForInsert = (value: unknown): Date | null => {
 };
 
 export const createBooking = async (
-  bookingData: Omit<IBooking, "id" | "created_at" | "updated_at">
+  bookingData: Omit<IBooking, "id" | "created_at" | "updated_at">,
 ) => {
   const insertData = {
     customer_name: bookingData.customer_name,
@@ -100,7 +101,7 @@ export const createBooking = async (
 
     if (!insertedId) {
       throw new Error(
-        `Failed to create booking: No insert ID returned from database. Result: ${JSON.stringify(result)}`
+        `Failed to create booking: No insert ID returned from database. Result: ${JSON.stringify(result)}`,
       );
     }
     return { id: insertedId };
@@ -154,7 +155,7 @@ export const getBookingById = async (id: number): Promise<IBooking | null> => {
 
 export const updateBooking = async (
   id: number,
-  bookingData: Partial<IBooking>
+  bookingData: Partial<IBooking>,
 ): Promise<boolean> => {
   const updateData: Record<string, any> = {};
 
@@ -164,6 +165,8 @@ export const updateBooking = async (
     updateData.customer_phone = bookingData.customer_phone;
   if (bookingData.customer_id !== undefined)
     updateData.customer_id = bookingData.customer_id;
+  if (bookingData.driver_id !== undefined)
+    updateData.driver_id = bookingData.driver_id;
   if (bookingData.pickup_location !== undefined)
     updateData.pickup_location = toPointText(bookingData.pickup_location);
   if (bookingData.pickup_address !== undefined)
@@ -196,19 +199,102 @@ export const updateBooking = async (
 
   if (Object.keys(updateData).length === 0) return false;
 
+  // Get current booking to check for driver status updates
+  const currentBooking = await getBookingById(id);
+
   const result = await db
     .update(bookings)
     .set(updateData)
     .where(eq(bookings.id, id));
+
+  // Handle driver status updates based on booking changes
+  await handleDriverStatusUpdate(currentBooking, bookingData);
+
   // drizzle returns { rowsAffected } in mysql2 driver
   // @ts-expect-error driver specific
   return Boolean(result?.rowsAffected ?? result);
 };
 
 export const deleteBooking = async (id: number): Promise<boolean> => {
+  // Get current booking to free up driver if assigned
+  const currentBooking = await getBookingById(id);
+
   const result = await db.delete(bookings).where(eq(bookings.id, id));
+
+  // Free up driver if booking was deleted
+  if (currentBooking?.driver_id) {
+    await updateDriverStatus(currentBooking.driver_id, "available");
+  }
+
   // @ts-expect-error driver specific
   return Boolean(result?.rowsAffected ?? result);
+};
+
+// Helper function to handle driver status updates
+const handleDriverStatusUpdate = async (
+  currentBooking: IBooking | null,
+  bookingData: Partial<IBooking>,
+): Promise<void> => {
+  if (!currentBooking) return;
+
+  // Handle driver assignment changes
+  if (
+    bookingData.driver_id !== undefined &&
+    bookingData.driver_id !== currentBooking.driver_id
+  ) {
+    // Free up previous driver
+    if (currentBooking.driver_id) {
+      await updateDriverStatus(currentBooking.driver_id, "available");
+    }
+
+    // Assign new driver if status is being set to assigned
+    if (
+      bookingData.driver_id &&
+      bookingData.status === BOOKING_STATUS.ASSIGNED
+    ) {
+      await updateDriverStatus(bookingData.driver_id, "on_trip");
+    }
+  }
+
+  // Handle status changes for existing driver
+  if (bookingData.status !== undefined && currentBooking.driver_id) {
+    let newDriverStatus: "available" | "on_trip" | "off_duty" = "available";
+
+    switch (bookingData.status) {
+      case BOOKING_STATUS.COMPLETED:
+      case BOOKING_STATUS.CANCELLED:
+      case BOOKING_STATUS.REJECTED:
+        newDriverStatus = "available";
+        break;
+      case BOOKING_STATUS.ASSIGNED:
+      case BOOKING_STATUS.IN_PROGRESS:
+        newDriverStatus = "on_trip";
+        break;
+      default:
+        newDriverStatus = "available";
+    }
+
+    await updateDriverStatus(currentBooking.driver_id, newDriverStatus);
+  }
+};
+
+// Helper function to update driver status
+const updateDriverStatus = async (
+  driverId: number,
+  status: "available" | "on_trip" | "off_duty",
+): Promise<void> => {
+  try {
+    await db
+      .update(users)
+      .set({ trip_status: status })
+      .where(eq(users.id, driverId));
+  } catch (error) {
+    console.error(
+      `Failed to update driver ${driverId} status to ${status}:`,
+      error,
+    );
+    // Don't throw error to avoid breaking booking operations
+  }
 };
 
 export const getBookings = async (): Promise<IBooking[]> => {
@@ -219,6 +305,7 @@ export const getBookings = async (): Promise<IBooking[]> => {
   return rows.map((row) => ({
     id: row.id,
     customer_id: row.customer_id ?? undefined,
+    driver_id: row.driver_id ?? undefined,
     customer_name: row.customer_name ?? "",
     customer_phone: row.customer_phone ?? "",
     pickup_location: fromPointText(row.pickup_location),

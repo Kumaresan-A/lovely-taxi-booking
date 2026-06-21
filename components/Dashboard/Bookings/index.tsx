@@ -20,16 +20,26 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { deleteBooking } from "@/lib/web/services/bookingService";
+import {
+  deleteBooking,
+  updateBooking,
+} from "@/lib/web/services/bookingService";
+import { getUserById, updateUser } from "@/lib/web/services/userService";
+
 import type { IBookingListTypes } from "@/src/types/web/bookingPage.types";
-import type { IPaginationResponse } from "@/src/types/web/user.types";
+import type {
+  IPaginationResponse,
+  IUserTypes,
+} from "@/src/types/web/user.types";
 
 import {
   BOOKING_STATUS,
-  TRIP_TYPES,
+  DRIVER_TRIP_STATUS,
 } from "../../../lib/web/constants/booking.constants";
 import BookingDetailModal from "../../Shared/BookingDetailModal";
 import ErrorModal from "../../Shared/ErrorModal";
+import DriverSelectionModal from "./DriverSelectionModal";
+import StatusUpdateDropdown from "./StatusUpdateDropdown";
 
 import { DeleteBookingConfirmation } from "./DeleteBookingConfirmation";
 
@@ -83,6 +93,14 @@ const BookingsComponent: React.FC<IBookingsComponentProps> = ({
     isOpen: false,
     bookingId: null,
   });
+  const [driverModalState, setDriverModalState] = useState<{
+    isOpen: boolean;
+    booking: IBookingListTypes | null;
+  }>({
+    isOpen: false,
+    booking: null,
+  });
+  const [isUpdatingStatus, setIsUpdatingStatus] = useState<number | null>(null);
 
   const handleAddClick = () => {
     setSelectedBooking(undefined);
@@ -124,6 +142,110 @@ const BookingsComponent: React.FC<IBookingsComponentProps> = ({
       });
     } finally {
       setIsDeleting(null);
+    }
+  };
+
+  const handleAssignDriver = (booking: IBookingListTypes) => {
+    setDriverModalState({ isOpen: true, booking });
+  };
+
+  const handleDriverSelect = async (driver: IUserTypes) => {
+    if (!driverModalState.booking) return;
+
+    try {
+      // Update booking with driver and change status to assigned
+      await updateBooking(
+        {
+          driverId: parseInt(driver.id),
+          status: BOOKING_STATUS.ASSIGNED,
+        },
+        driverModalState.booking.id,
+      );
+
+      // Update driver trip status to on_trip
+      await updateUser({
+        id: driver.id,
+        name: driver.name,
+        email: driver.email,
+        role: driver.role,
+        status: driver.status,
+        trip_status: DRIVER_TRIP_STATUS.ON_TRIP,
+      });
+
+      onRefresh();
+    } catch (error: any) {
+      console.error("Error assigning driver:", error);
+      throw error; // Re-throw to let modal handle the error display
+    }
+  };
+
+  const handleStatusUpdate = async (
+    bookingId: number,
+    newStatus:
+      | "pending"
+      | "assigned"
+      | "in_progress"
+      | "completed"
+      | "cancelled"
+      | "rejected",
+  ) => {
+    setIsUpdatingStatus(bookingId);
+
+    try {
+      // Get current booking to check if it has a driver
+      const booking = bookings.find((b) => b.id === bookingId);
+      if (!booking) throw new Error("Booking not found");
+
+      // Update booking status
+      await updateBooking(
+        {
+          status: newStatus,
+        },
+        bookingId,
+      );
+
+      // Handle driver status updates based on booking status changes
+      if (booking.driver_id) {
+        let driverTripStatus: "available" | "on_trip" | "off_duty" =
+          DRIVER_TRIP_STATUS.AVAILABLE;
+
+        // If trip is completed or cancelled, make driver available again
+        if (
+          newStatus === BOOKING_STATUS.COMPLETED ||
+          newStatus === BOOKING_STATUS.CANCELLED
+        ) {
+          driverTripStatus = DRIVER_TRIP_STATUS.AVAILABLE;
+        }
+        // If trip is in progress, set driver to on_trip
+        else if (newStatus === BOOKING_STATUS.IN_PROGRESS) {
+          driverTripStatus = DRIVER_TRIP_STATUS.ON_TRIP;
+        }
+        // If trip is being assigned, set driver to on_trip
+        else if (newStatus === BOOKING_STATUS.ASSIGNED) {
+          driverTripStatus = DRIVER_TRIP_STATUS.ON_TRIP;
+        }
+
+        // Fetch driver data to get all required properties
+        const driverResponse = await getUserById(booking.driver_id.toString());
+        if (driverResponse.success && driverResponse.data.data) {
+          const driver: IUserTypes = driverResponse.data.data;
+          await updateUser({
+            id: driver.id,
+            name: driver.name,
+            email: driver.email,
+            role: driver.role,
+            status: driver.status,
+            trip_status: driverTripStatus,
+          });
+        }
+      }
+
+      onRefresh();
+    } catch (error: any) {
+      console.error("Error updating status:", error);
+      throw error; // Re-throw to let dropdown handle the error display
+    } finally {
+      setIsUpdatingStatus(null);
     }
   };
 
@@ -215,38 +337,46 @@ const BookingsComponent: React.FC<IBookingsComponentProps> = ({
               <span
                 className="truncate max-w-[200px] block cursor-default"
                 title={
-                  booking.trip_type === TRIP_TYPES.one_way.id
+                  booking.trip_type === "one_way"
                     ? "One Way"
-                    : booking.trip_type === TRIP_TYPES.round_trip.id
+                    : booking.trip_type === "round_trip"
                       ? "Round Trip"
                       : "Local"
                 }
               >
-                {booking.trip_type === TRIP_TYPES.one_way.id
+                {booking.trip_type === "one_way"
                   ? "🚗"
-                  : booking.trip_type === TRIP_TYPES.round_trip.id
+                  : booking.trip_type === "round_trip"
                     ? "🔄"
                     : "🏠"}
               </span>
             ),
           },
           {
-            key: "status",
-            header: "Status",
+            key: "booking_status",
+            header: "Booking Status",
             render: (booking: IBookingListTypes) => (
-              <span
-                className={`px-2 py-1 rounded-full text-xs font-medium capitalize ${
-                  statusColors[booking.status?.toLowerCase()] ||
-                  "bg-gray-100 text-gray-800"
-                }`}
-              >
-                {booking.status}
-              </span>
+              <div className="flex items-center gap-2">
+                <span
+                  className={`px-2 py-1 rounded-full text-xs font-medium capitalize ${
+                    statusColors[booking.status?.toLowerCase()] ||
+                    "bg-gray-100 text-gray-800"
+                  }`}
+                >
+                  {booking.status}
+                </span>
+                <StatusUpdateDropdown
+                  booking={booking}
+                  onStatusUpdate={handleStatusUpdate}
+                  onAssignDriver={handleAssignDriver}
+                  disabled={isUpdatingStatus === booking.id}
+                />
+              </div>
             ),
           },
           {
             key: "actions",
-            header: "",
+            header: "Actions",
             className: "text-right",
             render: (booking: IBookingListTypes) => (
               <DropdownMenu>
@@ -316,6 +446,13 @@ const BookingsComponent: React.FC<IBookingsComponentProps> = ({
         onClose={() => setApiError(null)}
         title={apiError?.title || "Error"}
         errorMessage={apiError?.message || "An unknown error occurred"}
+      />
+
+      <DriverSelectionModal
+        isOpen={driverModalState.isOpen}
+        onClose={() => setDriverModalState({ isOpen: false, booking: null })}
+        onDriverSelect={handleDriverSelect}
+        booking={driverModalState.booking}
       />
     </div>
   );

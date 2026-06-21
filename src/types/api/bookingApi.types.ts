@@ -5,6 +5,7 @@ import type { ITripTypeEnum } from "../web/bookingPage.types";
 export interface IBooking {
   id?: number;
   customer_id?: number;
+  driver_id?: number;
   customer_name: string;
   customer_phone: string;
   pickup_location?: { lat: number; lng: number } | null;
@@ -55,6 +56,7 @@ export interface ICreateBookingRequest {
   price?: number;
   distance?: number;
   notes?: string;
+  driver_id?: number;
 }
 
 export interface IUpdateBookingRequest {
@@ -80,4 +82,5 @@ export interface IUpdateBookingRequest {
   price?: number;
   distance?: number;
   notes?: string;
+  driver_id?: number;
 }

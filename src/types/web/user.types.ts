@@ -1,5 +1,6 @@
 export type IUserRole = "admin" | "driver" | "customer";
 export type IUserStatus = "active" | "inactive" | "suspended";
+export type ITripStatus = "available" | "on_trip" | "off_duty";
 
 export interface ICreateUserPayload {
   name: string;
@@ -7,6 +8,7 @@ export interface ICreateUserPayload {
   phone?: string;
   role: IUserRole;
   status: IUserStatus;
+  trip_status?: ITripStatus;
   password: string;
 }
 
@@ -18,6 +20,7 @@ export interface IUpdateUserPayload
 
 export interface IUserTypes extends Omit<ICreateUserPayload, "password"> {
   id: string;
+  trip_status: ITripStatus;
   isActive: boolean;
   created_at: string;
   updated_at: string;
@@ -49,6 +52,7 @@ export interface IGetUsersParams {
   search?: string;
   role?: string;
   status?: string;
+  trip_status?: string;
   isActive?: boolean;
 }
 
