@@ -53,17 +53,8 @@ class ApiClient {
   private setupInterceptors(): void {
     // Request interceptor
     this.instance.interceptors.request.use(
-      (config) => {
-        // You can add auth token here if needed
-        // const token = localStorage.getItem('token');
-        // if (token) {
-        //   config.headers.Authorization = `Bearer ${token}`;
-        // }
-        return config;
-      },
-      (error) => {
-        return Promise.reject(this.handleError(error));
-      },
+      (config) => config,
+      (error) => Promise.reject(this.handleError(error)),
     );
 
     // Response interceptor
@@ -75,9 +66,7 @@ class ApiClient {
         headers: response.headers,
         config: response.config,
       }),
-      (error: unknown) => {
-        return Promise.reject(this.handleError(error));
-      },
+      (error: unknown) => Promise.reject(this.handleError(error)),
     );
   }
 

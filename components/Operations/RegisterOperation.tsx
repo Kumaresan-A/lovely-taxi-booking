@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { getSession, signIn } from "next-auth/react";
 import { useCallback, useState } from "react";
 import { toast } from "sonner";
 
@@ -28,7 +29,7 @@ const RegisterOperation = () => {
     async (registerData: Omit<IRegisterFormValues, "confirmPassword">) => {
       try {
         setIsLoading(true);
-        const { confirmPassword, ...registrationData } =
+        const { confirmPassword: _confirmPassword, ...registrationData } =
           registerData as IRegisterFormValues;
 
         const response = await authServices.register(registrationData);
@@ -50,7 +51,7 @@ const RegisterOperation = () => {
         setIsLoading(false);
       }
     },
-    []
+    [],
   );
 
   const handleLogin = async () => {
@@ -61,15 +62,25 @@ const RegisterOperation = () => {
 
     try {
       setIsLogingLoading(true);
-      const response = await authServices.login({
-        email: loginCredentials?.email,
-        password: loginCredentials?.password,
+      const result = await signIn("credentials", {
+        ...loginCredentials,
+        redirect: false,
       });
-      if (response.data?.data?.token) {
-        handleSetUserData(response.data?.data?.user);
-        toast.success("Login successful!");
-        router.push(PAGE_ROUTES.HOME);
+
+      if (!result?.ok || result.error) {
+        setIsRegisteredError(
+          result?.error || "Login failed. Please try again.",
+        );
+        return;
       }
+
+      const session = await getSession();
+      if (session?.user) {
+        handleSetUserData(session.user);
+      }
+
+      toast.success("Login successful!");
+      router.push(PAGE_ROUTES.HOME);
     } catch (error: any) {
       const errorMessage =
         error.response?.data?.message || "Login failed. Please try again.";

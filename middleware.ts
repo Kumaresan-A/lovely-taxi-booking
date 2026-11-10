@@ -1,3 +1,4 @@
+import { verifyToken } from "@/lib/auth";
 import { PAGE_ROUTES } from "@/lib/web/constants/router.constants";
 import { getToken } from "next-auth/jwt";
 import { NextResponse, type NextRequest } from "next/server";
@@ -92,6 +93,24 @@ async function buildRedirectResponse(
   return NextResponse.redirect(fallbackUrl);
 }
 
+/**
+ * Check if the user is authenticated via Bearer token
+ * @param request - The Next.js request object
+ * @returns true if authenticated, false otherwise
+ */
+function isAuthenticatedViaBearerToken(request: NextRequest): boolean {
+  const authHeader = request.headers.get("authorization");
+
+  if (!authHeader?.startsWith("Bearer ")) {
+    return false;
+  }
+
+  const token = authHeader.substring(7);
+  const decoded = verifyToken(token);
+
+  return decoded !== null;
+}
+
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const isApiRoute = pathname.startsWith("/api");
@@ -111,12 +130,16 @@ export async function middleware(request: NextRequest) {
   ];
 
   if (authOnlyPages.includes(pathname)) {
+    // Check NextAuth.js session token
     const token = await getToken({
       req: request,
       secret: appConfig.nextAuthSecret,
     });
 
-    if (token) {
+    // Also check Bearer token
+    const hasBearerToken = isAuthenticatedViaBearerToken(request);
+
+    if (token || hasBearerToken) {
       return buildRedirectResponse(request, PAGE_ROUTES.HOME);
     }
   }
@@ -133,12 +156,16 @@ export async function middleware(request: NextRequest) {
   ];
 
   if (protectedRoutes.some((route) => pathname.startsWith(route))) {
+    // Check NextAuth.js session token
     const token = await getToken({
       req: request,
       secret: appConfig.nextAuthSecret,
     });
 
-    if (!token) {
+    // Also check Bearer token
+    const hasBearerToken = isAuthenticatedViaBearerToken(request);
+
+    if (!token && !hasBearerToken) {
       const loginUrl = new URL(PAGE_ROUTES.LOGIN, request.url);
       loginUrl.searchParams.set("callbackUrl", pathname);
       return NextResponse.redirect(loginUrl);

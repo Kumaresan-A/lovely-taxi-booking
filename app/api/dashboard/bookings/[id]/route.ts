@@ -8,10 +8,10 @@ import {
 } from "@/lib/api/booking/booking.controller";
 
 export async function GET(
-  _request: Request,
+  request: Request,
   { params }: { params: { id: string } },
 ) {
-  const authResult = await requireAuth();
+  const authResult = await requireAuth(request as any);
   if (authResult instanceof NextResponse) return authResult;
 
   const id = Number(params.id);
@@ -46,7 +46,7 @@ export async function PUT(
   request: Request,
   { params }: { params: { id: string } },
 ) {
-  const authResult = await requireAuth();
+  const authResult = await requireAuth(request as any);
   if (authResult instanceof NextResponse) return authResult;
 
   const id = Number(params.id);
@@ -79,10 +79,10 @@ export async function PUT(
 }
 
 export async function DELETE(
-  _request: Request,
+  request: Request,
   { params }: { params: { id: string } },
 ) {
-  const authResult = await requireAuth();
+  const authResult = await requireAuth(request as any);
   if (authResult instanceof NextResponse) return authResult;
 
   const id = Number(params.id);

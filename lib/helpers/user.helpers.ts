@@ -19,5 +19,7 @@ export const handleGetUserData = () => {
 export const handleLogout = () => {
   if (IS_BROWSER) {
     localStorage.removeItem(LOCAL_STORAGE_KEYS.USER);
+    // Clear tokens saved by older versions of the app.
+    localStorage.removeItem("token");
   }
 };

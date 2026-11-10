@@ -29,7 +29,7 @@ const isErrorWithMessage = (
 };
 
 export async function POST(request: Request) {
-  const authResult = await requireAuth();
+  const authResult = await requireAuth(request as any);
   if (authResult instanceof NextResponse) return authResult;
 
   try {
@@ -61,8 +61,8 @@ export async function POST(request: Request) {
   }
 }
 
-export async function GET() {
-  const authResult = await requireAuth();
+export async function GET(request: Request) {
+  const authResult = await requireAuth(request as any);
   if (authResult instanceof NextResponse) return authResult;
 
   try {
@@ -81,7 +81,7 @@ export async function GET() {
 }
 
 export async function PUT(request: Request) {
-  const authResult = await requireAuth();
+  const authResult = await requireAuth(request as any);
   if (authResult instanceof NextResponse) return authResult;
 
   try {
@@ -104,7 +104,7 @@ export async function PUT(request: Request) {
 }
 
 export async function DELETE(request: Request) {
-  const authResult = await requireAuth();
+  const authResult = await requireAuth(request as any);
   if (authResult instanceof NextResponse) return authResult;
 
   try {

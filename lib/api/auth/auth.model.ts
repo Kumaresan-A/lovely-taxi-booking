@@ -1,5 +1,3 @@
-import jwt from "jsonwebtoken";
-
 import type {
   ILoginRequest,
   ILoginResponse,
@@ -8,7 +6,7 @@ import type {
   IUser,
 } from "@/src/types/api/authApi.types";
 
-import { FEATURE_FLAGS } from "../../../config/featureFlag.constant";
+import { generateToken } from "../../auth";
 import { handleDatabaseError } from "../../utils/databaseErrors";
 import { db } from "../db/connection";
 import {
@@ -16,11 +14,6 @@ import {
   findUserByEmail,
   verifyPassword,
 } from "../user/user.model";
-
-const JWT_SECRET = process.env.JWT_SECRET;
-if (!JWT_SECRET) {
-  throw new Error("JWT_SECRET environment variable is required");
-}
 
 export const login = async ({
   email,
@@ -46,12 +39,8 @@ export const login = async ({
       throw error;
     }
 
-    let token = "";
-    if (FEATURE_FLAGS.USE_JWT_TOKEN) {
-      token = jwt.sign({ userId: user.id, email: user.email }, JWT_SECRET, {
-        expiresIn: "1h",
-      });
-    }
+    // Always generate JWT token with 7-day expiry
+    const token = generateToken({ id: user.id, email: user.email }, "7d");
 
     // Convert dates to ISO strings and ensure all required fields are present
     const userResponse: Omit<IUser, "password"> = {

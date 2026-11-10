@@ -39,9 +39,11 @@ const LoginOperation = () => {
         redirect: false,
       });
 
-      if (result?.error) {
-        setLoginErrorMsg(result.error);
-        toast.error(result.error);
+      if (!result?.ok || result.error) {
+        const errorMessage =
+          result?.error || "Login failed. Please try again.";
+        setLoginErrorMsg(errorMessage);
+        toast.error(errorMessage);
         return;
       }
 

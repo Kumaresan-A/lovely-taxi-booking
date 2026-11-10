@@ -32,7 +32,6 @@ export const authOptions: NextAuthOptions = {
             name: data.user.name,
             email: data.user.email,
             role: data.user.role,
-            token: data.token,
           };
         } catch (error: unknown) {
           const errorMessage = isErrorWithMessage(error)
@@ -51,7 +50,6 @@ export const authOptions: NextAuthOptions = {
       if (user) {
         token.id = user.id;
         token.role = user.role;
-        token.authToken = user.token;
       }
       return token;
     },
@@ -59,12 +57,24 @@ export const authOptions: NextAuthOptions = {
     async session({ session, token }) {
       session.user.id = token.id;
       session.user.role = token.role;
-      session.user.token = token.authToken;
       return session;
     },
   },
 
   secret: process.env.NEXTAUTH_SECRET,
+
+  // Use secure cookies for XSS protection
+  cookies: {
+    sessionToken: {
+      name: `next-auth.session-token`,
+      options: {
+        httpOnly: true,
+        sameSite: "lax",
+        path: "/",
+        secure: process.env.NODE_ENV === "production",
+      },
+    },
+  },
 };
 
 const handler = NextAuth(authOptions);
