@@ -66,7 +66,7 @@ export function FloatingContactWidget() {
       {/* WhatsApp Widget - Bottom Left */}
       <button
         onClick={handleWhatsAppClick}
-        className="pointer-events-auto bg-green-500 hover:bg-green-600 text-white rounded-full p-3 sm:p-4 shadow-lg transition-all duration-300 hover:scale-110 hover:shadow-xl group flex items-center justify-center"
+        className="pointer-events-auto flex items-center justify-center rounded-full bg-gradient-to-br from-[#2DD881] to-[#14B067] p-3 text-white shadow-lg shadow-green-500/30 transition-all duration-300 hover:scale-110 hover:shadow-xl sm:p-4"
         title="Chat on WhatsApp"
         aria-label="Open WhatsApp chat"
       >
@@ -81,7 +81,7 @@ export function FloatingContactWidget() {
           <DialogTrigger asChild>
             {FEATURE_FLAGS.IS_SHOW_VEHICLE_TYPES_WIDGET && (
               <button
-                className="pointer-events-auto bg-orange-500 hover:bg-orange-600 text-white rounded-full p-3 sm:p-4 shadow-lg transition-all duration-300 hover:scale-110 hover:shadow-xl group flex items-center justify-center"
+                className="pointer-events-auto flex items-center justify-center rounded-full bg-gradient-to-br from-[#FF7A45] to-[#FF5C8A] p-3 text-white shadow-lg shadow-orange-500/30 transition-all duration-300 hover:scale-110 hover:shadow-xl sm:p-4"
                 title="View Vehicle Types"
                 aria-label="View available vehicle types"
               >
@@ -177,7 +177,7 @@ export function FloatingContactWidget() {
         {/* Phone Widget */}
         <button
           onClick={handlePhoneClick}
-          className="pointer-events-auto bg-blue-500 hover:bg-blue-600 text-white rounded-full p-3 sm:p-4 shadow-lg transition-all duration-300 hover:scale-110 hover:shadow-xl group flex items-center justify-center"
+          className="pointer-events-auto flex items-center justify-center rounded-full bg-gradient-to-br from-[#6C3BFF] to-[#8F5BFF] p-3 text-white shadow-lg shadow-purple-500/30 transition-all duration-300 hover:scale-110 hover:shadow-xl sm:p-4"
           title="Call Now"
           aria-label="Make a phone call"
         >

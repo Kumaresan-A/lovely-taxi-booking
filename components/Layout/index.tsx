@@ -7,7 +7,7 @@ import Header from "./Header";
 
 const CommonLayout = ({ children }: { children: React.ReactNode }) => {
   return (
-    <div className="relative min-h-screen bg-gray-50">
+    <div className="app-shell relative overflow-x-hidden">
       <Header />
       <div className="w-full flex justify-center">
         <div className="w-full">{children}</div>

@@ -13,30 +13,33 @@ export function Footer() {
   const { facebook, youtupe, instagram, whatsapp } = config.SOCIAL_LOGINS;
 
   return (
-    <footer className="bg-gray-100">
-      <div className="w-full flex justify-center">
+    <footer className="relative overflow-hidden border-t border-white/20 bg-gradient-to-br from-[#1f163a] via-[#2d1f50] to-[#120d21] text-white">
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(255,92,138,0.18),transparent_28%),radial-gradient(circle_at_bottom_right,rgba(108,59,255,0.2),transparent_30%)]" />
+      <div className="relative w-full flex justify-center">
         <div className="w-full max-w-7xl py-12 px-4">
           <div className="grid gap-8 lg:grid-cols-3 space-x-4">
             <div className="space-y-4">
               <div className="flex items-center gap-2">
-                <Image
-                  src={MAIN_LOGO.lovelyTravelsErodeLogoFeb26}
-                  alt="Lovely Taxi Logo"
-                  width={100}
-                  height={100}
-                  style={{ objectFit: "contain" }}
-                  className="rounded-md"
-                />
-                <span className="text-xl font-bold">Lovely Taxi</span>
+                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-white/10 shadow-lg shadow-[#6C3BFF]/20 backdrop-blur">
+                  <Image
+                    src={MAIN_LOGO.lovelyTravelsErodeLogoFeb26}
+                    alt="Lovely Taxi Logo"
+                    width={52}
+                    height={52}
+                    style={{ objectFit: "contain" }}
+                    className="rounded-md bg-white/90 p-1"
+                  />
+                </div>
+                <span className="text-xl font-bold text-white">Lovely Taxi</span>
               </div>
-              <p className="text-sm text-gray-500">
+              <p className="max-w-sm text-sm text-purple-100/80">
                 Fast, reliable, and comfortable taxi service at your fingertips.
               </p>
               <div className="flex space-x-4">
                 {facebook && (
                   <Link
                     href={facebook}
-                    className="text-gray-500 hover:text-primary"
+                    className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-white/5 text-purple-100 transition hover:bg-white/10 hover:text-white"
                     target="_blank"
                     rel="noopener noreferrer"
                   >
@@ -47,7 +50,7 @@ export function Footer() {
                 {youtupe && (
                   <Link
                     href={youtupe}
-                    className="text-gray-500 hover:text-primary"
+                    className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-white/5 text-purple-100 transition hover:bg-white/10 hover:text-white"
                     target="_blank"
                     rel="noopener noreferrer"
                   >
@@ -58,7 +61,7 @@ export function Footer() {
                 {instagram && (
                   <Link
                     href={instagram}
-                    className="text-gray-500 hover:text-primary"
+                    className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-white/5 text-purple-100 transition hover:bg-white/10 hover:text-white"
                     target="_blank"
                     rel="noopener noreferrer"
                   >
@@ -69,7 +72,7 @@ export function Footer() {
                 {whatsapp && (
                   <Link
                     href={whatsapp}
-                    className="text-gray-500 hover:text-primary"
+                    className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-white/5 text-purple-100 transition hover:bg-white/10 hover:text-white"
                     target="_blank"
                     rel="noopener noreferrer"
                   >
@@ -80,100 +83,49 @@ export function Footer() {
               </div>
             </div>
             <div className="space-y-4">
-              <h3 className="text-sm font-medium">Company</h3>
-              <ul className="space-y-2 text-sm">
+              <h3 className="text-sm font-semibold uppercase tracking-[0.2em] text-purple-200/80">
+                Company
+              </h3>
+              <ul className="space-y-2 text-sm text-purple-100/80">
                 <li>
                   <Link
                     href={PAGE_ROUTES.ABOUT_US}
-                    className="text-gray-500 hover:text-primary"
+                    className="hover:text-white"
                   >
                     About Us
                   </Link>
                 </li>
-                {/* <li>
-                  <Link href="#" className="text-gray-500 hover:text-primary">
-                    Careers
-                  </Link>
-                </li>
-                <li>
-                  <Link href="#" className="text-gray-500 hover:text-primary">
-                    Press
-                  </Link>
-                </li>
-                <li>
-                  <Link href="#" className="text-gray-500 hover:text-primary">
-                    Blog
-                  </Link>
-                </li> */}
               </ul>
             </div>
             <div className="space-y-4">
-              <h3 className="text-sm font-medium">Services</h3>
-              <ul className="space-y-2 text-sm">
+              <h3 className="text-sm font-semibold uppercase tracking-[0.2em] text-purple-200/80">
+                Services
+              </h3>
+              <ul className="space-y-2 text-sm text-purple-100/80">
                 <li>
-                  <Link href="#" className="text-gray-500 hover:text-primary">
+                  <Link href="#" className="hover:text-white">
                     Standard Taxi
                   </Link>
                 </li>
                 <li>
-                  <Link href="#" className="text-gray-500 hover:text-primary">
+                  <Link href="#" className="hover:text-white">
                     Premium Service
                   </Link>
                 </li>
                 <li>
-                  <Link href="#" className="text-gray-500 hover:text-primary">
+                  <Link href="#" className="hover:text-white">
                     Airport Transfers
                   </Link>
                 </li>
                 <li>
-                  <Link href="#" className="text-gray-500 hover:text-primary">
+                  <Link href="#" className="hover:text-white">
                     Corporate Accounts
                   </Link>
                 </li>
               </ul>
             </div>
-            {/* <div className="space-y-4">
-              <h3 className="text-sm font-medium">Support</h3>
-              <ul className="space-y-2 text-sm">
-                <li>
-                  <Link href="#" className="text-gray-500 hover:text-primary">
-                    Help Center
-                  </Link>
-                </li>
-                <li>
-                  <Link href="#" className="text-gray-500 hover:text-primary">
-                    Contact Us
-                  </Link>
-                </li>
-                <li>
-                  <Link href="#" className="text-gray-500 hover:text-primary">
-                    FAQs
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href={PAGE_ROUTES.PRIVACY_POLICY}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-gray-500 hover:text-primary"
-                  >
-                    Privacy Policy
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href={PAGE_ROUTES.TERMS_AND_CONDITIONS}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-gray-500 hover:text-primary"
-                  >
-                    Terms and Conditions
-                  </Link>
-                </li>
-              </ul>
-            </div> */}
           </div>
-          <div className="mt-12 pt-8 border-t border-gray-200 text-center text-sm text-gray-500">
+          <div className="mt-12 border-t border-white/10 pt-8 text-center text-sm text-purple-100/70">
             <p>
               &copy; {new Date().getFullYear()} Lovely Taxi. All rights
               reserved.
