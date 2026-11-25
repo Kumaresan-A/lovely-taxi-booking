@@ -44,9 +44,11 @@ import Menu from "./Menu";
 const WHATSAPP_BUSINESS_NUMBER = config.WHATSAPP_BUSINESS_NUMBER;
 
 const Header = () => {
-  const { data: session, status } = useSession();
-  const [showLogoutDialog, setShowLogoutDialog] = useState(false);
   const router = useRouter();
+
+  const { data: session, status } = useSession();
+
+  const [showLogoutDialog, setShowLogoutDialog] = useState(false);
 
   const getUserInitials = (name: string) => {
     return name
