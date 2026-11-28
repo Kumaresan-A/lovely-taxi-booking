@@ -1,7 +1,7 @@
-import Home from "@/components/Home1";
+import HomeLanding from "@/components/HomeLanding";
 
 const HomePage = () => {
-  return <Home />;
+  return <HomeLanding />;
 };
 
 export default HomePage;
