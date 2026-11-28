@@ -1,6 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ComponentType,
+} from "react";
 import { toast } from "sonner";
 
 import OtpModal from "@/components/Shared/OtpModal";
@@ -10,6 +16,7 @@ import { otpServices } from "../../lib/web/services/otpServices";
 import { getFormInitialValue } from "../../lib/web/Validations/bookingForm.validation";
 import { whatsappService } from "../../lib/web/WhatsAppServices";
 import type {
+  IBookingFormNewProps,
   IBookingRequest,
   IBookingResponse,
 } from "../../src/types/web/bookingPage.types";
@@ -19,7 +26,13 @@ import { VehicleType } from "../Shared/VehicleTypeModal";
 
 import { useVehicleTypesForWidget } from "./Dashboard/vehicleTypesOperation/useVehicleTypesForWidget";
 
-export const BookingOperation = () => {
+type BookingOperationProps = {
+  FormComponent?: ComponentType<IBookingFormNewProps>;
+};
+
+export const BookingOperation = ({
+  FormComponent = BookingFormNew,
+}: BookingOperationProps = {}) => {
   const timeoutId = useRef<NodeJS.Timeout | null>(null);
 
   const {
@@ -159,7 +172,7 @@ export const BookingOperation = () => {
 
   return (
     <>
-      <BookingFormNew
+      <FormComponent
         isLoading={isLoading}
         handleFormSubmit={handleFormSubmit}
         resetTrigger={isBookingSuccess}
