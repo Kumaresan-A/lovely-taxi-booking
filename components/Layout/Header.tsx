@@ -122,7 +122,7 @@ const Header = () => {
                 <a
                   href={`tel:${WHATSAPP_BUSINESS_NUMBER.replace(/\s+/g, "")}`}
                   title={`Call ${WHATSAPP_BUSINESS_NUMBER}`}
-                  className="flex items-center gap-1.5 rounded-full border border-primary/15 bg-primary/5 px-3 py-2 text-sm font-semibold text-primary transition-colors hover:bg-primary/10"
+                  className="flex items-center gap-1.5 rounded-full border border-[#FF5C8A]/20 bg-[#FF5C8A]/10 px-3 py-2 text-sm font-semibold text-[#FF5C8A] transition-colors hover:bg-[#FF5C8A]/15"
                 >
                   <Phone className="h-4 w-4" />
                   <span className="hidden sm:inline">

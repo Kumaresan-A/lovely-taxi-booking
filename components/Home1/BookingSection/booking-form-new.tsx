@@ -114,7 +114,7 @@ const BookingFormNew = (props: IBookingFormNewProps) => {
               onClick={() => setActiveTab(tab.id as ITripTypeEnum)}
               className={`flex-1 py-3 px-2 text-sm font-medium transition-all duration-200 ${
                 activeTab === tab.id
-                  ? "bg-yellow-400 text-black shadow-sm"
+                  ? "bg-[#FF5C8A] text-white shadow-sm"
                   : "text-gray-600 hover:text-gray-800 hover:bg-gray-200"
               }`}
             >
@@ -201,7 +201,7 @@ const BookingFormNew = (props: IBookingFormNewProps) => {
                             type="button"
                             onClick={() => handleGetCurrentLocation("pickup")}
                             disabled={isGettingLocation}
-                            className="text-blue-600 hover:text-blue-800 text-sm font-medium cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                            className="text-primary hover:text-[#6C3BFF]/80 text-sm font-medium cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                           >
                             {isGettingLocation
                               ? "Getting location..."
@@ -240,7 +240,7 @@ const BookingFormNew = (props: IBookingFormNewProps) => {
                             type="button"
                             onClick={() => handleGetCurrentLocation("drop")}
                             disabled={isGettingLocation}
-                            className="text-blue-600 hover:text-blue-800 text-sm font-medium cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                            className="text-primary hover:text-[#6C3BFF]/80 text-sm font-medium cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                           >
                             {isGettingLocation
                               ? "Getting location..."
@@ -315,7 +315,7 @@ const BookingFormNew = (props: IBookingFormNewProps) => {
               <Button
                 type="submit"
                 disabled={isLoading}
-                className="w-full h-12 bg-black hover:bg-gray-800 text-white font-medium text-base rounded-lg transition-colors"
+                className="w-full h-12 bg-[#FF5C8A] hover:bg-[#FF5C8A]/90 text-white font-medium text-base rounded-lg transition-colors"
               >
                 {isLoading ? "Processing..." : "Book Now"}
               </Button>

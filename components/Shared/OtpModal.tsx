@@ -82,7 +82,7 @@ export const OtpModal = ({
         </p>
         {otpCode && (
           <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-4">
-            <p className="text-xs text-blue-600 font-medium mb-1">OTP Code:</p>
+            <p className="text-xs text-primary font-medium mb-1">OTP Code:</p>
             <p className="text-2xl font-bold text-blue-800 text-center tracking-wider">
               {otpCode}
             </p>

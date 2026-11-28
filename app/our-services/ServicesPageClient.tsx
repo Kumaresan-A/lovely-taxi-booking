@@ -114,7 +114,7 @@ function ServicesPageClient({
   return (
     <div className="min-h-screen bg-background">
       {/* Hero Section */}
-      <section className="bg-gradient-to-br from-primary to-primary/80 text-primary-foreground">
+      <section className="brand-gradient text-primary-foreground">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
           <div className="text-center">
             <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold mb-4">
@@ -368,7 +368,7 @@ function ServicesPageClient({
 
                       {/* Book Button */}
                       <Button
-                        className="w-full"
+                        className="w-full bg-[#FF5C8A] hover:bg-[#FF5C8A]/90 text-white"
                         disabled={
                           vehicle.status !== "active" && !vehicle.is_active
                         }

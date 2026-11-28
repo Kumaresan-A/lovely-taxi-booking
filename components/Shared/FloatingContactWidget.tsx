@@ -177,7 +177,7 @@ export function FloatingContactWidget() {
         {/* Phone Widget */}
         <button
           onClick={handlePhoneClick}
-          className="pointer-events-auto flex items-center justify-center rounded-full bg-gradient-to-br from-[#6C3BFF] to-[#8F5BFF] p-3 text-white shadow-lg shadow-purple-500/30 transition-all duration-300 hover:scale-110 hover:shadow-xl sm:p-4"
+          className="pointer-events-auto flex items-center justify-center rounded-full bg-gradient-to-br from-[#FF5C8A] to-[#FF7A45] p-3 text-white shadow-lg shadow-[#FF5C8A]/30 transition-all duration-300 hover:scale-110 hover:shadow-xl sm:p-4"
           title="Call Now"
           aria-label="Make a phone call"
         >
