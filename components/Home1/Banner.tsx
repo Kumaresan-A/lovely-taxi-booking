@@ -3,9 +3,9 @@ import ImageSlider from "../Shared/ImageSlider";
 export const Banner = () => {
   return (
     <section className="relative overflow-hidden px-4 py-12 sm:px-6 lg:px-8">
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(108,59,255,0.2),transparent_25%),radial-gradient(circle_at_bottom_right,rgba(255,92,138,0.18),transparent_25%),linear-gradient(135deg,#f3edff_0%,#fff7f4_58%,#ffe5ef_100%)]" />
-      <div className="absolute -left-16 top-12 h-56 w-56 rounded-full bg-[#6C3BFF]/15 blur-3xl" />
-      <div className="absolute bottom-10 right-8 h-52 w-52 rounded-full bg-[#FF7A45]/15 blur-3xl" />
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(108,59,255,0.28),transparent_28%),radial-gradient(circle_at_bottom_right,rgba(255,92,138,0.24),transparent_28%),linear-gradient(135deg,#e8deff_0%,#ffe8f0_48%,#ffe0d4_100%)]" />
+      <div className="absolute -left-16 top-12 h-56 w-56 rounded-full bg-[#6C3BFF]/25 blur-3xl" />
+      <div className="absolute bottom-10 right-8 h-52 w-52 rounded-full bg-[#FF7A45]/25 blur-3xl" />
 
       <div className="relative mx-auto max-w-7xl w-full">
         <div className="grid items-center gap-8 lg:grid-cols-2 lg:gap-12">

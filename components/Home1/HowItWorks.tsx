@@ -4,7 +4,7 @@ export function HowItWorks() {
   return (
     <section
       id="how-it-works"
-      className="py-12 md:py-24 lg:py-32 bg-slate-50 flex justify-center"
+      className="py-12 md:py-24 lg:py-32 bg-muted flex justify-center"
     >
       <div className="container max-w-7xl">
         <div className="flex flex-col items-center justify-center space-y-4 text-center">

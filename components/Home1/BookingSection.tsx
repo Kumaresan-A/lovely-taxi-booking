@@ -3,9 +3,9 @@ import { BookingOperation } from "../Operations/BookingOperation";
 export const BookingSection = () => {
   return (
     <div>
-      <section className="relative w-full overflow-hidden bg-[linear-gradient(135deg,#f8f3ff_0%,#fff2f5_45%,#fff7f0_100%)] py-8 md:py-20">
-        <div className="absolute -left-14 top-10 h-52 w-52 rounded-full bg-[#6C3BFF]/10 blur-3xl" />
-        <div className="absolute -right-16 bottom-4 h-56 w-56 rounded-full bg-[#FF5C8A]/10 blur-3xl" />
+      <section className="relative w-full overflow-hidden bg-[linear-gradient(135deg,#efe6ff_0%,#ffe8f1_45%,#fff0e6_100%)] py-8 md:py-20">
+        <div className="absolute -left-14 top-10 h-52 w-52 rounded-full bg-[#6C3BFF]/20 blur-3xl" />
+        <div className="absolute -right-16 bottom-4 h-56 w-56 rounded-full bg-[#FF5C8A]/20 blur-3xl" />
 
         <div className="relative w-full px-4 sm:px-6 lg:px-8">
           <div className="max-w-7xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-8 lg:gap-10">

@@ -29,7 +29,7 @@ export function Testimonials() {
   ];
 
   return (
-    <section id="testimonials" className="py-12 md:py-24 lg:py-32 bg-teal-50">
+    <section id="testimonials" className="py-12 md:py-24 lg:py-32 bg-muted">
       <div className="mx-auto max-w-7xl">
         <div className="flex flex-col items-center justify-center space-y-4 text-center">
           <div className="space-y-2">

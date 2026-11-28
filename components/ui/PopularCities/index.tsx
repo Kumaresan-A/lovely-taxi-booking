@@ -3,7 +3,7 @@ import { POPULAR_DISTRICTS } from "../../../lib/web/constants/outStationService"
 
 const PopularCities = () => {
   return (
-    <section id="popular-cities" className="bg-teal-50 py-12 md:py-16">
+    <section id="popular-cities" className="bg-muted py-12 md:py-16">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 space-y-6">
         <div className="space-y-2">
           <p className="text-sm font-semibold uppercase tracking-[0.3em] text-primary">
@@ -20,7 +20,7 @@ const PopularCities = () => {
               <a
                 key={city}
                 href={`/${city.toLowerCase().replace(/\s+/g, "-")}-one-way-taxi`}
-                className="flex items-center gap-1.5 rounded-full bg-secondary/60 px-3 py-2 text-sm font-medium text-foreground shadow-sm ring-1 ring-border/60 hover:bg-secondary/80 transition-colors"
+                className="flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-2 text-sm font-medium text-primary shadow-sm ring-1 ring-primary/15 hover:bg-primary/15 transition-colors"
               >
                 <ChevronRight className="h-4 w-4 text-primary" />
                 <span>{city}</span>

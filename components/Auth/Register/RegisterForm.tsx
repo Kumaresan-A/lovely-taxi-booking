@@ -57,7 +57,7 @@ export const RegisterForm = ({
   }, [isRegisteredSuccess]);
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen flex items-center justify-center bg-muted py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-md w-full space-y-6 bg-white p-8 rounded-lg shadow-sm">
         <h2 className="text-2xl font-bold text-center text-gray-900">
           Create a new account
@@ -77,7 +77,7 @@ export const RegisterForm = ({
                 autoComplete="name"
                 placeholder="Enter your full name"
                 {...register("name")}
-                className={`w-full px-4 py-2 rounded-md border ${errors.name ? "border-red-500" : "border-gray-300"} focus:outline-none focus:ring-2 focus:ring-blue-500`}
+                className={`w-full px-4 py-2 rounded-md border ${errors.name ? "border-red-500" : "border-gray-300"} focus:outline-none focus:ring-2 focus:ring-primary`}
               />
               {errors.name && (
                 <p className="mt-1 text-sm text-red-600">
@@ -99,7 +99,7 @@ export const RegisterForm = ({
                 autoComplete="email"
                 placeholder="Enter your email address"
                 {...register("email")}
-                className={`w-full px-4 py-2 rounded-md border ${errors.email ? "border-red-500" : "border-gray-300"} focus:outline-none focus:ring-2 focus:ring-blue-500`}
+                className={`w-full px-4 py-2 rounded-md border ${errors.email ? "border-red-500" : "border-gray-300"} focus:outline-none focus:ring-2 focus:ring-primary`}
               />
               {errors.email && (
                 <p className="mt-1 text-sm text-red-600">
@@ -121,7 +121,7 @@ export const RegisterForm = ({
                 autoComplete="tel"
                 placeholder="Enter your phone number"
                 {...register("phone")}
-                className={`w-full px-4 py-2 rounded-md border ${errors.phone ? "border-red-500" : "border-gray-300"} focus:outline-none focus:ring-2 focus:ring-blue-500`}
+                className={`w-full px-4 py-2 rounded-md border ${errors.phone ? "border-red-500" : "border-gray-300"} focus:outline-none focus:ring-2 focus:ring-primary`}
               />
               {errors.phone && (
                 <p className="mt-1 text-sm text-red-600">
@@ -144,11 +144,11 @@ export const RegisterForm = ({
                   autoComplete="new-password"
                   placeholder="Create a password"
                   {...register("password")}
-                  className={`w-full px-4 py-2 rounded-md border ${errors.password ? "border-red-500" : "border-gray-300"} focus:outline-none focus:ring-2 focus:ring-blue-500 pr-12`}
+                  className={`w-full px-4 py-2 rounded-md border ${errors.password ? "border-red-500" : "border-gray-300"} focus:outline-none focus:ring-2 focus:ring-primary pr-12`}
                 />
                 <button
                   type="button"
-                  className="absolute inset-y-0 right-0 px-3 flex items-center text-sm font-medium text-blue-600 hover:text-blue-500"
+                  className="absolute inset-y-0 right-0 px-3 flex items-center text-sm font-medium text-primary hover:text-primary/80"
                   onClick={() => setShowPassword(!showPassword)}
                 >
                   {showPassword ? "Hide" : "Show"}
@@ -175,11 +175,11 @@ export const RegisterForm = ({
                   autoComplete="new-password"
                   placeholder="Confirm your password"
                   {...register("confirmPassword")}
-                  className={`w-full px-4 py-2 rounded-md border ${errors.confirmPassword ? "border-red-500" : "border-gray-300"} focus:outline-none focus:ring-2 focus:ring-blue-500 pr-12`}
+                  className={`w-full px-4 py-2 rounded-md border ${errors.confirmPassword ? "border-red-500" : "border-gray-300"} focus:outline-none focus:ring-2 focus:ring-primary pr-12`}
                 />
                 <button
                   type="button"
-                  className="absolute inset-y-0 right-0 px-3 flex items-center text-sm font-medium text-blue-600 hover:text-blue-500"
+                  className="absolute inset-y-0 right-0 px-3 flex items-center text-sm font-medium text-primary hover:text-primary/80"
                   onClick={() => setShowPassword(!showPassword)}
                 >
                   {showPassword ? "Hide" : "Show"}
@@ -199,7 +199,7 @@ export const RegisterForm = ({
                 id="terms"
                 type="checkbox"
                 {...register("terms")}
-                className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                className="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"
               />
             </div>
             <div className="ml-3 text-sm">
@@ -209,7 +209,7 @@ export const RegisterForm = ({
                   href={PAGE_ROUTES.TERMS_AND_CONDITIONS}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-blue-600 hover:underline"
+                  className="text-primary hover:underline"
                 >
                   Terms of Service
                 </Link>{" "}
@@ -218,7 +218,7 @@ export const RegisterForm = ({
                   href={PAGE_ROUTES.PRIVACY_POLICY}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-blue-600 hover:underline"
+                  className="text-primary hover:underline"
                 >
                   Privacy Policy
                 </Link>
@@ -234,7 +234,7 @@ export const RegisterForm = ({
           <div className="pt-2">
             <Button
               type="submit"
-              className="w-full flex justify-center py-2.5 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+              className="w-full flex justify-center py-2.5 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-[#FF5C8A] hover:bg-[#FF5C8A]/90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#FF5C8A]"
               disabled={isLoading}
             >
               {isLoading ? (
@@ -252,7 +252,7 @@ export const RegisterForm = ({
             <span>ALREADY HAVE AN ACCOUNT? </span>
             <Link
               href="/login"
-              className="font-medium text-blue-600 hover:underline ml-1"
+              className="font-medium text-primary hover:underline ml-1"
             >
               Sign in
             </Link>
